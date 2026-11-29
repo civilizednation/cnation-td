@@ -121,6 +121,10 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   ordinary hit on kyle ★3 is ≈35% of HP in 프롤로그–2장, 43–50% in 3–4장, then 28%, 30%, 24%, 12%, 7% (5장 → FINAL). Next pass: keep per-hit damage
   rising toward the end (attack floor) and rebalance with HP. FINAL (1.7.50, dev mode = typical legacies) perfect ★3 without much trouble, while the expert bot wins it only ~50% — the owner is far
   stronger than the bot late. Owner's conclusion (1.7.44): first-try ★3 should not be the norm even for a player who knows the game well — make the game harder overall after the owner finishes 8장 and FINAL. Weigh this with the bot survey in later balance passes (the owner plays like the expert bot or better).
+- FINAL BALANCE PASS (from 1.7.50, owner: very important): the owner replays everything from a reset with real progress and reports a
+  feeling per chapter — record each in docs/PLAYTEST-FINAL.md (attempts, stars, legacies/명당, the owner's words). After FINAL: analyse the
+  notes together with bot surveys, make the last balance adjustment, then remove 개발자 모드 from the bottom of the title screen; the owner
+  then shares the link with friends.
 - `tools/strategy.js` compares habits (placement, 필살기 timing, element/vantage/shard use); target: ordinary play ≥90% clears, bad habits ≤50%.
 - Maps have their own size (`MAPS[id].w/h`): early chapters are smaller (9×9 … 9×12), 9×14 from chapter 4.
 - Basic attacks: ranged `RANGED_INTERVAL` 1.2 / `RANGED_POWER` 0.3, melee `MELEE_INTERVAL` 0.7 / `MELEE_POWER` 0.7 of the base numbers;
