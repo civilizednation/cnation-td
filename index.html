@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="cnation TD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=56") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:118%}
-@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=56") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:104%}
+@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=57") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:118%}
+@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=57") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:104%}
 :root{--font-display:"Stylish",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-body:"Gowun Dodum",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--bg:#16282d;--panel:#1f373d;--panel2:#284850;--line:#3c636b;--ink:#eef4ea;--dim:#a9c0bb;--gold:#f2cf72;--good:#8fe5b4;--bad:#f08f7c;--accent:#8be1bf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--ink);font-family:var(--font-display);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -155,6 +155,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 #panel button.x{flex:none;width:34px}
 #modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,16,19,.72)}
 #modal[hidden]{display:none}
+.vcard{margin:8px 0;padding:10px 12px;border-radius:12px;border:2px solid var(--vc);background:rgba(0,0,0,.25);text-align:left}.vcard b{color:var(--vc);font-size:17px}.vcard span{float:right;font-size:12px;opacity:.8;margin-top:3px}.vcard p{margin:4px 0 2px;font-size:15px}.vcard small{opacity:.75;font-size:12px}
 #app.leakhit::after{content:'';position:absolute;inset:0;z-index:12;pointer-events:none;animation:leakhit .9s ease-out both}@keyframes leakhit{0%{box-shadow:inset 0 0 60px 18px rgba(255,40,30,.75)}100%{box-shadow:inset 0 0 60px 18px rgba(255,40,30,0)}}
 #app.dread #viewport{animation:dread 1.8s ease both}@keyframes dread{0%{filter:none}20%{filter:brightness(.3) saturate(.5)}60%{filter:brightness(.55) saturate(.7) hue-rotate(-10deg)}100%{filter:none}}
 #modal.enter{animation:mFade .45s ease both}#modal.enter .sheet{animation:mDrop .65s cubic-bezier(.2,1.25,.4,1) both}
@@ -353,10 +354,10 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/data.js?v=1.7.47"></script>
-<script src="js/sim.js?v=1.7.47"></script>
-<script src="js/models.js?v=1.7.47"></script>
-<script src="js/game.js?v=1.7.47"></script>
+<script src="js/data.js?v=1.7.48"></script>
+<script src="js/sim.js?v=1.7.48"></script>
+<script src="js/models.js?v=1.7.48"></script>
+<script src="js/game.js?v=1.7.48"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

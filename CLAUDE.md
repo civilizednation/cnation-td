@@ -81,11 +81,15 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   rising motes and a diamond crest (`drawReady`), and a one-time `readyburst` beam when it fills. A ready card glows and casts on tap; more than one element opens `#elPick` (weak/resist counts); `#chainBar` + 「N 연계!」.
   A ranged hero's 필살기 ignores range (1.7.6: `range=99` in tryCast for ults of non-melee units).
   Call it 필살기 in all player-facing text.
-- 명당 (`S.vantage`, `pickVantage` once at chapter start and kept for the whole chapter since 1.7.20 — moving a placed unit means selling
-  it, so a spot that moved every battle could not be followed; 1.7.4 rules: one high tile from the top third by road cover, one road tile (path fraction .3–.62,
-  scored by crossings + pedestals within 2.9 + slow ground) from the top third; within those, the half farthest from characters already
-  placed (`room`; melee spot: from melee only). The snapshot keeps `vantage`, so a resumed battle shows the same spots (1.7.9). +25% damage (`VANTAGE_DMG`), charge ×1.5, range +.5 / block +1. The bot (STRAT `vantage`,
-  `vw`) gains little from chasing it because it never moves a placed unit; a player who re-plans each battle does.
+- 명당 (1.7.48, owner: the chapter's luck element): `pickVantage` at chapter start draws one pedestal and one road tile at random from the
+  better half of the candidates (pedestals by road cover, road tiles by crossings + nearby pedestals; road path fraction .25–.75), never
+  within 3.5 tiles of a gate or the crystal, and gives each a kind from `D.VANTAGE_TYPES` (pools `VANTAGE_HIGH` fire/awake/hawk/gold,
+  `VANTAGE_ROAD` fire/awake/guard/gold, two different kinds): fire 피해 ×1.4, awake 필살기 충전 ×2, guard 받는 피해 ×.6 + 붙잡기 +1, hawk 사거리
+  +1.5 · 피해 ×1.15, gold 처치 골드 +50% (`u.vtype` in refresh/hit/hurt/killEnemy). Kept for the whole chapter (snapshot keeps `vantage` with
+  `type`); a new attempt (new seed) draws again. Screen: `vantageIntro()` window at chapter start (kinds, where, `tip`), spots tinted by kind
+  with an icon label, tapping a spot toasts it, ☰ menu line (`vantageLine`), panel shows the kind. Measured (expert, 40 runs × 10 chapters):
+  ★3 by kind 16–32%, ~60 different spot/kind combinations per chapter; `VANT_LOG=1 node tools/bot.js` logs kinds per run.
+
 - Battle declutter (1.7.2): no name labels for auto skills (필살기 only), combos are a gold ring (암습 a red X), no numbers for basic attacks or
   damage to allies, skill hits on one monster within 0.3 s merge into one number (`numOf`, dmg events carry `skill`); ally HP bars show while
   preparing/selected, 1.5 s after a hit and always at ≤30% HP (ally bars never red, so they are not mistaken for monsters: green → yellow → orange `#ff8a1e`

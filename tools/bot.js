@@ -65,6 +65,7 @@ function play(chapter,seed,verbose,noBoss){
  }
  if(verbose){console.log('  유산',JSON.stringify(legacy));for(const l of log)console.log(`  전투 ${String(l.b).padStart(2)}  골드 ${String(l.gold0).padStart(4)}  생명 ${String(l.life0).padStart(2)}  누수 ${l.leaks??'패배'}  ${l.time??'-'}초  [${l.units}]`);console.log('  누수',(log.leaks||[]).slice(-14).join(', '));console.log('  쓰러짐',(log.downs||[]).length,(log.downs||[]).slice(-12).join(', '));console.log('  피해량',JSON.stringify(S.stats.dealt),'회복',Math.round(S.stats.healed),'궁극기',ults);}
  const won=S.phase==='won',stars=!won?0:S.leaksTotal===0?3:S.life>=Math.ceil(S.chapter.life*.75)?2:1;   // same rule as the clear screen
+ if(process.env.VANT_LOG)console.log('VANT',(S.vantage||[]).map(v=>v.kind[0]+':'+v.type).join(','),won?1:0,stars);   // 1.7.48: 명당 kinds per run, for the luck spread
  return {won,battle:S.battle+1,life:S.life,max:S.maxLife,leaks:S.leaksTotal,stars};
 }
 function run(ch,runs,verbose,noBoss){const res=[];for(let i=0;i<runs;i++)res.push(play(ch,1000+((+process.env.SEED0||0)+i)*37,verbose&&i===(+process.env.BOT_RUN||0),noBoss));return {wins:res.filter(r=>r.won).length,life:res.reduce((s,r)=>s+(r.won?r.life:0),0)/runs,res};}

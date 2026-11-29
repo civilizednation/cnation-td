@@ -4,7 +4,7 @@
 const D=(typeof module!=='undefined'&&module.exports)?require('./data.js'):root.TDData;
 const STEP=1/30,PREP_TIME=30,ZONE_BACK=.8,ZONE_FRONT=.5;
 // 1.7.0 필살기 카드: chain window, shard timing, vantage bonuses, element side effects of a 필살기.
-const POTIONS=5,POTION_HEAL=.7,POTION_CD=0,FLIGHT={meteor:.5,bolt:.12,blast:.14,shot:.14},SHOT_FLIGHT=.17,CHAIN_WINDOW=3,SHARD_EVERY=40,SHARD_FIRST=18,SHARD_TIME=20,SHARD_RATE=2,SHARD_WAIT=20,VANTAGE_DMG=1.25,VANTAGE_RATE=1.5;
+const POTIONS=5,POTION_HEAL=.7,POTION_CD=0,FLIGHT={meteor:.5,bolt:.12,blast:.14,shot:.14},SHOT_FLIGHT=.17,CHAIN_WINDOW=3,SHARD_EVERY=40,SHARD_FIRST=18,SHARD_TIME=20,SHARD_RATE=2,SHARD_WAIT=20;
 const ULT_STATUS={fire:'burn',ice:'freeze',water:'freeze',wind:'slow',thunder:'stun',dark:'poison'};
 const seeded=D.seeded;
 const elementFamily=e=>e==='ice'?'water':e;
@@ -71,7 +71,7 @@ function createSim(opts){
   const {pw,hpm}=D.legacyScale(u.def,legacy);
   u.maxHp=Math.round(def.hp*m*hpm);u.hp=oldMax?Math.min(u.maxHp,u.hp+(u.maxHp-oldMax)):u.maxHp;u.atk=def.atk*m*pw;u.mag=def.mag*m*pw;u.arm=def.def*g;u.res=def.res*g;
   u.interval=(1.6-def.spd*.03)*(def.melee?D.MELEE_INTERVAL:D.RANGED_INTERVAL)/(1+S.mods.haste+kit.haste);u.block=t.road?kit.block+(def.kind==='hero'&&def.melee?S.mods.heroBlock:0):0;u.splash=kit.splash;u.auras=kit.auras;u.ult=kit.ult;u.ultBoost=kit.ultBoost;u.eva=kit.eva;u.counter=kit.counter;
-  u.onHigh=t.terrain==='high';u.vantage=!!(S.vantage&&S.vantage.some(v=>v.c===u.c&&v.r===u.r));u.range=def.range+(def.melee?0:(u.onHigh?.5:0)-(t.terrain==='forest'?.5:0)+S.mods.range+(u.vantage?.5:0));if(u.vantage&&def.melee&&u.block)u.block+=1;
+  u.onHigh=t.terrain==='high';const vs=S.vantage&&S.vantage.find(v=>v.c===u.c&&v.r===u.r);u.vantage=!!vs;u.vtype=vs?vs.type||'fire':null;const VT=u.vtype?D.VANTAGE_TYPES[u.vtype]:null;u.range=def.range+(def.melee?0:(u.onHigh?.5:0)-(t.terrain==='forest'?.5:0)+S.mods.range+(VT&&VT.range||0));if(VT&&VT.block&&def.melee&&u.block)u.block+=VT.block;
   const old=u.skills||[];u.skills=kit.list.map(id=>old.find(s=>s.id===id)||{id,cd:1.5});}
  function roadGap(a,b){if(a===b)return 0;let best=Infinity;for(const p in a.pd)if(b.pd[p]!=null)best=Math.min(best,Math.abs(a.pd[p]-b.pd[p]));if(best<Infinity)return best;
   const seen=new Map([[a,0]]),q=[a];while(q.length){const t=q.shift(),dd=seen.get(t);if(t===b)return dd;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=map.tile(t.c+dc,t.r+dr);if(n&&n.road&&!seen.has(n)){seen.set(n,dd+1);q.push(n);}}}return Infinity;}
@@ -115,7 +115,7 @@ function createSim(opts){
  function allyStatus(u,status){if(S.fortress>0||u.gone)return;u.st[status]={burn:3,poison:5,freeze:2.5,stun:1.5,silence:5}[status]||3;emit({t:'ustatus',unit:u.id,status,x:u.x,y:u.y});}
  // Damage to a character. src = attacking monster (for counters).
  function hurt(u,raw,magic,src,melee){if(u.gone)return;if(u.eva&&S.rand()<u.eva){emit({t:'dodge',x:u.x,y:u.y});return;}
-  const guard=(magic?u.res:u.arm)*u.defBuff;let dmg=Math.max(raw-guard*.5,raw*.2)*(1-S.mods.armor)*(S.fortress>0?.4:1);dmg=Math.max(1,Math.round(dmg));u.hp-=dmg;u.calm=4;emit({t:'hurt',unit:u.id,from:src?.id,x:u.x,y:u.y,v:dmg});
+  const guard=(magic?u.res:u.arm)*u.defBuff;let dmg=Math.max(raw-guard*.5,raw*.2)*(1-S.mods.armor)*(S.fortress>0?.4:1)*(u.vtype?D.VANTAGE_TYPES[u.vtype].taken||1:1);dmg=Math.max(1,Math.round(dmg));u.hp-=dmg;u.calm=4;emit({t:'hurt',unit:u.id,from:src?.id,x:u.x,y:u.y,v:dmg});
   if(u.counter&&melee&&src&&!src.dead)hit(u,src,{type:'physical',power:u.counter,element:'fire',skill:true});
   if(u.hp<=0)down(u);}
 
@@ -135,7 +135,7 @@ function createSim(opts){
    canSplit,slots:bossy?2:trait.slots||1,path:o.path||0,dist:o.at??0,lane:(S.rand()-.5)*.44,engagedBy:null,cd:.6+S.rand()*.6,rcd:1+S.rand()*1.5,st:{},poison:0,x:0,y:0,dx:0,dy:1,timers:{wave:4,summon:6,beam:5,fly:0},phase:0,cloned:false};
   if(bossy&&cfg.fly){e.flying=true;e.timers.fly=cfg.fly.air;}
   const p=map.posAt(e.path,e.dist,e.lane);e.x=p.x;e.y=p.y;e.dx=p.dx;e.dy=p.dy;S.enemies.push(e);emit({t:'spawn',id:e.id,boss:bossy});return e;}
- function killEnemy(e,by){e.hp=0;e.dead=true;const steal=by&&defOf(by).steal?defOf(by).steal:0,gold=Math.round(e.gold*(1+S.mods.bounty+steal));S.gold+=gold;S.stats.goldEarned+=gold;S.kills++;emit({t:'die',id:e.id,x:e.x,y:e.y,gold,boss:e.boss,model:e.model,steal:!!steal});
+ function killEnemy(e,by){e.hp=0;e.dead=true;const steal=by&&defOf(by).steal?defOf(by).steal:0,gold=Math.round(e.gold*(1+S.mods.bounty+steal+(by&&by.vtype?D.VANTAGE_TYPES[by.vtype].gold||0:0)));S.gold+=gold;S.stats.goldEarned+=gold;S.kills++;emit({t:'die',id:e.id,x:e.x,y:e.y,gold,boss:e.boss,model:e.model,steal:!!steal});
   if(e.canSplit)for(const off of [-.25,.2])spawn({kind:e.kind,path:e.path,at:Math.max(0,e.dist+off),parent:e,split:true});}
  function addStatus(e,status){const tough=e.boss||(e.bossKin&&e.gen===1);
   if(status==='burn')e.st.burn=4;
@@ -152,7 +152,7 @@ function createSim(opts){
  function hit(src,e,o){if(e.dead)return 0;const magic=o.type==='magic',sd=defOf(src);
   if(!magic&&!o.skill&&e.eva&&S.rand()<e.eva){emit({t:'dmg',id:e.id,x:e.x,y:e.y,v:0,tag:'miss'});return 0;}
   const A=(magic?src.mag:src.atk)*(src.buff||1),Dv=(magic?e.res:e.def)*(1-(o.ignore||0)),raw=A*(o.power||1);let dmg=Math.max(raw-Dv*.5,raw*.2),tag=null;
-  const aff=affinity(o.element,e.element),affM=aff>1?aff+.15*L('affinity'):aff;dmg*=affM;if(aff>1)tag='weak';else if(aff<1)tag='resist';if(src.vantage)dmg*=VANTAGE_DMG;
+  const aff=affinity(o.element,e.element),affM=aff>1?aff+.15*L('affinity'):aff;dmg*=affM;if(aff>1)tag='weak';else if(aff<1)tag='resist';if(src.vtype)dmg*=D.VANTAGE_TYPES[src.vtype].dmg||1;
   if(e.immunity==='physical'&&!magic){dmg*=o.element?.6:.35;tag='resist';}else if(e.immunity==='magic'&&magic){dmg*=e.boss?.5:.35;tag='resist';}
   if(e.st.defdown&&!magic)dmg*=1.25;if(e.shielded)dmg*=1-e.shielded;
   if(sd.highDmg&&src.onHigh)dmg*=1+sd.highDmg;
@@ -195,18 +195,19 @@ function createSim(opts){
   const chain=S.time-S.lastUlt<=CHAIN_WINDOW?S.chain+1:0;
   const holder={id:u.ult,cd:0,ult:true,chain};if(els.length&&s.type!=='heal'&&s.type!=='fortress')holder.element=element;if(!tryCast(u,holder,s.aim?{x,y}:null,true))return '사거리 안에 적이 없습니다';
   u.ultCd=ultTime(u);S.lastUlt=S.time;S.chain=chain;S.stats.ults++;emit({t:'ult',unit:u.id,name:s.name,element:holder.element??null,chain});return null;}
- // ── 명당 (vantage spots): each battle one high-ground tile and one road tile shine; a character standing there deals +20%, charges its
- // 필살기 ×1.5 and gets range +0.5 (ranged) or holds one more monster (melee). Picked at random from the better half of the candidates.
+ // ── 명당 (1.7.48): at chapter start one pedestal and one road tile are drawn at random from the better half of the candidates, away from
+ // the gates and the crystal, and each gets a random kind (D.VANTAGE_TYPES; pools VANTAGE_HIGH / VANTAGE_ROAD, two different kinds). A new
+ // attempt (new seed) draws again; within a chapter the spots stay (snapshot). Owner: 명당 = the chapter's luck element.
  function pickVantage(){const roads=map.tiles.filter(t=>t.road),cover=t=>roads.filter(q=>Math.hypot(q.c-t.c,q.r-t.r)<=3.6).length,
-   // 1.7.2: away from where the characters already stand, so the spot pulls the line apart instead of piling it up
-   room=(t,melee)=>{const us=S.units.filter(u=>!melee||defOf(u).melee);return us.length?Math.min(4,Math.min(...us.map(u=>Math.hypot(u.c-t.c,u.r-t.r))))*2:0;},
-   highs=map.tiles.filter(t=>t.terrain==='high');
-  // 1.7.4: first the better half by road cover only, then among those the ones farthest from the characters already placed
-  const pickFrom=list=>{if(!list.length)return null;list.sort((a,b)=>b.s-a.s);let top=list.slice(0,Math.max(2,Math.ceil(list.length/3)));top.sort((a,b)=>room(b.t,b.melee)-room(a.t,a.melee));top=top.slice(0,Math.max(1,Math.ceil(top.length/2)));return top[Math.floor(S.rand()*top.length)].t;};
-  const high=pickFrom(map.tiles.filter(t=>t.terrain==='high').map(t=>({t,s:cover(t)})));
-  const melee=pickFrom(roads.filter(t=>t.terrain!=='bridge'&&!map.gates.some(g=>Math.hypot(g.x-t.c,g.y-t.r)<D.GATE_GAP)).filter(t=>{for(const p in t.pd){const tot=map.paths[p].total,f=t.pd[p]/tot;if(f<.3||f>.62)return false;}return true;})
-   .map(t=>({t,melee:true,s:Object.keys(t.pd).length*3+highs.filter(h=>Math.hypot(h.c-t.c,h.r-t.r)<=2.9).length*2+(t.terrain==='swamp'||t.terrain==='sand'?1:0)})));
-  S.vantage=[high,melee].filter(Boolean).map(t=>({c:t.c,r:t.r,kind:t.terrain==='high'?'ranged':'melee'}));for(const u of S.units)refresh(u);emit({t:'vantage',spots:S.vantage});}
+   highs=map.tiles.filter(t=>t.terrain==='high'),ends=[...map.gates.map(g=>[Math.max(0,Math.min(map.w-1,g.x)),Math.max(0,Math.min(map.h-1,g.y))]),...map.paths.map(p=>{const l=p.wp[p.wp.length-1];return [Math.max(0,Math.min(map.w-1,l[0])),Math.max(0,Math.min(map.h-1,l[1]))];})],   // gate and crystal on the map
+   far=(t,d)=>ends.every(([x,y])=>Math.hypot(x-t.c,y-t.r)>=d);
+  const pickFrom=list=>{if(!list.length)return null;list.sort((a,b)=>b.s-a.s);const top=list.slice(0,Math.max(2,Math.ceil(list.length/2)));return top[Math.floor(S.rand()*top.length)].t;};
+  let hl=highs.filter(t=>far(t,3.5));if(hl.length<2)hl=highs.filter(t=>far(t,2.5));if(!hl.length)hl=highs;
+  const high=pickFrom(hl.map(t=>({t,s:cover(t)})));
+  const okRoad=t=>t.terrain!=='bridge'&&far(t,3.5)&&Object.keys(t.pd).every(p=>{const f=t.pd[p]/map.paths[p].total;return f>=.25&&f<=.75;});
+  const melee=pickFrom(roads.filter(okRoad).map(t=>({t,s:Object.keys(t.pd).length*3+highs.filter(h=>Math.hypot(h.c-t.c,h.r-t.r)<=2.9).length*2+(t.terrain==='swamp'||t.terrain==='sand'?1:0)})));
+  const hk=D.VANTAGE_HIGH[Math.floor(S.rand()*D.VANTAGE_HIGH.length)],rpool=D.VANTAGE_ROAD.filter(k=>k!==hk),rk=rpool[Math.floor(S.rand()*rpool.length)];
+  S.vantage=[high&&{c:high.c,r:high.r,kind:'ranged',type:hk},melee&&{c:melee.c,r:melee.r,kind:'melee',type:rk}].filter(Boolean);for(const u of S.units)refresh(u);emit({t:'vantage',spots:S.vantage});}
  // ── 수정 조각 (crystal shard): every SHARD_EVERY s of battle a shard falls; the player gives it to a hero (giveShard), who then charges
  // its 필살기 ×2 for SHARD_TIME s. The screen gives a hero at random after 5 s; the sim does so itself after SHARD_WAIT s (bot, safety).
  // 체력 물약 (1.7.17): POTIONS per chapter, in battle only; heals 70% of max HP and clears bad states (1.7.42: no per-ally wait).
@@ -287,7 +288,7 @@ function createSim(opts){
    for(const k in st){st[k]-=dt;if(st[k]<=0)delete st[k];}
    if(u.hp<=0){down(u);continue;}
    if(u.shardT>0)u.shardT=Math.max(0,u.shardT-dt);
-   if(u.ultCd>0)u.ultCd=Math.max(0,u.ultCd-dt*(u.vantage?VANTAGE_RATE:1)*(u.shardT>0?SHARD_RATE:1));if(st.freeze||st.stun)continue;
+   if(u.ultCd>0)u.ultCd=Math.max(0,u.ultCd-dt*(u.vtype?D.VANTAGE_TYPES[u.vtype].rate||1:1)*(u.shardT>0?SHARD_RATE:1));if(st.freeze||st.stun)continue;
    u.cd-=dt*u.hasteBuff;let cast=false;
    for(const sk of u.skills){if(sk.cd>0){sk.cd-=dt;continue;}if(cast||u.cd>.25||st.silence)continue;if(tryCast(u,sk)){u.cd=Math.max(u.cd,.45);cast=true;}else sk.cd=.3;}
    if(cast||u.cd>0)continue;const target=pickTarget(u,u.range,!def.melee);if(!target)continue;
@@ -304,7 +305,7 @@ function createSim(opts){
   for(const k in snap.hero||{})if(S.hero[k])S.hero[k].keep=snap.hero[k].keep;}
  S.prep=PREP_TIME;
  // a resumed battle keeps the 명당 it was saved with (1.7.9); a fresh chapter or an old save picks them
- if(snap&&snap.vantage&&snap.vantage.length&&snap.vantage.every(v=>map.tile(v.c,v.r))){S.vantage=snap.vantage.map(v=>({...v}));for(const u of S.units)refresh(u);}else pickVantage();S.events.length=0;
+ if(snap&&snap.vantage&&snap.vantage.length&&snap.vantage.every(v=>map.tile(v.c,v.r))){S.vantage=snap.vantage.map(v=>({...v,type:v.type||'fire'}));for(const u of S.units)refresh(u);}else pickVantage();S.events.length=0;
  return Object.assign(S,{usePotion,POTION_CD,affinity,ultElements,ultTime,giveShard,pickVantage,step,tick,deploy,canDeploy,slotFree,soldierCount,deployCost,rankUp,rankCost,needsChoice,withdraw,ult,startBattle,chooseBlessing,preview,snapshot,defOf,
   refundOf:u=>Math.round(u.invested*D.REFUND),drain(){const e=S.events;S.events=[];return e;}});
 }
