@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.7.50',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.7.51',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -380,6 +380,9 @@ const vantageLine=()=>(S.vantage||[]).map(v=>{const VT=D.VANTAGE_TYPES[v.type];r
 function vantageIntro(){if(!S.vantage||!S.vantage.length){toast('동료를 배치하고 「전투 시작」을 누르세요');return;}
  const m=modal(`<p class="sub">${S.chapter.label} · 이번 장의 명당</p><h2>✦ 명당 ${S.vantage.length}곳</h2>`+S.vantage.map(v=>{const VT=D.VANTAGE_TYPES[v.type];return `<div class="vcard" style="--vc:${VT.css}"><b>${VT.icon} ${VT.name}</b><span>${v.kind==='ranged'?'원거리 발판 위':'근접 · 길 위'}</span><p>${VT.desc}</p><small>${VT.tip}</small></div>`;}).join('')+`<p class="small">전장에서 같은 색으로 빛나는 칸입니다. 이 장이 끝날 때까지 바뀌지 않고, 다시 도전하면 새로 정해집니다.</p><button class="primary">배치하러 가기</button>`,'vant');
  enterModal();m.querySelector('button').onclick=()=>{closeModal();toast('동료를 배치하고 「전투 시작」을 누르세요');};}
+// 1.7.51: the battle's leaks are added to leaksTotal when it ends, but S.leaks keeps its value until the next battle starts —
+// count it only while a battle is running, or the label showed every leak twice between battles
+const leakCount=()=>S.leaksTotal+(S.phase==='battle'?S.leaks:0);
 function modal(html,cls){const m=$('#modal');m.className=cls||'';m.innerHTML=`<div class="sheet">${html}</div>`;m.hidden=false;modalOpen=true;return m;}
 function closeModal(){$('#modal').hidden=true;modalOpen=false;}
 function dialogue(lines,done){let i=0;const show=()=>{const [who,text]=lines[i],m=modal(`<p class="sub">${S.chapter.label} · ${S.chapter.name}</p><p class="who">${who}</p><p class="line">${text}</p><button class="primary">${i<lines.length-1?'다음':'확인'}</button><button data-skip>건너뛰기</button>`);
@@ -763,7 +766,7 @@ function drawMarkers(time){const map=S.map,prep=S.phase==='prep';
   const upto=prep?path.total-1.2:3.2;for(let d=.2+flow;d<upto;d+=prep?1.5:1){const p=map.posAt(pi,d),fade=prep?(d<3.2?.9:.38):Math.max(0,.95-d/3.6);chevron(p.x,p.y,p.dx,p.dy,.2,d<3.2?'#ff5a45':'#fff',fade);}
   const [fc,fr]=path.wp[0],seg=path.segs[0],g=proj(fc+seg.dx*.5,fr+seg.dy*.5,2.5);if(pi===0||path.wp[0][0]!==map.paths[0].wp[0][0]||path.wp[0][1]!==map.paths[0].wp[0][1])if(!demo.on)pill(g.x,g.y,map.paths.length>1?`▼ 적 출현 ${pi+1}`:'▼ 적 출현','rgba(170,40,30,.92)','#fff');
   for(let d=path.total-2.6+flow*.8;d<path.total-.5;d+=.8){const p=map.posAt(pi,d);chevron(p.x,p.y,p.dx,p.dy,.18,'#7ff0d2',.75);}});
- const last=map.paths[0].wp[map.paths[0].wp.length-1],c=proj(last[0],Math.min(last[1],S.map.h-1)+.6,2.6),low=S.life<=S.maxLife*.35;if(!demo.on)pill(c.x,c.y,`아르카 수정 ♥${S.life}`+(S.leaksTotal+S.leaks?` · 놓친 적 ${S.leaksTotal+S.leaks}`:''),low?'rgba(170,40,30,.92)':'rgba(20,90,80,.92)','#fff');}
+ const last=map.paths[0].wp[map.paths[0].wp.length-1],c=proj(last[0],Math.min(last[1],S.map.h-1)+.6,2.6),low=S.life<=S.maxLife*.35;if(!demo.on)pill(c.x,c.y,`아르카 수정 ♥${S.life}`+(leakCount()?` · 놓친 적 ${leakCount()}`:''),low?'rgba(170,40,30,.92)':'rgba(20,90,80,.92)','#fff');}
 function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);ctx.textAlign='center';ctx.lineJoin='round';
  ringsUsed.clear();drawMarkers(time);drawVantage(time);
  // Where the selected card may go

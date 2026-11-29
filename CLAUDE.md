@@ -169,7 +169,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   While `demo.on`: no sfx except ui_*, no toast/banner, events in `DEMO_SKIP` ignored (no saves/results), gate and crystal labels hidden.
   Title type scale: logo 40, tagline 18, buttons 16, small 12; menu = 게임 시작 (gold) / 이어하기, three round SVG icon buttons, footer.
   `art/title.webp` (ruins + crystal) is no longer used on the title; kept for a future loading/ending screen.
-- HUD (1.7.21): no life chip (the crystal label on the field shows ♥, and since 1.7.47 「· 놓친 적 n」 = `S.leaksTotal+S.leaks` for the chapter;
+- HUD (1.7.21): no life chip (the crystal label on the field shows ♥, and since 1.7.47 「· 놓친 적 n」 = `leakCount()` = `S.leaksTotal` + `S.leaks` only while a battle runs (1.7.51: between battles S.leaks still holds the
+  last battle's count, already added to leaksTotal — it showed double);
   a leak pops 「−n」 over the crystal and pulses a red edge `#app.leakhit`); `#hudBattle` is two lines 「전투 n/N」 + battle name (tap → full
   chapter/battle name toast); HUD buttons min-width 33px so the longest battle name (10 chars) fits at 390 px.
 - iOS home-screen apps: status bar style is `black` (opaque), so iOS lays the page out below the status bar with the right height
