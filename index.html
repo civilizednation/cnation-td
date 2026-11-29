@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:92%;padding:7px 14px;border-radius:999px;background:rgba(18,34,39,.88);font-size:14px;font-weight:400;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 /* 1.7.8: the boss bar lives in the strip under the battlefield (in place of the chips), so it never covers the monster gates */
 #bossBar{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:34px;padding:0 8px;border-radius:10px;background:rgba(18,12,14,.94);border:1px solid rgba(255,120,100,.5);pointer-events:none}
-#bossBar[hidden]{display:none}#strip.has-boss #chips{display:none}
+#bossBar[hidden]{display:none}.bb-final{display:block;font-size:10px;line-height:1.1;color:#ff9d8a;letter-spacing:.1em}#strip.has-boss #chips{display:none}
 #cancelBar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 6px;border:1px solid #c8584a;border-radius:10px;background:#3a1916;color:#ffe6e0;font:inherit;text-align:left;animation:cancelIn .14s ease-out}
 #cancelBar[hidden]{display:none}#cancelBar b{flex:none;padding:5px 10px;border-radius:7px;background:#d2493a;color:#fff;font-weight:400;font-size:15px}
 #cancelBar span{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cancelBar i{flex:none;font-style:normal;font-size:11px;color:#ffc9a8}#cancelBar i[hidden]{display:none}
@@ -155,6 +155,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 #panel button.x{flex:none;width:34px}
 #modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,16,19,.72)}
 #modal[hidden]{display:none}
+#app.dread #viewport{animation:dread 1.8s ease both}@keyframes dread{0%{filter:none}20%{filter:brightness(.3) saturate(.5)}60%{filter:brightness(.55) saturate(.7) hue-rotate(-10deg)}100%{filter:none}}
 #modal.enter{animation:mFade .45s ease both}#modal.enter .sheet{animation:mDrop .65s cubic-bezier(.2,1.25,.4,1) both}
 @keyframes mFade{from{background:rgba(8,16,19,0)}}@keyframes mDrop{0%{opacity:0;transform:translateY(-70px) scale(.82)}60%{opacity:1}100%{opacity:1;transform:none}}
 /* Title: the attract-mode battle fills the screen; logo on top, a compact menu at the bottom. One display font, four sizes (40/18/16/12). */
@@ -351,10 +352,10 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/data.js?v=1.7.45"></script>
-<script src="js/sim.js?v=1.7.45"></script>
-<script src="js/models.js?v=1.7.45"></script>
-<script src="js/game.js?v=1.7.45"></script>
+<script src="js/data.js?v=1.7.46"></script>
+<script src="js/sim.js?v=1.7.46"></script>
+<script src="js/models.js?v=1.7.46"></script>
+<script src="js/game.js?v=1.7.46"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

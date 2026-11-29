@@ -44,7 +44,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   (late chapters ×.9 of the 55% plan to keep wins), then HP (`diff[0]`) is fitted with `tools/tune-hp.js` (MODE=hp: boss HP held; MODE=boss:
   boss HP for the expert win rate WIN). Bosses (1.7.45): come last after the escort with a BOSS banner, cost 5 life on reaching the crystal (was
   instant defeat), basic hit ≈50% (1장) → 75% (FINAL) of kyle ★3 HP via `BOSSES[].atk` (beam power raised to 5.95 to keep 6장's one-shot),
-  boss HP ≈ 6–16× an escort monster (the expert bot cannot carry more late). Results: docs/survey-1.7.45.txt.
+  boss HP ≈ 6–16× an escort monster (the expert bot cannot carry more late). Final battle (1.7.46, owner: more dramatic): `battle.final`, escort all elites
+  (a third as many), everything at `slow` .7 speed, monster HP × `FINAL_HP` .55 (env FINAL_HP for tests), FINAL boss mult .75; screen: 「최종 보스」
+  banner + `#app.dread` darkening + shake, boss bar prefix, footstep shake, rage toasts at 50%/25%. Expert FINAL 80% wins ★3 17%, middle 37%. Results: docs/survey-1.7.45.txt.
   `tools/tune.js` fits `diff` (HP for the expert target, attack for the middle-bot target, HP again; `DIFF` env multiplies diffs in bot.js).
   Results are noisy (±10–15%p per chapter at 30 runs; the tuner's 20-run fits did not hold up, so finish by hand from full surveys) and
   ★3 flips on single leaks — inspect leaks with `-v` (a structural leak = fix the cause, not HP). Results: docs/survey-1.7.31.txt,

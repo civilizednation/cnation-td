@@ -131,7 +131,7 @@ function createSim(opts){
   const e={id:S.nextId++,kind,name,model,color:clone?parent.color:base.color,element:(cfg&&cfg.element)||(clone?parent.element:base.element)||null,immunity:cfg?cfg.immunity||null:clone?null:base.immunity||null,
    flying:bossy||clone?false:!!trait.flying,ghost:bossy?!!cfg.ghost:clone?false:!!trait.ghost,ranged:!bossy&&!clone&&!!trait.ranged,magic:!!base.magic,inflict:bossy||clone?null:trait.inflict||base.status||null,
    regen:bossy?cfg.regen||0:clone?0:trait.regen||0,shield:bossy?cfg.shield||0:clone?0:trait.shield||0,eva:base.eva||0,
-   hp,maxHp:hp,atk:(base.magic?base.mag:base.atk)*atkT*(elite?1.4:1)*(cfg?cfg.atk:clone?1.5:1),def:base.def*(cfg?1.15:1),res:base.res*(cfg?1.15:1),range:base.range*.8,speed,gold,elite,boss:bossy,bossId:cfg?cfg.bossId:clone?parent.bossId:null,bossKin:bossy||!!(parent&&parent.bossKin&&o.split),cfg,gen,scale,lifeCost,
+   hp,maxHp:hp,atk:(base.magic?base.mag:base.atk)*atkT*(elite?1.4:1)*(cfg?cfg.atk:clone?1.5:1),def:base.def*(cfg?1.15:1),res:base.res*(cfg?1.15:1),range:base.range*.8,speed:speed*(b.slow||1),gold,elite,boss:bossy,bossId:cfg?cfg.bossId:clone?parent.bossId:null,bossKin:bossy||!!(parent&&parent.bossKin&&o.split),cfg,gen,scale,lifeCost,
    canSplit,slots:bossy?2:trait.slots||1,path:o.path||0,dist:o.at??0,lane:(S.rand()-.5)*.44,engagedBy:null,cd:.6+S.rand()*.6,rcd:1+S.rand()*1.5,st:{},poison:0,x:0,y:0,dx:0,dy:1,timers:{wave:4,summon:6,beam:5,fly:0},phase:0,cloned:false};
   if(bossy&&cfg.fly){e.flying=true;e.timers.fly=cfg.fly.air;}
   const p=map.posAt(e.path,e.dist,e.lane);e.x=p.x;e.y=p.y;e.dx=p.dx;e.dy=p.dy;S.enemies.push(e);emit({t:'spawn',id:e.id,boss:bossy});return e;}

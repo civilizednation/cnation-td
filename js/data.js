@@ -276,14 +276,14 @@ const CHAPTER_DEFS=[
   names:['제국의 성문','수도의 피난길','불타는 거리','황혼의 광장','근위 석궁대','화염 포격','강철 근위대','왕좌의 계단','왕좌 너머'],
   intro:[['세라','성문이 열렸어. 이젠 물러설 곳이 없어.'],['카일','우린 제국을 무너뜨리러 온 게 아니야. 전쟁을 끝내러 왔어.'],['리아','코어의 목소리가 가까워지고 있어. 서둘러야 해.']],
   outro:[['카일','황제는 이미 오래전에 코어의 그림자였어.'],['리아','아래로 내려가는 길이 열렸어. 마지막이야.']]},
- {id:'final',label:'FINAL',name:'마지막 아르카',place:'코어의 심층',map:'core',battles:10,soldiers:1,bless:[3,6,9],diff:[1.55,1.82,.25],
+ {id:'final',label:'FINAL',name:'마지막 아르카',place:'코어의 심층',map:'core',battles:10,soldiers:1,bless:[3,6,9],diff:[1.55,1.82,.75],
   names:['기억의 회랑','마지막 에테르','수정의 파도','불과 물의 방','바람의 방','골렘의 무덤','비룡의 둥지','여섯 개의 빛','심층의 문'],
   intro:[['리아','다시 나를 봉인하면 모든 걸 멈출 수 있어.'],['카일','그건 백 년 전의 답이야. 이번에는 혼자가 아니잖아.'],['리아','응. 이번에는… 모두 함께 돌아가자.']],
   outro:[['리아','코어가 잠들었어. 이번에는… 나도 여기 있어.'],['카일','돌아가자. 모두 함께.']]}
 ];
 const JOIN=['kyle','ria','militia','hunter','apprentice'],JOIN_AT={1:['bran','shield'],2:['sera'],3:['luna','acolyte'],4:['nero']};
 // Battle tuning by battle number (0-based): monster HP, attack and the size of the wave (in base-HP points).
-const GROUP_GAP=5;
+const GROUP_GAP=5,FINAL_HP=+((typeof process!=='undefined'&&process.env&&process.env.FINAL_HP)||.55);   // 1.7.46: monster HP in the final battle (its escort is all elites)
 const tuneHp=i=>1+.28*i+.011*i*i,tuneAtk=i=>1+.045*i,waveBudget=i=>300+240*i+12*i*i;
 function buildChapter(def,index){
  const roster=JOIN.slice();for(let c=1;c<=index;c++)if(JOIN_AT[c])roster.push(...JOIN_AT[c]);
@@ -296,12 +296,13 @@ function buildChapter(def,index){
    // 1.7.21: a group starts at least GROUP_GAP s after the previous group's last monster, and later still when it is faster, so it does not
    // catch up within the first half of the road (~15 tiles) — groups of different elements stay visibly apart
    const catchUp=prevMove&&m.move>prevMove?Math.min(10,15/(prevMove*MOVE_SPEED)-15/(m.move*MOVE_SPEED)):0,start=Math.max(+(j*6.5+rand()*2).toFixed(1),j?+(prevEnd+GROUP_GAP+catchUp).toFixed(1):0);
-   waves.push([kind,count,gap,start,null,j%paths]);prevEnd=start+(count-1)*gap;prevMove=m.move;}
+   const fin=boss&&index===CHAPTER_DEFS.length-1;   // 1.7.46: the final battle's escort is all elites, a third as many
+   waves.push([kind,fin?Math.max(2,Math.round(count/3)):count,fin?+(gap*1.4).toFixed(2):gap,start,fin?'elite':null,j%paths]);prevEnd=start+(count-1)*gap;prevMove=m.move;}
   // elites from the 4th battle on (1.7.32: a 3rd-battle elite ghost/flyer leaked before any 필살기 could be charged)
   if(!boss&&i>=3&&(i%2===1||frac>.6)){const kind=avail[Math.max(0,avail.length-1-Math.floor(rand()*2))];waves.push([kind,frac>.7?2:1,3,+(groups*4+rand()*3).toFixed(1),'elite',Math.floor(rand()*paths)]);}
   // 1.7.45: the boss comes last, after its escort (it used to walk out 10 s in and melt at the gate)
   if(boss)waves.push([0,1,0,+(prevEnd+GROUP_GAP+3).toFixed(1),'boss',0]);
-  battles.push({name:boss?BOSSES[index].name:def.names[i]||`전투 ${i+1}`,boss,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
+  battles.push({name:boss?BOSSES[index].name:def.names[i]||`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
  const b=BOSSES[index];
  return {...def,index,roster,bossScale:def.diff[2]??1,startGold:150+15*index,life:10,battles,boss:b,bossIntro:[['리아',`${b.name}… 엄청난 기운이야!`],['카일',b.hint]]};
 }

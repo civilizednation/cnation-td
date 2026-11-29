@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.7.45',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.7.46',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -285,7 +285,7 @@ const bossEl=(()=>{const el=document.createElement('div');el.id='bossBar';el.hid
 let bossKey='';
 function bossHud(b){const show=!!b&&!demo.on;if(bossEl.hidden===show)bossEl.hidden=!show;$('#strip').classList.toggle('has-boss',show);if(!show){bossKey='';return;}
  const e=b.e,pct=v=>Math.max(0,Math.min(100,v/e.maxHp*100)).toFixed(2)+'%',key=e.id+'|'+e.name;
- if(key!==bossKey){bossKey=key;bossEl.querySelector('.bb-name').textContent=e.name;const ic=bossEl.querySelector('.bb-el');ic.textContent=e.element?D.ELEMENT_ICON[e.element]:'👑';ic.style.borderColor=e.element?(EL_COLOR[e.element]||'#fff'):'#f2cf72';}
+ if(key!==bossKey){bossKey=key;bossEl.querySelector('.bb-name').innerHTML=(S.chapter.battles[S.battle]?.final?'<small class="bb-final">최종 보스</small>':'')+e.name;const ic=bossEl.querySelector('.bb-el');ic.textContent=e.element?D.ELEMENT_ICON[e.element]:'👑';ic.style.borderColor=e.element?(EL_COLOR[e.element]||'#fff'):'#f2cf72';}
  bossEl.querySelector('.bb-fill').style.width=pct(b.shown);bossEl.querySelector('.bb-trail').style.width=pct(b.trail);
  bossEl.querySelector('.bb-hp').textContent=`${Math.max(0,Math.ceil(e.hp)).toLocaleString('ko-KR')} / ${Math.round(e.maxHp).toLocaleString('ko-KR')}`;
  bossEl.classList.toggle('hit',b.flash>0);}
@@ -738,9 +738,9 @@ function handleEvents(){deaths=[];for(const e of S.drain()){if(demo.on&&DEMO_SKI
  else if(e.t==='bossFly'){addFx({k:'label',x:e.x,y:e.y,h:2.4,text:e.flying?'날아오른다':'내려앉았다!',color:'#c7a3ff',dur:1.1,size:15});}
  else if(e.t==='beamWarn'){warns.set(e.unit,{t:e.delay,boss:e.id,full:e.delay});const tu=S.units.find(v=>v.id===e.unit),nm=tu?S.defOf(tu).name:'동료';toast(`⚠ ${e.name} → ${nm} · ${e.delay}초 뒤 일격! 쓰러져도 ${tu&&S.defOf(tu).cooldown?15:D.DOWN_CD}초 뒤 ★ 그대로 무료 재배치`);sfx('boss_attack');addFx({k:'flash',dur:.3});}
  else if(e.t==='beam'){warns.delete(e.unit);if(e.to)addFx({k:'beam',from:e.from,to:e.to,dur:.35});}
- else if(e.t==='spawn'&&e.boss&&!demo.on){const be=S.enemies.find(v=>v.id===e.id);banner('BOSS',S.chapter.boss.name);sfx('boss_appear');addFx({k:'flash',dur:.45});if(be)addFx({k:'ring',x:be.x,y:be.y,dur:1.2,color:'#ff503c',r:2.6,fill:true});}   // 1.7.45: the boss's entrance is announced when it actually appears
+ else if(e.t==='spawn'&&e.boss&&!demo.on){const be=S.enemies.find(v=>v.id===e.id),fin=S.chapter.battles[S.battle].final;banner(fin?'최종 보스':'BOSS',S.chapter.boss.name);if(fin){$('#app').classList.remove('dread');void $('#app').offsetWidth;$('#app').classList.add('dread');shakeT=.8;}sfx('boss_appear');addFx({k:'flash',dur:.45});if(be)addFx({k:'ring',x:be.x,y:be.y,dur:1.2,color:'#ff503c',r:2.6,fill:true});}   // 1.7.45: the boss's entrance is announced when it actually appears
  else if(e.t==='bonus')toast(`${e.why} 보너스 +${e.gold}💰`);
- else if(e.t==='battleStart'){saveGame();const b=S.chapter.battles[e.battle];if(S.chapter.battles[e.battle+1]?.boss)bgm.preload(7);if(b.boss)bgm.preload(D.CHAPTERS[S.chapterIndex+1]?10:12);banner(`전투 ${e.battle+1}`,b.name);clearCard();bgm.play(battleTrack());sfx('battle_start');if(b.boss)setTimeout(()=>{if(S)toast(`👑 ${S.chapter.boss.name} · ${S.chapter.boss.hint||''}`);},1800);}
+ else if(e.t==='battleStart'){saveGame();const b=S.chapter.battles[e.battle];if(S.chapter.battles[e.battle+1]?.boss)bgm.preload(7);if(b.boss)bgm.preload(D.CHAPTERS[S.chapterIndex+1]?10:12);banner(`전투 ${e.battle+1}`,b.name);clearCard();bgm.play(battleTrack());sfx('battle_start');if(b.boss)setTimeout(()=>{if(S)toast(`👑 ${b.final?'최종 보스 ':''}${S.chapter.boss.name} · ${S.chapter.boss.hint||''}`);},1800);}
  else if(e.t==='cleared'){if(S.phase!=='won')sfx('wave_clear');toast(`전투 ${e.battle+1} 승리 +${e.gold}💰${e.clean?' (무누수 보너스)':''}`);}
  else if(e.t==='prep'){saveGame();showPreview();}
  else if(e.t==='bless')afterBattle(1200,()=>{blessingModal();enterModal();});
@@ -784,6 +784,9 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
    ctx.font=`${Math.round(r*1.35)}px sans-serif`;ctx.textBaseline='middle';ctx.fillText(D.ELEMENT_ICON[e.element]||'',bx,by+.5);ctx.textBaseline='alphabetic';
    if(selUnit&&m>1){ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#ffd257';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;ctx.strokeText('▲',bx,by-r-4);ctx.fillText('▲',bx,by-r-4);}ctx.restore();}
   if(e.boss&&!bossShown)bossShown={e,shown,trail,flash};
+  // 1.7.46: the final boss walks heavily (a small shake every step) and rages at 50% and 25% HP
+  if(e.boss&&!demo.on&&S.chapter.battles[S.battle]?.final){const ob2=objs.get('e'+e.id);if(ob2){ob2.step=(ob2.step||0)+dt;if(ob2.step>.95&&!e.engagedBy){ob2.step=0;shakeT=Math.max(shakeT,.14);}
+    for(const lv of [.5,.25])if(e.hp<=e.maxHp*lv&&!(ob2.rage||[]).includes(lv)){(ob2.rage=ob2.rage||[]).push(lv);toast(lv===.5?'⚠ 아르카 코어가 폭주한다!':'⚠ 아르카 코어가 무너지기 시작한다!');addFx({k:'flash',dur:.4});shakeT=.6;sfx('boss_appear');}}}
   if(e.boss||e.hp<e.maxHp||e.elite){const bh=e.boss?8:6,f=v=>w*Math.max(0,Math.min(1,v/e.maxHp));ctx.fillStyle='rgba(12,22,26,.8)';ctx.fillRect(p.x-w/2-1,p.y-1,w+2,bh+2);
    ctx.fillStyle='#fff2c9';ctx.fillRect(p.x-w/2+f(shown),p.y,f(trail)-f(shown),bh);
    ctx.fillStyle=e.elite?'#a8141c':'#ee4f3f';ctx.fillRect(p.x-w/2,p.y,f(shown),bh);
