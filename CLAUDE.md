@@ -39,7 +39,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
 - `tools/survey.js [runs=30] [chapters]` (1.7.32; `BOTS=고수,중수` picks bots): 고수 (STRAT `ult:'expert'` — densest-cluster meteor, holds 필살기 for
   crowds / elites / leak threats and chains them), 중수 (sound placement but 필살기 at once, first element, ignores 명당/수정 조각) and 초보 (bad
   habits) × every chapter, 4 processes; prints wins, life and stars. Owner's targets (1.7.45, after the owner's full playthrough found it too
-  easy): expert ★3 rate 65, 45, 40, 36, 32, 28, 24, 20, 15, 10% (5·6장 = the "barely made it" reference, later chapters a little harder each);
+  easy): expert ★3 rate 65 (1.7.49, owner: the prologue must never be hard — now ~80%, diff [.38,1.9,1.84], novice wins 100%), 45, 40, 36, 32, 28, 24, 20, 15, 10% (5·6장 = the "barely made it" reference, later chapters a little harder each);
   middle bot ~70% wins (not reached late: 7–8장/FINAL 7–50%). Monster attack is fixed first so one ordinary hit on kyle ★3 rises ≈30% → ~50%
   (late chapters ×.9 of the 55% plan to keep wins), then HP (`diff[0]`) is fitted with `tools/tune-hp.js` (MODE=hp: boss HP held; MODE=boss:
   boss HP for the expert win rate WIN). Bosses (1.7.45): come last after the escort with a BOSS banner, cost 5 life on reaching the crystal (was
