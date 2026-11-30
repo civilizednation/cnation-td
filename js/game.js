@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.7.52',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.7.53',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -377,9 +377,19 @@ function afterBattle(ms,fn){const s=S;setTimeout(()=>{if(S===s&&!demo.on)fn();},
 function enterModal(){const m=$('#modal');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');setTimeout(()=>m.classList.remove('enter'),800);}
 // 1.7.48: 명당 kinds — explained in a window at chapter start (and listed in the ☰ menu); tapping a spot repeats it
 const vantageLine=()=>(S.vantage||[]).map(v=>{const VT=D.VANTAGE_TYPES[v.type];return `${VT.icon}${VT.name}(${v.kind==='ranged'?'발판':'길'})`;}).join(' · ');
+// 1.7.53 (owner's choice B): no window — the field stays visible, dimmed except two spotlights on the 명당, each with a callout bubble
 function vantageIntro(){if(!S.vantage||!S.vantage.length){toast('동료를 배치하고 「전투 시작」을 누르세요');return;}
- const m=modal(`<p class="sub">${S.chapter.label} · 이번 장의 명당</p><h2>✦ 명당 ${S.vantage.length}곳</h2>`+S.vantage.map(v=>{const VT=D.VANTAGE_TYPES[v.type];return `<div class="vcard" style="--vc:${VT.css}"><b>${VT.icon} ${VT.name}</b><span>${v.kind==='ranged'?'원거리 발판 위':'근접 · 길 위'}</span><p>${VT.desc}</p><small>${VT.tip}</small></div>`;}).join('')+`<p class="small">전장에서 같은 색으로 빛나는 칸입니다. 이 장이 끝날 때까지 바뀌지 않고, 다시 도전하면 새로 정해집니다.</p><button class="primary">배치하러 가기</button>`,'vant');
- enterModal();m.querySelector('button').onclick=()=>{closeModal();toast('동료를 배치하고 「전투 시작」을 누르세요');};}
+ const old=$('#vintro');if(old)old.remove();const el=document.createElement('div');el.id='vintro';viewport.appendChild(el);
+ const spots=S.vantage.map(v=>{const t=S.map.tile(v.c,v.r),p=proj(v.c,v.r,t?tileTop(t):0);return {v,x:p.x,y:p.y};}),R=Math.max(30,pxU*.85);
+ const mask=spots.map(s=>`radial-gradient(circle at ${s.x}px ${s.y}px,transparent ${R}px,#000 ${R+14}px)`).join(',');
+ el.innerHTML=`<div class="vdim" style="-webkit-mask-image:${mask};mask-image:${mask}"></div><p class="vhead">✦ 이번 장의 명당 ${S.vantage.length}곳</p>`+(()=>{const ord=spots.slice().sort((a,b)=>a.y-b.y);let svg=`<svg class="vlines" width="${vw}" height="${vh}">`,html='';
+  ord.forEach((s,i)=>{const VT=D.VANTAGE_TYPES[s.v.type],top=i===0&&ord.length>1?true:i===0?s.y>vh*.5:false,bw=Math.min(228,vw-24);let bx=Math.max(12,Math.min(vw-bw-12,s.x-bw/2));const 
+   BH=90,by=top?(s.y-R-8<44+BH?s.y+R+10:44):(s.y+R+8>vh-126-BH?s.y-R-10-BH:vh-126-BH),o=ord.find(q=>q!==s&&q.y+R>by&&q.y-R<by+BH&&q.x+R>bx&&q.x-R<bx+bw);if(o){bx=o.x>s.x?Math.max(12,Math.min(o.x-R-6,s.x+20)-bw):Math.min(vw-bw-12,Math.max(o.x+R+6,s.x-20));}const pos=`top:${by}px`,ay=by+(by<s.y?BH:0),ax=Math.max(bx+20,Math.min(bx+bw-20,s.x)),dy=s.y-ay,len=Math.hypot(s.x-ax,dy)||1,ex=s.x-(s.x-ax)/len*(R+4),ey=s.y-dy/len*(R+4);
+   svg+=`<line x1="${ax}" y1="${ay}" x2="${ex}" y2="${ey}" stroke="${VT.css}" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="${ax}" cy="${ay}" r="3.5" fill="${VT.css}"/>`;
+   html+=`<div class="vring" style="left:${s.x}px;top:${s.y}px;width:${R*2}px;height:${R*2}px;--vc:${VT.css}"></div><div class="vbub" style="--vc:${VT.css};left:${bx}px;width:${bw}px;${pos}"><b>${VT.icon} ${VT.name}</b><span>${s.v.kind==='ranged'?'원거리 발판':'근접 · 길'}</span><p>${VT.desc}</p><small>${VT.tip}</small></div>`;});
+  return svg+'</svg>'+html;})()+
+  `<div class="vfoot"><small>이 장이 끝날 때까지 같은 자리 · 다시 도전하면 새로 정해집니다</small><button class="primary">배치하러 가기</button></div>`;
+ sfx('ui_tap');const done=()=>{el.remove();toast('동료를 배치하고 「전투 시작」을 누르세요');};el.querySelector('button').onclick=e=>{e.stopPropagation();done();};}
 // 1.7.51: the battle's leaks are added to leaksTotal when it ends, but S.leaks keeps its value until the next battle starts —
 // count it only while a battle is running, or the label showed every leak twice between battles
 const leakCount=()=>S.leaksTotal+(S.phase==='battle'?S.leaks:0);

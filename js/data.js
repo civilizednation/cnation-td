@@ -256,7 +256,7 @@ const CHAPTER_DEFS=[
   names:['정령의 속삭임','오염된 뿌리','오염된 샘','숲의 샘을 지켜라','가시 덩굴 길','늪의 사냥꾼','숲의 심장'],
   intro:[['루나','정령들이 울고 있어요. 에테르의 흐름이 뒤틀렸어요.'],['리아','이 숲의 노래… 어디선가 들었어.'],['루나','당신을 두려워하는 게 아니에요. 기다리고 있었던 거예요.']],
   outro:[['루나','수호목이 잠들었어요. 숲이 다시 숨을 쉬어요.'],['카일','다음은 왕도야. 답을 아는 사람이 거기 있어.']]},
- {id:'c4',label:'CHAPTER 04',name:'왕도의 그림자',place:'왕도 레온',map:'city',battles:10,soldiers:1,bless:[3,6,9],diff:[.99,1.93,.95],
+ {id:'c4',label:'CHAPTER 04',name:'왕도의 그림자',place:'왕도 레온',map:'city',battles:10,soldiers:1,bless:[3,6,9],diff:[1.03,1.93,.91],
   names:['지붕 위의 추적','그림자 문서','밤의 연락망','봉인된 기록','골목의 석궁','지하 서고','망령의 회랑','왕의 침묵','재상의 호위대'],
   intro:[['네로','왕궁 기록에 네 이름이 있더라. 백 년 전 문서에.'],['리아','내가… 백 년 전에?'],['네로','답을 원하면 지하 서고로 와. 경비병들은 알아서 피하고.']],
   outro:[['네로','재상은 그림자였어. 진짜는 북쪽에 있다.'],['브란','두 왕국이 움직이기 전에 평원으로 가야 한다.']]},
@@ -298,7 +298,7 @@ function buildChapter(def,index){
  const roster=JOIN.slice();for(let c=1;c<=index;c++)if(JOIN_AT[c])roster.push(...JOIN_AT[c]);
  const rand=seeded(index*7919+101),pool=POOLS[index].slice().sort((a,b)=>MONSTERS[a].hp*MONSTERS[a].move-MONSTERS[b].hp*MONSTERS[b].move),paths=MAPS[def.map].paths.length,battles=[];
  for(let i=0;i<def.battles;i++){const boss=i===def.battles-1,frac=def.battles>1?i/(def.battles-1):1,avail=pool.slice(0,Math.min(pool.length,2+Math.ceil(frac*(pool.length-2)))),groups=2+Math.min(3,Math.round(frac*3)),budget=waveBudget(i)*(boss?.75:1),waves=[];
-  let prevEl=null,prevEnd=-99,prevMove=0;
+  let prevEl=null,prevEnd=-99,prevMove=0,bossAt=0;
   for(let j=0;j<groups;j++){// groups of one kind each; the next group prefers a different element, so a battle brings several
    let kind=j===groups-1?avail[avail.length-1]:avail[Math.floor(rand()*avail.length)];if(j<groups-1&&MONSTERS[kind].element===prevEl){const alt=avail.filter(k=>MONSTERS[k].element!==prevEl);if(alt.length)kind=alt[Math.floor(rand()*alt.length)];}prevEl=MONSTERS[kind].element||null;
    const m=MONSTERS[kind],count=Math.max(2,Math.round(budget/groups/m.hp/2)),gap=+((.55+1.9/m.move*(.8+rand()*.4))*1.7).toFixed(2);
@@ -306,11 +306,14 @@ function buildChapter(def,index){
    // catch up within the first half of the road (~15 tiles) — groups of different elements stay visibly apart
    const catchUp=prevMove&&m.move>prevMove?Math.min(10,15/(prevMove*MOVE_SPEED)-15/(m.move*MOVE_SPEED)):0,start=Math.max(+(j*6.5+rand()*2).toFixed(1),j?+(prevEnd+GROUP_GAP+catchUp).toFixed(1):0);
    const fin=boss&&index===CHAPTER_DEFS.length-1;   // 1.7.46: the final battle's escort is all elites, a third as many
-   waves.push([kind,fin?Math.max(2,Math.round(count/3)):count,fin?+(gap*1.4).toFixed(2):gap,start,fin?'elite':null,j%paths]);prevEnd=start+(count-1)*gap;prevMove=m.move;}
+   const cnt=fin?Math.max(2,Math.round(count/3)):count,g2=fin?+(gap*1.4).toFixed(2):gap,fl=fin?'elite':null;
+   // 1.7.53 (owner): the boss marches inside its last group — front escort, the boss, back escort in one line (+50% escort in all)
+   if(boss&&j===groups-1){const front=Math.max(1,Math.ceil(cnt*.75)),back=Math.max(1,Math.ceil(cnt*.75));waves.push([kind,front,g2,start,fl,0]);bossAt=+(start+front*g2).toFixed(1);waves.push([kind,back,g2,+(bossAt+g2*1.3).toFixed(1),fl,0]);prevEnd=bossAt+back*g2;prevMove=m.move;continue;}
+   waves.push([kind,cnt,g2,start,fl,j%paths]);prevEnd=start+(count-1)*gap;prevMove=m.move;}
   // elites from the 4th battle on (1.7.32: a 3rd-battle elite ghost/flyer leaked before any 필살기 could be charged)
   if(!boss&&i>=3&&(i%2===1||frac>.6)){const kind=avail[Math.max(0,avail.length-1-Math.floor(rand()*2))];waves.push([kind,frac>.7?2:1,3,+(groups*4+rand()*3).toFixed(1),'elite',Math.floor(rand()*paths)]);}
   // 1.7.45: the boss comes last, after its escort (it used to walk out 10 s in and melt at the gate)
-  if(boss)waves.push([0,1,0,+(prevEnd+GROUP_GAP+3).toFixed(1),'boss',0]);
+  if(boss)waves.push([0,1,0,bossAt,'boss',0]);
   battles.push({name:boss?BOSSES[index].name:def.names[i]||`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
  const b=BOSSES[index];
  return {...def,index,roster,bossScale:def.diff[2]??1,startGold:150+15*index,life:10,battles,boss:b,bossIntro:[['리아',`${b.name}… 엄청난 기운이야!`],['카일',b.hint]]};

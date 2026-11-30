@@ -43,7 +43,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   dropped expert ★3 to 0%), 32, 28, 24, 20, 15, 10% (5·6장 = the "barely made it" reference, later chapters a little harder each);
   middle bot ~70% wins (not reached late: 7–8장/FINAL 7–50%). Monster attack is fixed first so one ordinary hit on kyle ★3 rises ≈30% → ~50%
   (late chapters ×.9 of the 55% plan to keep wins), then HP (`diff[0]`) is fitted with `tools/tune-hp.js` (MODE=hp: boss HP held; MODE=boss:
-  boss HP for the expert win rate WIN). Bosses (1.7.45): come last after the escort with a BOSS banner, cost 5 life on reaching the crystal (was
+  boss HP for the expert win rate WIN). Bosses (1.7.45; 1.7.53 owner: march INSIDE the last group — front escort, boss, back escort on path 0, escort ×1.5 via `bossAt` in
+  buildChapter) with a BOSS banner, cost 5 life on reaching the crystal (was
   instant defeat), basic hit ≈50% (1장) → 75% (FINAL) of kyle ★3 HP via `BOSSES[].atk` (beam power raised to 5.95 to keep 6장's one-shot),
   boss HP ≈ 6–16× an escort monster (the expert bot cannot carry more late). Final battle (1.7.46, owner: more dramatic): `battle.final`, escort all elites
   (a third as many), everything at `slow` .7 speed, monster HP × `FINAL_HP` .55 (env FINAL_HP for tests), FINAL boss mult .75; screen: 「최종 보스」
@@ -87,7 +88,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   within 3.5 tiles of a gate or the crystal, and gives each a kind from `D.VANTAGE_TYPES` (pools `VANTAGE_HIGH` fire/awake/hawk/gold,
   `VANTAGE_ROAD` fire/awake/guard/gold, two different kinds): fire 피해 ×1.4, awake 필살기 충전 ×2, guard 받는 피해 ×.6 + 붙잡기 +1, hawk 사거리
   +1.5 · 피해 ×1.15, gold 처치 골드 +50% (`u.vtype` in refresh/hit/hurt/killEnemy). Kept for the whole chapter (snapshot keeps `vantage` with
-  `type`); a new attempt (new seed) draws again. Screen: `vantageIntro()` window at chapter start (kinds, where, `tip`), spots tinted by kind
+  `type`); a new attempt (new seed) draws again. Screen: `vantageIntro()` at chapter start (1.7.53, owner's choice B: no window — `#vintro` dims the field except
+  two spotlights (CSS mask) with pulsing rings, callout bubbles in a top/bottom band joined by dashed lines, shifted off both spots; 「배치하러 가기」), spots tinted by kind
   with an icon label, tapping a spot toasts it, ☰ menu line (`vantageLine`), panel shows the kind. Measured (expert, 40 runs × 10 chapters):
   ★3 by kind 16–32%, ~60 different spot/kind combinations per chapter; `VANT_LOG=1 node tools/bot.js` logs kinds per run.
 
