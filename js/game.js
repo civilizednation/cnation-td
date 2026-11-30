@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.7.56',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.7.57',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -443,6 +443,9 @@ const pageDots=(i,n)=>`<p class="dots">${Array.from({length:n},(_,k)=>`<i class=
 function countUp(root){root.querySelectorAll('[data-count]').forEach((el,i)=>{const to=+el.dataset.count,fmt=el.dataset.fmt,t0=performance.now()+i*90,dur=700;
  const draw=v=>{el.textContent=fmt==='time'?fmtTime(v):Math.round(v).toLocaleString('ko-KR');};draw(0);
  const tick=now=>{const k=Math.min(1,Math.max(0,(now-t0)/dur));draw(to*(1-Math.pow(1-k,3)));if(k<1&&!root.hidden)requestAnimationFrame(tick);};requestAnimationFrame(tick);});}
+// 1.7.57: a tank's work does not show as damage — the clear page also names who took the hits and held monsters
+function tankLine(st){const t=Object.keys(st.taken||{}).filter(k=>D.UNITS[k]&&D.UNITS[k].melee&&D.UNITS[k].kind==='hero').map(k=>[k,st.taken[k]||0,(st.held||{})[k]||0]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+ return t.length&&t[0][1]>0?`<p class="tanks">🛡 든든한 방패 · ${t.map(([k,v,h])=>`${D.UNITS[k].name} 받아낸 피해 ${Math.round(v).toLocaleString('ko-KR')} · 붙잡은 적 ${h}`).join(' / ')}</p>`:'';}
 function clearFlow(index){const ch=S.chapter,next=D.CHAPTERS[index+1],pages=next?4:3,st=S.stats,lifeGoal=Math.ceil(ch.life*.75);
  const n=S.leaksTotal===0?3:S.life>=lifeGoal?2:1,best=cleared(),prevStars=best[ch.id]||0;best[ch.id]=Math.max(prevStars,n);saveJSON(CLEAR_KEY,best);const shine=markShine(ch.id,n);
  {const hd=loadJSON(HERO_DEALT_KEY,{});for(const [k,v] of Object.entries(st.dealt||{}))if(D.UNITS[k]&&D.UNITS[k].kind==='hero')hd[k]=(hd[k]||0)+v;saveJSON(HERO_DEALT_KEY,hd);}try{localStorage.removeItem(SAVE_KEY);}catch(e){}
@@ -460,7 +463,7 @@ function clearFlow(index){const ch=S.chapter,next=D.CHAPTERS[index+1],pages=next
   ${better?'<p class="record">🏆 최고 기록 갱신!</p>':old?`<p class="small">최고 기록 ★${old.stars} · 생명 ${old.life} · ${fmtTime(old.time)}</p>`:''}
   <div class="tally">${[['처치',S.kills],['남은 생명',S.life],['놓친 적',S.leaksTotal],['전투 시간',Math.round(st.time),'time'],['번 골드',st.goldEarned],['쓴 골드',st.goldSpent],['필살기',st.ults],['회복량',Math.round(st.healed)]].map(([k,v,f])=>`<div><small>${k}</small><b data-count="${v}"${f?` data-fmt="${f}"`:''}>0</b></div>`).join('')}</div>
   ${mvp?`<div class="mvp"><img alt="" src="${portraits[mvp]}"><div><small>MVP</small><b>${D.UNITS[mvp].name}</b><span>피해 ${Math.round(dealt[0][1]).toLocaleString('ko-KR')}</span>${medic?`<em>든든한 지원 · ${D.UNITS[medic[0]].name} 회복 ${Math.round(medic[1]).toLocaleString('ko-KR')}</em>`:''}</div></div>`:''}
-  <div class="bars">${dealt.slice(0,8).map(([id,v])=>`<div><span>${D.UNITS[id].name}</span><i style="--w:${Math.max(3,v/top*100)}%"></i><small>${Math.round(v).toLocaleString('ko-KR')}</small></div>`).join('')}</div>
+  ${tankLine(st)}<div class="bars">${dealt.slice(0,8).map(([id,v])=>`<div><span>${D.UNITS[id].name}</span><i style="--w:${Math.max(3,v/top*100)}%"></i><small>${Math.round(v).toLocaleString('ko-KR')}</small></div>`).join('')}</div>
   <button class="primary" data-a="go">다음<small>아르카의 유산 받기</small></button>`,'clear');countUp(m);
   m.querySelector('[data-a=go]').onclick=()=>{sfx('ui_confirm');legacyModal(index,gained=>{const after=legacyNow();next?p3(gained,after):p4(gained);},pageDots(1,pages));};};
  // Page 3 — 다음 장 준비: legacy effect on the next chapter's heroes, new companions, other changes
@@ -691,7 +694,7 @@ function showTitle(){closeWorld();closeAltar();demo.stop();S=null;clearObjects()
      return save?`<button class="tbtn main" data-a="continue">▶ 전투 계속하기<small>${D.CHAPTERS[save.chapter].label} ${D.CHAPTERS[save.chapter].name} · 전투 ${save.battle+1}/${D.CHAPTERS[save.chapter].battles.length}부터</small></button><button class="tbtn alt" data-a="start">${map}</button>`
       :fresh?`<button class="tbtn main" data-a="first">⚔ 모험 시작<small>PROLOGUE · ${D.CHAPTERS[0].name}</small></button>`:`<button class="tbtn main" data-a="start">${map}</button>`;})()}
    <div class="trow"><button data-a="load" ${any?'':'disabled'}>${icon('load')}<span>저장 슬롯</span></button><button data-a="sound">${icon('sound')}<span>소리</span></button><button data-a="help">${icon('help')}<span>게임 방법</span></button></div>
-   <div class="tfoot"><button class="dev" data-a="dev">개발자 모드</button><span class="verbar">ver.${GAME_VERSION} (<a href="revisions.html">rev. history</a>)</span></div></div>`,'title');const rv=m.querySelector('.verbar a');if(rv)rv.onclick=e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();sfx('ui_tap');showRevisions();};
+   <div class="tfoot">${/[?&]dev\b/.test(location.search)?'<button class="dev" data-a="dev">개발자 모드</button>':''}<span class="verbar">ver.${GAME_VERSION} (<a href="revisions.html">rev. history</a>)</span></div></div>`,'title');const rv=m.querySelector('.verbar a');if(rv)rv.onclick=e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();sfx('ui_tap');showRevisions();};
  const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=()=>{sfx('ui_tap');f();};};
  on('card',()=>{const g=loadJSON(GUARD_KEY,{});showCard(g.light?'light':'guardian',null,false);});on('start',showWorld);on('first',()=>{closeModal();devMode=false;startChapter(0,null);});on('continue',()=>{closeModal();startChapter(save.chapter,save);});on('dev',()=>chapterList(true));
  on('load',()=>slotModal('load',showTitle));on('sound',()=>settingsModal(showTitle));on('help',()=>{const h=modal(HELP+helpTips()+`<button class="primary">닫기</button>`,'help');h.querySelector('button').onclick=showTitle;});}

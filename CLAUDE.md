@@ -47,7 +47,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   buildChapter) with a BOSS banner, cost 5 life on reaching the crystal (was
   instant defeat), basic hit ≈50% (1장) → 75% (FINAL) of kyle ★3 HP via `BOSSES[].atk` (beam power raised to 5.95 to keep 6장's one-shot; 1.7.54 beam every 15 s, was 9 — with the 1.7.53 escort the boss lingered and fired too often),
   boss HP ≈ 6–16× an escort monster (the expert bot cannot carry more late). Final battle (1.7.46, owner: more dramatic): `battle.final`, escort all elites
-  (a third as many), everything at `slow` .7 speed, monster HP × `FINAL_HP` .55 (env FINAL_HP for tests), FINAL boss mult .75; screen: 「최종 보스」
+  (a third as many), everything at `slow` .7 speed, monster HP × `FINAL_HP` .44 (1.7.57; was .55) (env FINAL_HP for tests), FINAL boss mult .75; screen: 「최종 보스」
   banner + `#app.dread` darkening + shake, boss bar prefix, footstep shake, rage toasts at 50%/25%. Expert FINAL 80% wins ★3 17%, middle 37%. Results: docs/survey-1.7.45.txt.
   `tools/tune.js` fits `diff` (HP for the expert target, attack for the middle-bot target, HP again; `DIFF` env multiplies diffs in bot.js).
   Results are noisy (±10–15%p per chapter at 30 runs; the tuner's 20-run fits did not hold up, so finish by hand from full surveys) and
@@ -232,7 +232,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
 - Two bonus kinds, keep them visibly apart: **에테르 축복** (`BLESSINGS`, chosen mid-chapter, this chapter only) and
   **아르카의 유산** (`LEGACIES`, one slot per chapter picked after a clear, permanent and stacking; passed to `createSim` as `legacy` counts).
   The bot (`D.typicalLegacy`) plays each chapter with the legacies an ordinary player would hold, and `diff` is calibrated with them.
-- Developer mode (title screen): kept for testing after 1.0.0 by the owner's choice — start any chapter, instant win and +500 gold from the in-game menu.
+- Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
+- Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 1–3장 (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
 
 ## Checking a change
 Serve the folder (`python3 -m http.server`) and drive it with Playwright at a phone viewport (390×780); `window.TD.sim` exposes the simulation.

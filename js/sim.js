@@ -53,7 +53,7 @@ function createSim(opts){
   units:[],enemies:[],queue:[],events:[],mods:{burn:0,soldierCost:.1*L('command'),heroBlock:0,bounty:0,haste:0,range:0,cdr:0,rankCost:0,armor:0,grip:0},blessings:snap?snap.blessings.slice():[],offer:null,fortress:0,
   hero:{},nextId:1,leaks:0,leaksTotal:snap?snap.leaksTotal:0,kills:snap?snap.kills||0:0,rand:seeded((opts.seed??20261117)+(snap?snap.battle*7919:0)),acc:0,pending:[],potions:snap&&snap.potions!=null?snap.potions:POTIONS+L('life'),starterUsed:!!(snap&&snap.starterUsed),lastUlt:-99,chain:0,vantage:[],shard:null,shardIn:SHARD_FIRST,stats:snap&&snap.stats?JSON.parse(JSON.stringify(snap.stats)):{dealt:{},healed:0,healedBy:{},ults:0,goldEarned:0,goldSpent:0,time:0}};
  // Chapter record for the clear summary (kept in the snapshot so a resumed chapter keeps it).
- for(const [k,v] of Object.entries({dealt:{},healed:0,healedBy:{},ults:0,goldEarned:0,goldSpent:0,time:0}))if(S.stats[k]==null)S.stats[k]=v;
+ for(const [k,v] of Object.entries({dealt:{},taken:{},held:{},healed:0,healedBy:{},ults:0,goldEarned:0,goldSpent:0,time:0}))if(S.stats[k]==null)S.stats[k]=v;
  S.mods.rankCost+=.08*L('rankDisc');S.mods.bounty+=.1*L('bounty');
  for(const id of S.blessings){const b=D.BLESSINGS.find(v=>v.id===id);if(b?.mod)for(const k in b.mod)S.mods[k]+=b.mod[k];}
  for(const id of chapter.roster)if(D.UNITS[id].kind==='hero')S.hero[id]={cd:0,keep:null};
@@ -115,7 +115,7 @@ function createSim(opts){
  function allyStatus(u,status){if(S.fortress>0||u.gone)return;u.st[status]={burn:3,poison:5,freeze:2.5,stun:1.5,silence:5}[status]||3;emit({t:'ustatus',unit:u.id,status,x:u.x,y:u.y});}
  // Damage to a character. src = attacking monster (for counters).
  function hurt(u,raw,magic,src,melee){if(u.gone)return;if(u.eva&&S.rand()<u.eva){emit({t:'dodge',x:u.x,y:u.y});return;}
-  const guard=(magic?u.res:u.arm)*u.defBuff;let dmg=Math.max(raw-guard*.5,raw*.2)*(1-S.mods.armor)*(S.fortress>0?.4:1)*(u.vtype?D.VANTAGE_TYPES[u.vtype].taken||1:1);dmg=Math.max(1,Math.round(dmg));u.hp-=dmg;u.calm=4;emit({t:'hurt',unit:u.id,from:src?.id,x:u.x,y:u.y,v:dmg});
+  const guard=(magic?u.res:u.arm)*u.defBuff;let dmg=Math.max(raw-guard*.5,raw*.2)*(1-S.mods.armor)*(S.fortress>0?.4:1)*(u.vtype?D.VANTAGE_TYPES[u.vtype].taken||1:1);dmg=Math.max(1,Math.round(dmg));u.hp-=dmg;S.stats.taken[u.def]=(S.stats.taken[u.def]||0)+Math.min(dmg,Math.max(0,u.hp+dmg));u.calm=4;emit({t:'hurt',unit:u.id,from:src?.id,x:u.x,y:u.y,v:dmg});
   if(u.counter&&melee&&src&&!src.dead)hit(u,src,{type:'physical',power:u.counter,element:'fire',skill:true});
   if(u.hp<=0)down(u);}
 
@@ -262,7 +262,7 @@ function createSim(opts){
   // Who is holding whom: a melee character on the road slows up to `block` monsters walking through its tile.
   const alive=new Map(S.enemies.map(e=>[e.id,e])),inZone=(u,e)=>{const at=map.tile(u.c,u.r).pd[e.path];return at!=null&&e.dist>=at-ZONE_BACK&&e.dist<=at+ZONE_FRONT;};
   for(const u of S.units){if(!u.block){u.engaged.length=0;continue;}u.engaged=u.engaged.filter(id=>{const e=alive.get(id);if(e&&!e.dead&&!e.flying&&!e.ghost&&inZone(u,e))return true;if(e)e.engagedBy=null;return false;});}
-  for(const e of S.enemies){if(e.dead||e.flying||e.ghost||e.engagedBy)continue;for(const u of S.units){if(!u.block||u.st.freeze||u.st.stun)continue;const used=u.engaged.reduce((n,id)=>n+(alive.get(id)?.slots||1),0);if(used+e.slots<=u.block&&inZone(u,e)){u.engaged.push(e.id);e.engagedBy=u.id;break;}}}
+  for(const e of S.enemies){if(e.dead||e.flying||e.ghost||e.engagedBy)continue;for(const u of S.units){if(!u.block||u.st.freeze||u.st.stun)continue;const used=u.engaged.reduce((n,id)=>n+(alive.get(id)?.slots||1),0);if(used+e.slots<=u.block&&inZone(u,e)){u.engaged.push(e.id);e.engagedBy=u.id;S.stats.held[u.def]=(S.stats.held[u.def]||0)+1;break;}}}
   // Monsters: statuses, movement, attacks
   for(const e of S.enemies.slice()){if(e.dead)continue;const st=e.st;
    if(st.burn){st.burn-=dt;const rate=(e.boss?.005:e.bossKin&&e.gen===1?.01:.02)*(1+S.mods.burn);e.hp-=e.maxHp*rate*dt;if(st.burn<=0)delete st.burn;}
