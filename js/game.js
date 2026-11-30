@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.7.55',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.7.56',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -383,8 +383,12 @@ function vantageIntro(){if(!S.vantage||!S.vantage.length){toast('동료를 배�
  const spots=S.vantage.map(v=>{const t=S.map.tile(v.c,v.r),p=proj(v.c,v.r,t?tileTop(t):0);return {v,x:p.x,y:p.y};}),R=Math.max(30,pxU*.85);
  const mask=spots.map(s=>`radial-gradient(circle at ${s.x}px ${s.y}px,transparent ${R}px,#000 ${R+14}px)`).join(',');
  el.innerHTML=`<div class="vdim" style="-webkit-mask-image:${mask};mask-image:${mask}"></div><p class="vhead">✦ 이번 장의 명당 ${S.vantage.length}곳</p>`+(()=>{const ord=spots.slice().sort((a,b)=>a.y-b.y);let svg=`<svg class="vlines" width="${vw}" height="${vh}">`,html='';
-  ord.forEach((s,i)=>{const VT=D.VANTAGE_TYPES[s.v.type],top=i===0&&ord.length>1?true:i===0?s.y>vh*.5:false,bw=Math.min(228,vw-24);let bx=Math.max(12,Math.min(vw-bw-12,s.x-bw/2));const 
-   BH=90,by=top?(s.y-R-8<44+BH?s.y+R+10:44):(s.y+R+8>vh-126-BH?s.y-R-10-BH:vh-126-BH),o=ord.find(q=>q!==s&&q.y+R>by&&q.y-R<by+BH&&q.x+R>bx&&q.x-R<bx+bw);if(o){bx=o.x>s.x?Math.max(12,Math.min(o.x-R-6,s.x+20)-bw):Math.min(vw-bw-12,Math.max(o.x+R+6,s.x-20));}const pos=`top:${by}px`,ay=by+(by<s.y?BH:0),ax=Math.max(bx+20,Math.min(bx+bw-20,s.x)),dy=s.y-ay,len=Math.hypot(s.x-ax,dy)||1,ex=s.x-(s.x-ax)/len*(R+4),ey=s.y-dy/len*(R+4);
+  const placed=[],BH=90,bw=Math.min(228,vw-24),hitsSpot=(x,y)=>spots.some(q=>q.x+R+6>x&&q.x-R-6<x+bw&&q.y+R+6>y&&q.y-R-6<y+BH),hitsBub=(x,y)=>placed.some(b=>x<b.x+bw+6&&x+bw+6>b.x&&y<b.y+BH+6&&y+BH+6>b.y);
+  ord.forEach((s,i)=>{const VT=D.VANTAGE_TYPES[s.v.type];
+   // 1.7.56: try every band × horizontal slot and keep the nearest one that covers neither 명당 nor the other bubble
+   let best=null;for(const y of [44,vh-126-BH,s.y-R-12-BH,s.y+R+12])for(const x of [s.x-bw/2,12,vw-bw-12]){const bx0=Math.max(12,Math.min(vw-bw-12,x));if(y<40||y+BH>vh-122)continue;
+    const bad=hitsSpot(bx0,y)||hitsBub(bx0,y),d=Math.hypot(bx0+bw/2-s.x,y+BH/2-s.y)+(bad?1e5:0);if(!best||d<best.d)best={x:bx0,y,d};}
+   const bx=best.x,by=best.y;placed.push({x:bx,y:by});const pos=`top:${by}px`,ay=by+(by<s.y?BH:0),ax=Math.max(bx+20,Math.min(bx+bw-20,s.x)),dy=s.y-ay,len=Math.hypot(s.x-ax,dy)||1,ex=s.x-(s.x-ax)/len*(R+4),ey=s.y-dy/len*(R+4);
    svg+=`<line x1="${ax}" y1="${ay}" x2="${ex}" y2="${ey}" stroke="${VT.css}" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="${ax}" cy="${ay}" r="3.5" fill="${VT.css}"/>`;
    html+=`<div class="vring" style="left:${s.x}px;top:${s.y}px;width:${R*2}px;height:${R*2}px;--vc:${VT.css}"></div><div class="vbub" style="--vc:${VT.css};left:${bx}px;width:${bw}px;${pos}"><b>${VT.icon} ${VT.name}</b><span>${s.v.kind==='ranged'?'원거리 발판':'근접 · 길'}</span><p>${VT.desc}</p><small>${VT.tip}</small></div>`;});
   return svg+'</svg>'+html;})()+
@@ -754,11 +758,11 @@ function handleEvents(){deaths=[];for(const e of S.drain()){if(demo.on&&DEMO_SKI
  else if(e.t==='bossSummon')addFx({k:'label',x:e.x,y:e.y,h:2.2,text:'소환!',color:'#ffb3a3',dur:.9,size:14});
  else if(e.t==='bossPhase'){banner('BOSS',e.name);sfx('boss_appear');addFx({k:'ring',x:e.x,y:e.y,dur:.8,color:'#fff3b0',r:3,fill:false});}
  else if(e.t==='bossFly'){addFx({k:'label',x:e.x,y:e.y,h:2.4,text:e.flying?'날아오른다':'내려앉았다!',color:'#c7a3ff',dur:1.1,size:15});}
- else if(e.t==='beamWarn'){warns.set(e.unit,{t:e.delay,boss:e.id,full:e.delay});const tu=S.units.find(v=>v.id===e.unit),nm=tu?S.defOf(tu).name:'동료';toast(`⚠ ${e.name} → ${nm} · ${e.delay}초 뒤 일격! 브란의 철벽의 성채로 버티기 · 쓰러져도 ${tu&&S.defOf(tu).cooldown?15:D.DOWN_CD}초 뒤 ★ 그대로 재배치`);sfx('boss_attack');addFx({k:'flash',dur:.3});}
+ else if(e.t==='beamWarn'){warns.set(e.unit,{t:e.delay,boss:e.id,full:e.delay});const tu=S.units.find(v=>v.id===e.unit),nm=tu?S.defOf(tu).name:'동료';toast(`⚠ ${e.name} → ${nm} · ${e.delay}초 뒤 일격!`);sfx('boss_attack');addFx({k:'flash',dur:.3});}
  else if(e.t==='beam'){warns.delete(e.unit);if(e.to)addFx({k:'beam',from:e.from,to:e.to,dur:.35});}
  else if(e.t==='spawn'&&e.boss&&!demo.on){const be=S.enemies.find(v=>v.id===e.id),fin=S.chapter.battles[S.battle].final;banner(fin?'최종 보스':'BOSS',S.chapter.boss.name);if(fin){$('#app').classList.remove('dread');void $('#app').offsetWidth;$('#app').classList.add('dread');shakeT=.8;}sfx('boss_appear');addFx({k:'flash',dur:.45});if(be)addFx({k:'ring',x:be.x,y:be.y,dur:1.2,color:'#ff503c',r:2.6,fill:true});}   // 1.7.45: the boss's entrance is announced when it actually appears
- else if(e.t==='bonus')toast(`${e.why} 보너스 +${e.gold}💰`);
- else if(e.t==='battleStart'){saveGame();const b=S.chapter.battles[e.battle];if(S.chapter.battles[e.battle+1]?.boss)bgm.preload(7);if(b.boss)bgm.preload(D.CHAPTERS[S.chapterIndex+1]?10:12);banner(`전투 ${e.battle+1}`,b.name);clearCard();bgm.play(battleTrack());sfx('battle_start');if(b.boss)setTimeout(()=>{if(S)toast(`👑 ${b.final?'최종 보스 ':''}${S.chapter.boss.name} · ${S.chapter.boss.hint||''}`);},1800);}
+ else if(e.t==='bonus'){}   // 1.7.56 (owner): no toast as a battle starts — it covered the gate just as monsters came out; the gold shows in the HUD
+ else if(e.t==='battleStart'){saveGame();const b=S.chapter.battles[e.battle];if(S.chapter.battles[e.battle+1]?.boss)bgm.preload(7);if(b.boss)bgm.preload(D.CHAPTERS[S.chapterIndex+1]?10:12);banner(`전투 ${e.battle+1}`,b.name);clearCard();bgm.play(battleTrack());sfx('battle_start');}
  else if(e.t==='cleared'){if(S.phase!=='won')sfx('wave_clear');toast(`전투 ${e.battle+1} 승리 +${e.gold}💰${e.clean?' (무누수 보너스)':''}`);}
  else if(e.t==='prep'){saveGame();showPreview();}
  else if(e.t==='bless')afterBattle(1200,()=>{blessingModal();enterModal();});

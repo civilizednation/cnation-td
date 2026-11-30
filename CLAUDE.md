@@ -90,7 +90,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   +1.5 · 피해 ×1.15, gold 처치 골드 +50% (`u.vtype` in refresh/hit/hurt/killEnemy). Kept for the whole chapter (snapshot keeps `vantage` with
   `type`); a new attempt (new seed) draws again — so 「처음부터 다시」 right after a chapter starts rerolls the 명당 for free; owner's choice (1.7.53):
   keep it that way (locking spots until a clear or ★3 would be stressful when a draw is bad). Screen: `vantageIntro()` at chapter start (1.7.53, owner's choice B: no window — `#vintro` dims the field except
-  two spotlights (CSS mask) with pulsing rings, callout bubbles in a top/bottom band joined by dashed lines, shifted off both spots; 「배치하러 가기」), spots tinted by kind
+  two spotlights (CSS mask) with pulsing rings, callout bubbles placed by a search over bands × slots that covers neither spot nor the other bubble (1.7.56), joined by dashed lines; 「배치하러 가기」), spots tinted by kind
   with an icon label, tapping a spot toasts it, ☰ menu line (`vantageLine`), panel shows the kind. Measured (expert, 40 runs × 10 chapters):
   ★3 by kind 16–32%, ~60 different spot/kind combinations per chapter; `VANT_LOG=1 node tools/bot.js` logs kinds per run.
 
@@ -226,7 +226,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
 - Resets (1.7.22): the legacy view's 「유산 초기화」 clears only `LEGACY_KEY` (confirm says stars/clears stay and re-clearing a chapter
   offers its legacy again). The world map footer 「⟲ 처음부터 새로 시작」 (two-step confirm) removes clears, shine, records, legacies, guardian cards/name, hero damage, auto save
   and slots (settings stay) and returns to the title, which then offers 「⚔ 모험 시작」.
-- No dialogue in play (owner's choice, 1.6.3): chapter start shows a banner, the boss battle a one-line hint toast; `dialogue()` and
+- No dialogue in play (owner's choice, 1.6.3): chapter start shows a banner; no toast as a battle starts (1.7.56, owner: boss-hint and early-start-bonus toasts covered the gate
+  as monsters came out — boss tips live in 게임 방법 › 장별 보스, `b.hint`); `dialogue()` and
   the intro/bossIntro/outro texts in data.js are unused.
 - Two bonus kinds, keep them visibly apart: **에테르 축복** (`BLESSINGS`, chosen mid-chapter, this chapter only) and
   **아르카의 유산** (`LEGACIES`, one slot per chapter picked after a clear, permanent and stacking; passed to `createSim` as `legacy` counts).
