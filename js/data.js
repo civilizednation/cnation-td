@@ -229,7 +229,7 @@ const BOSSES=[
  {name:'타락한 수호목',base:19,bossId:3,hp:0.9,atk:1.46,scale:1.7,move:1.6,element:'wind',regen:.004,wave:{name:'독성 포자',every:7,radius:2.4,power:.6,status:'poison'},summon:{every:9,kind:19,count:2},hint:'스스로 회복하고 독을 퍼뜨립니다. 불 속성과 침묵, 루나의 정화가 답입니다.'},
  {name:'그림자 재상',base:5,bossId:4,hp:0.8,atk:1.36,scale:1.6,move:2.2,element:'dark',immunity:'physical',ghost:true,wave:{name:'침묵의 장막',every:8,radius:2.5,power:.9,status:'silence'},summon:{every:11,kind:5,count:2},hint:'붙잡을 수 없고 물리 공격이 잘 안 먹힙니다. 마법과 빛 속성으로 잡으세요.'},
  {name:'전쟁의 골렘',base:18,bossId:5,hp:1,atk:1.19,scale:1.8,move:1.7,element:'thunder',immunity:'magic',wave:{name:'전쟁 포격',every:9,radius:3,power:1,status:'stun'},summon:{every:12,kind:15,count:3},hint:'멀리까지 포격해 동료를 기절시킵니다. 물리 화력과 방어 깎기가 필요합니다.'},
- {name:'아르카 감시자',base:22,bossId:6,hp:1,atk:1.18,scale:1.7,move:2,element:'thunder',beam:{name:'감시 광선',every:9,delay:2.5,power:5.95,status:'silence'},shield:.3,summon:{every:12,kind:22,count:2},hint:'가장 랭크가 높은 동료를 조준해 한 방에 쓰러뜨립니다. 조준 표시 뒤 2.5초에 명중 — 쓰러져도 30초 뒤 ★ 그대로 무료로 다시 배치할 수 있습니다.'},
+ {name:'아르카 감시자',base:22,bossId:6,hp:1,atk:1.18,scale:1.7,move:2,element:'thunder',beam:{name:'감시 광선',every:15,delay:2.5,power:5.95,status:'silence'},shield:.3,summon:{every:12,kind:22,count:2},hint:'가장 랭크가 높은 동료를 조준해 한 방에 쓰러뜨립니다. 조준 표시 뒤 2.5초에 명중 — 쓰러져도 30초 뒤 ★ 그대로 무료로 다시 배치할 수 있습니다.'},
  {name:'검은 대공',base:9,bossId:7,hp:0.9,atk:1.29,scale:1.8,move:2,element:'dark',fly:{air:7,ground:6},wave:{name:'암흑 숨결',every:8,radius:2.5,power:1,status:'poison'},summon:{every:12,kind:12,count:3},hint:'날아다니다 내려앉습니다. 날 때는 원거리만 닿고, 내려앉았을 때 근접으로 몰아치세요.'},
  {name:'황제의 잔영',base:15,bossId:8,hp:1,atk:1.33,scale:1.7,move:2.2,element:'light',clones:{at:.5,count:2,hp:.22},wave:{name:'왕권의 섬광',every:8,radius:2.2,power:1.1,status:'stun'},summon:{every:13,kind:15,count:3},hint:'체력이 절반이 되면 분신을 만듭니다. 암흑 속성과 범위 공격을 아껴 두세요.'},
  {name:'아르카 코어',base:22,bossId:9,model:'arcacore',hp:1.2,atk:1.16,scale:1.8,move:1.7,element:'light',phases:[.66,.33],wave:{name:'아르카 공명',every:8,radius:3,power:1,status:'stun'},summon:{every:9,kind:[6,14,9,21,22],count:3},hint:'체력이 줄 때마다 빨라지고 온갖 몬스터를 부릅니다. 모든 것을 쏟아부으세요.'}
@@ -264,7 +264,7 @@ const CHAPTER_DEFS=[
   names:['갈라진 깃발','갈라진 전선','약탈자의 길','연합의 방어선','모래바람','황혼의 추적','포격 진지','강철의 행군','새벽의 진군'],
   intro:[['브란','두 왕국이 등을 돌린 사이 제국은 코어를 깨우고 있다.'],['세라','왕들이 못 정하면 우리가 길을 열면 돼.'],['카일','사람들을 지키자. 어느 깃발 아래에 있든.']],
   outro:[['세라','골렘이 멈췄어. 저 안에… 아르카의 문양이 있어.'],['리아','유적으로 가야 해. 내가 무엇이었는지 거기 있어.']]},
- {id:'c6',label:'CHAPTER 06',name:'아르카 유적',place:'아르카 외곽',map:'ruins',battles:10,soldiers:1,bless:[3,6,9],diff:[1.26,1.97,.57],
+ {id:'c6',label:'CHAPTER 06',name:'아르카 유적',place:'아르카 외곽',map:'ruins',battles:10,soldiers:1,bless:[3,6,9],diff:[1.26,1.75,.57],
   names:['강철의 기억','무너진 수로','에테르 수로','불씨의 통로','물안개 회랑','잠든 골렘','파수꾼의 길','수정 정원','봉인의 문'],
   intro:[['리아','나는 병기가 아니야. 병기를 멈추기 위한 열쇠였어.'],['루나','그렇다면 이번에도 멈출 수 있어요.'],['카일','과거가 널 정하게 두지 마. 지금의 선택은 네 거야.']],
   outro:[['리아','감시자가 꺼졌어. 문이 열려.'],['네로','그리고 나쁜 소식. 우리 좌표가 새고 있었어.']]},
