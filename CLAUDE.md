@@ -88,7 +88,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   within 3.5 tiles of a gate or the crystal, and gives each a kind from `D.VANTAGE_TYPES` (pools `VANTAGE_HIGH` fire/awake/hawk/gold,
   `VANTAGE_ROAD` fire/awake/guard/gold, two different kinds): fire 피해 ×1.4, awake 필살기 충전 ×2, guard 받는 피해 ×.6 + 붙잡기 +1, hawk 사거리
   +1.5 · 피해 ×1.15, gold 처치 골드 +50% (`u.vtype` in refresh/hit/hurt/killEnemy). Kept for the whole chapter (snapshot keeps `vantage` with
-  `type`); a new attempt (new seed) draws again. Screen: `vantageIntro()` at chapter start (1.7.53, owner's choice B: no window — `#vintro` dims the field except
+  `type`); a new attempt (new seed) draws again — so 「처음부터 다시」 right after a chapter starts rerolls the 명당 for free; owner's choice (1.7.53):
+  keep it that way (locking spots until a clear or ★3 would be stressful when a draw is bad). Screen: `vantageIntro()` at chapter start (1.7.53, owner's choice B: no window — `#vintro` dims the field except
   two spotlights (CSS mask) with pulsing rings, callout bubbles in a top/bottom band joined by dashed lines, shifted off both spots; 「배치하러 가기」), spots tinted by kind
   with an icon label, tapping a spot toasts it, ☰ menu line (`vantageLine`), panel shows the kind. Measured (expert, 40 runs × 10 chapters):
   ★3 by kind 16–32%, ~60 different spot/kind combinations per chapter; `VANT_LOG=1 node tools/bot.js` logs kinds per run.
