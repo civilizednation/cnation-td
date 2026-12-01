@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16282d">
+<title>Revision History · cnation TD</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1a1e;--card:#1f373d;--line:#ffffff1c;--ink:#e6eee6;--muted:#94aaa7;--gold:#f2cf72;--mint:#8fe5b4}
+*{box-sizing:border-box}
+@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=61") format("woff2");font-display:swap;size-adjust:118%}
+@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=61") format("woff2");font-display:swap;size-adjust:104%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Gowun Dodum",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:0 auto}
+a{color:var(--gold)}
+.back{display:inline-block;padding:10px 0;text-decoration:none}
+.eyebrow{font-size:11px;letter-spacing:2.4px;color:var(--muted)}
+h1,.rev h2,.rev h3,.back,details.rev summary{font-family:"Stylish","Gowun Dodum",sans-serif;font-weight:400}
+h1{font-size:26px;margin:2px 0 4px;letter-spacing:1px}
+.lead{color:var(--muted);font-size:13px;margin:0 0 20px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.rev h2{font-size:18px;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rev h2 .date{font-size:12px;color:var(--muted)}
+.rev h2 .tag{font-size:11px;color:#10232a;background:var(--mint);border-radius:999px;padding:1px 8px}
+.rev h3{font-size:13px;color:var(--gold);margin:12px 0 2px}
+.rev ul{margin:4px 0;padding-left:20px}
+.rev li{margin:3px 0}
+details.rev summary{cursor:pointer}
+.legacy li{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Back to the game</a>
+<div class="eyebrow">CNATION TD · ARCA DEFENSE</div>
+<h1>Revision History</h1>
+<p class="lead">Big changes raise the second digit (1.1.0); small fixes raise the third (1.0.1).</p>
+
+<section class="rev" id="v1.8.2">
+<h2>ver.1.8.2 <span class="date">2026-12-01</span> <span class="tag">Current</span></h2>
+<h3>Changes</h3><ul><li>In English, the revision history (rev. history) is now shown in English too, from the first version to the latest</li></ul>
+</section>
+
+<section class="rev" id="v1.8.1">
+<h2>ver.1.8.1 <span class="date">2026-12-01</span></h2>
+<h3>Changes</h3><ul><li>English is now supported — switch with the 「한 / EN」 toggle at the top right of the title screen. The game screens, the names and descriptions of heroes, monsters and bosses, and How to Play all appear in English</li><li>On first launch, the game starts in English if your device language isn't Korean. Your choice is remembered</li></ul>
+</section>
+
+<section class="rev" id="v1.8.0">
+<h2>ver.1.8.0 <span class="date">2026-11-30</span></h2>
+<h3>Official release</h3><ul><li>The official version, after a final balance pass made by replaying every chapter from the Prologue to FINAL from scratch</li><li>Early chapters let you learn step by step and aim for ★3; later on, a high wall awaits that demands good use of placement, ultimates and lucky spots. The final battle is a last trial that takes several attempts to overcome</li></ul>
+</section>
+
+<section class="rev" id="v1.7.58">
+<h2>ver.1.7.58 <span class="date">2026-11-30</span></h2>
+<h3>Balance</h3><ul><li>Chapter 1 had become too easy — reduced the chapter 1 boss HP cut from −10% to −5%</li></ul>
+</section>
+
+<section class="rev" id="v1.7.57">
+<h2>ver.1.7.57 <span class="date">2026-11-30</span></h2>
+<h3>Balance</h3><ul><li>The last battle of FINAL was too hard — monster HP in the last battle −20%, and the final boss HP a further −10%. FINAL battles 1–9 are unchanged</li><li>Early bosses got harder after they began arriving with escorts — Prologue boss HP −20%, chapters 1·2·3 boss HP −10%</li></ul>
+<h3>Changes</h3><ul><li>The chapter clear summary shows 「🛡 Steadfast Shield」 — damage taken and foes held by your melee heroes</li><li>Removed the developer mode button from the bottom of the title screen</li></ul>
+</section>
+
+<section class="rev" id="v1.7.56">
+<h2>ver.1.7.56 <span class="date">2026-11-30</span></h2>
+<h3>Fixes</h3><ul><li>In the lucky spot intro at chapter start, a callout could cover the other spot — now callouts are placed in empty space, clear of both spots and each other</li></ul>
+<h3>Changes</h3><ul><li>Removed the long strategy notice shown when a boss battle starts — boss strategies are in 「How to Play › Chapter Bosses」</li><li>Removed the 「early start bonus」 notice at the top when a battle starts (it covered the gate monsters come out of). You still get the gold</li><li>Shortened the Warden Beam warning to 「⚠ Warden Beam → name · strikes in 2.5s!」</li></ul>
+</section>
+
+<section class="rev" id="v1.7.55">
+<h2>ver.1.7.55 <span class="date">2026-11-30</span></h2>
+<h3>Changes</h3><ul><li>Added a strategy to the chapter 6 boss 「Arca Warden」 hint — raise sturdy Bran to the highest ★ so he takes the beam, and when he's aimed at, hold with Bran's 「Iron Fortress」 or the Guard spot. The Warden Beam warning gives the same tip</li><li>Long notices stay up longer to match their length (up to 8 seconds)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.54">
+<h2>ver.1.7.54 <span class="date">2026-11-30</span></h2>
+<h3>Balance</h3><ul><li>Chapter 6 was suddenly much harder than chapter 5 — lowered chapter 6 monster attack (about −11%)</li><li>The chapter 6 boss now fires its 「Warden Beam」 every 15 seconds instead of every 9 (its one-hit power is unchanged)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.53">
+<h2>ver.1.7.53 <span class="date">2026-11-30</span></h2>
+<h3>Changes</h3><ul><li>The lucky spot intro at chapter start now appears over the battlefield instead of in a window — only the two spots are lit, and callouts linked to each spot by a line tell you its kind, effect and the heroes that suit it</li><li>The boss now appears in the middle of the last group — front escort, boss and rear escort come in one line, and there are more escort monsters</li></ul>
+<h3>Balance</h3><ul><li>Made chapter 4 a little harder (monster HP +4%)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.52">
+<h2>ver.1.7.52 <span class="date">2026-11-30</span></h2>
+<h3>Changes</h3><ul><li>The current chapter is shown in gold before 「Battle n/N」 at the top of the battle screen — e.g. 「(Ch.3) Battle 5/8」 (Prologue and FINAL get short tags)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.51">
+<h2>ver.1.7.51 <span class="date">2026-11-29</span></h2>
+<h3>Fixes</h3><ul><li>While preparing the next battle, the crystal's 「Leaked」 count showed double the real number (e.g. 2 after missing 1 foe)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.50">
+<h2>ver.1.7.50 <span class="date">2026-11-29</span></h2>
+<h3>Balance</h3><ul><li>Made chapter 3 a bit harder — slightly raised monster HP and attack</li></ul>
+</section>
+
+<section class="rev" id="v1.7.49">
+<h2>ver.1.7.49 <span class="date">2026-11-29</span></h2>
+<h3>Balance</h3><ul><li>Made the Prologue easier — lower monster HP and attack, so first-time players can clear it comfortably</li></ul>
+</section>
+
+<section class="rev" id="v1.7.48">
+<h2>ver.1.7.48 <span class="date">2026-11-29</span></h2>
+<h3>Changes</h3><ul><li>Lucky spots become an element of luck — each time you attempt a chapter, one ranged pedestal and one melee road tile are drawn at random, each with a kind: 🔥 Fire (damage +40%) · ⚡ Awakening (ultimate charge ×2) · 🛡 Guard (road only, damage taken −40% · hold +1) · 🎯 Hawk-Eye (pedestal only, range +1.5 tiles · damage +15%) · 💰 Golden (kill gold +50%)</li><li>Lucky spots only appear away from the monster gates and the crystal</li><li>When a chapter starts, a window shows this chapter's two lucky spots and the heroes that suit them. Spot tiles glow in their kind's colour, tapping one shows its effect, and they're listed in the ☰ menu</li></ul>
+<h3>Balance</h3><ul><li>Re-fitted monster HP per chapter to match the new lucky spots</li></ul>
+</section>
+
+<section class="rev" id="v1.7.47">
+<h2>ver.1.7.47 <span class="date">2026-11-29</span></h2>
+<h3>Changes</h3><ul><li>The crystal label also shows how many foes slipped past this chapter — e.g. 「Arca Crystal ♥8 · Leaked 2」 (no leaks = ★3)</li><li>When a foe slips past, a big 「−1」 pops above the crystal and the screen edges flash red</li></ul>
+</section>
+
+<section class="rev" id="v1.7.46">
+<h2>ver.1.7.46 <span class="date">2026-11-29</span></h2>
+<h3>Changes</h3><ul><li>The last battle of FINAL now feels like a true final showdown — every escort is an elite, and the boss and escort walk slowly at 70% speed</li><li>「Final Boss」 presentation: on arrival the screen darkens and shakes with a 「Final Boss · Arca Core」 banner, and the boss HP bar is labelled 「Final Boss」</li><li>The screen shakes slightly with each step of the final boss, and berserk warnings appear at half and a quarter of its HP</li></ul>
+<h3>Balance</h3><ul><li>Greatly raised the final boss HP (about 1.6× before)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.45">
+<h2>ver.1.7.45 <span class="date">2026-11-28</span></h2>
+<h3>Balance</h3><ul><li>Raised the overall difficulty — even skilled players should find a first-try ★3 hard; using chapters 5·6 as the reference, it gets a little harder further on</li><li>Monster attack rises steadily from chapter to chapter — health potions and tank placement matter in later chapters too</li><li>The boss now comes at the end of the battle behind its escort, with a 「BOSS」 marker. Boss HP was raised a lot, and a boss reaching the crystal now costs 5 life instead of instant defeat</li><li>Lowered bosses' normal attacks so they don't fell a hero in one hit (the chapter 6 「Warden Beam」 strike is unchanged)</li><li>Arca Legacies: 「Hero at the Ready」 now gives ★2 only to the first hero you place each chapter, 「Crystal Reinforcement」 adds +1 health potion, 「Commander's Presence」 adds soldier cost −10%, 「Elemental Mastery」 makes matchup damage ×1.4</li></ul>
+</section>
+
+<section class="rev" id="v1.7.44">
+<h2>ver.1.7.44 <span class="date">2026-11-28</span></h2>
+<h3>Changes</h3><ul><li>The info strip below the battle shows the remaining foes by element — e.g. 「👾 12 = 🔥5 💧4 ⚪3」 (⚪ = no element; foes on the field plus those still to come)</li><li>Removed the 「✨ Blessings」 chip; this chapter's Ether Blessings are shown at the top of the ☰ menu</li></ul>
+</section>
+
+<section class="rev" id="v1.7.43">
+<h2>ver.1.7.43 <span class="date">2026-11-28</span></h2>
+<h3>Changes</h3><ul><li>Simplified the info strip below the battle — shorter labels for remaining foes, blessings and the next battle, with larger text</li><li>Tapping 「✨ Blessings」 shows the Ether Blessings chosen this chapter and their effects</li></ul>
+</section>
+
+<section class="rev" id="v1.7.42">
+<h2>ver.1.7.42 <span class="date">2026-11-28</span></h2>
+<h3>Balance</h3><ul><li>Health potion healing: 50% → 70% of max HP</li><li>Removed the once-per-10-seconds limit per ally — use your 5 potions per chapter on anyone at any time (they aren't used on allies at full HP)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.41">
+<h2>ver.1.7.41 <span class="date">2026-11-28</span></h2>
+<h3>Changes</h3><ul><li>A health potion can be used on the same ally only once every 10 seconds — a red circle with the seconds left now appears beside an ally who drank one, and the potion button in the ally panel shows 「Potion in N s」. Trying to use one during the wait tells you why</li></ul>
+</section>
+
+<section class="rev" id="v1.7.40">
+<h2>ver.1.7.40 <span class="date">2026-11-28</span></h2>
+<h3>Fixes</h3><ul><li>The 「Warden Beam」 warning suggested withdrawing or a potion — the beam fells in one hit, so withdrawing (which resets rank) only loses more. It now says 「Strikes in 2.5s! A fallen ally can be redeployed free after 30s with ★ kept」. The boss description was fixed the same way</li></ul>
+</section>
+
+<section class="rev" id="v1.7.39">
+<h2>ver.1.7.39 <span class="date">2026-11-28</span></h2>
+<h3>Changes</h3><ul><li>Made the 「Warden Beam」 warning of the chapter 6 boss 「Arca Warden」 much clearer — a red aim mark and countdown appear over the targeted ally, the screen flashes red, and the notice names the targeted ally. The beam's power is unchanged</li></ul>
+</section>
+
+<section class="rev" id="v1.7.38">
+<h2>ver.1.7.38 <span class="date">2026-11-28</span></h2>
+<h3>Changes</h3><ul><li>Melee characters (Kyle · Bran · Nero · Militia · Shieldman) can now stand only on the road — on plains or bushes they could dodge the melee spacing rule without holding monsters. Bridges and swamp · sand roads are still allowed</li></ul>
+</section>
+
+<section class="rev" id="v1.7.37">
+<h2>ver.1.7.37 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Removed the white shadow from the names under the sockets of the legacy altar, leaving plain black text that reads better</li></ul>
+</section>
+
+<section class="rev" id="v1.7.36">
+<h2>ver.1.7.36 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>When a battle ends, the result window appears only after the last ultimate lands and the monsters fall — about 2 seconds after 「CLEAR」 for a chapter clear, about 1.5 seconds for a defeat, and about 1 second for an Ether Blessing</li><li>Result and blessing windows drop in from above and grow into place</li></ul>
+</section>
+
+<section class="rev" id="v1.7.35">
+<h2>ver.1.7.35 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Bosses now show an HP bar over their heads like other monsters — a gold frame marks them as bosses, and the big boss HP bar below stays</li></ul>
+</section>
+
+<section class="rev" id="v1.7.34">
+<h2>ver.1.7.34 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Thickened the black outline of Shining ★3 (crystal-coloured stars) so they stand out on bright map paintings</li></ul>
+</section>
+
+<section class="rev" id="v1.7.33">
+<h2>ver.1.7.33 <span class="date">2026-11-27</span></h2>
+<h3>Balance</h3><ul><li>Crystal life cut from 20 to 10 — every monster that slips past now changes the outcome a lot, which brings the tension back</li><li>Rewards that add life were cut too: Ether Blessing 「Crystal's Protection」 life +5 → +3, Arca Legacy 「Crystal Reinforcement」 life +3 → +2</li><li>Re-fitted monster HP and attack per chapter — a player who places well but doesn't bother with ultimates · elements · lucky spots wins about 8 games in 10, with about half their life left</li></ul>
+<h3>Fixes</h3><ul><li>On the 「Prepare for the Next Chapter」 screen after a clear, the extra life from 「Crystal Reinforcement」 showed the wrong number</li><li>Updated the elite monster description in 「How to Play」 to match the current dark red HP bar</li></ul>
+</section>
+
+<section class="rev" id="v1.7.32">
+<h2>ver.1.7.32 <span class="date">2026-11-27</span></h2>
+<h3>Balance</h3><ul><li>Re-fitted the overall difficulty — the Prologue and chapter 1 are an easy warm-up, and each chapter after gets a little harder. ★3 takes near-perfect use of placement · ultimates · gold, and ★3 in the later chapters isn't easy even for skilled players</li><li>Elite monsters appear from the fourth battle of each chapter (before, elites could arrive before you had any ultimates charged)</li><li>Adjusted the balance of monster HP and attack per chapter — in early chapters monsters hit harder, so placement and potion timing matter; in later chapters they're sturdier</li></ul>
+</section>
+
+<section class="rev" id="v1.7.31">
+<h2>ver.1.7.31 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Changed the app icon to the final art (Kyle with sword and shield and the crystal tower) — for both the home screen icon and the browser tab</li></ul>
+</section>
+
+<section class="rev" id="v1.7.30">
+<h2>ver.1.7.30 <span class="date">2026-11-27</span></h2>
+<h3>Fixes</h3><ul><li>Aligned the medals of the legacy altar exactly with the gold-rimmed sockets of the altar painting and enlarged them to nearly fill each socket. Legacy names appear as small black text without a background, as if carved into the stone below each socket</li></ul>
+</section>
+
+<section class="rev" id="v1.7.29">
+<h2>ver.1.7.29 <span class="date">2026-11-27</span></h2>
+<h3>Fixes</h3><ul><li>Made the medals on the legacy altar a little smaller so they sit inside the gold-rimmed sockets, and kept the name labels from covering them</li></ul>
+</section>
+
+<section class="rev" id="v1.7.28">
+<h2>ver.1.7.28 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Less text on the guardian cards, centred — the nameplate holds only two lines: the title and the engraved name (or the date earned if there's no name)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.27">
+<h2>ver.1.7.27 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Added <b>guardian cards</b> — clear every chapter with ★3 for 「Guardian of Arca」 (a gold card), and every chapter with Shining ★3 for 「Guardian of Light」 (a crystal card). The moment you earn one, the card flips in with a pillar of light, engraved with the date · stars · kills · battle time · your top hero</li><li>You can engrave your name (nickname) on the card (asked the first time, changeable later), and save the card as an image to show off</li><li>Your title shines under the logo on the title screen; tap it to see the card again. Tilt the card with your finger and the light follows</li></ul>
+</section>
+
+<section class="rev" id="v1.7.26">
+<h2>ver.1.7.26 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Replaced the emoji of all 19 Arca Legacies with hand-painted gold-rimmed medals — on the legacy altar · adventure map · legacy choice window · summary screens; the six 「…'s Awakening」 legacies are told apart by the hero's face</li></ul>
+</section>
+
+<section class="rev" id="v1.7.25">
+<h2>ver.1.7.25 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Removed the plate under Shining ★3 — instead the stars themselves are <b>crystal (blue) stars</b> rather than gold, with rays of light turning and twinkling behind them. They're easy to tell from a normal (gold) ★3 at a glance</li></ul>
+</section>
+
+<section class="rev" id="v1.7.24">
+<h2>ver.1.7.24 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Made Shining ★3 clearly different from a normal ★3 — stars mixing sky blue · white · gold sit on a glowing sky-blue plate and sparkle</li></ul>
+</section>
+
+<section class="rev" id="v1.7.23">
+<h2>ver.1.7.23 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Added <b>Shining ★3</b> — earn ★3 without legacies from later chapters (with the strength of that chapter) and the stars sparkle as a Shining ★3. It's shown on the summary screen · chapter info · adventure map, and the count of Shining ★3 (✨) is shown separately at the top of the map</li><li>A ★3 earned by replaying an old chapter after growing stronger still counts as a normal ★3. The chapter info window tells you whether a Shining ★3 is possible if you play now</li></ul>
+</section>
+
+<section class="rev" id="v1.7.22">
+<h2>ver.1.7.22 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>「Reset legacies」 on the legacy screen now explains that stars and cleared chapters stay and that clearing a chapter again lets you choose a new legacy, then asks once more</li><li>Added 「⟲ Start over from scratch」 below the adventure map — erases stars · clear records · legacies · saves and starts again from the Prologue (after confirming; sound settings are kept)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.21">
+<h2>ver.1.7.21 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Removed the life (heart) box from the top of the screen (life is shown on the Arca Crystal on the field). In its place, 「Battle n/N」 and the battle name appear on two lines so the name isn't cut off. Tap it to see the full chapter name</li><li>The health potion icon is now a heart-shaped red bottle, and using one releases a red glow and little hearts</li></ul>
+<h3>Balance</h3><ul><li>Added gaps between monster groups of different elements — at least 5 seconds after the previous group has all come out, and later still if the next group is faster so it doesn't catch up. It's easier to read each group's element and respond</li><li>Re-fitted monster HP per chapter, as the gaps made things easier</li></ul>
+</section>
+
+<section class="rev" id="v1.7.20">
+<h2>ver.1.7.20 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>Lucky spots no longer change every battle — the spots set at the start of a chapter stay until the chapter ends, so who you put on them in your first placement matters</li></ul>
+</section>
+
+<section class="rev" id="v1.7.19">
+<h2>ver.1.7.19 <span class="date">2026-11-27</span></h2>
+<h3>Changes</h3><ul><li>While choosing something (placing a card · selecting an ally · aiming an ultimate and its element · potion · crystal shard), the row just below the field becomes a big <b>「✕ Cancel」</b> bar showing what you're choosing and that time has slowed. Tap the bar to cancel at once</li><li>Unified cancelling — the cancel bar, an empty spot on the field, or tapping the same card again all cancel</li></ul>
+</section>
+
+<section class="rev" id="v1.7.18">
+<h2>ver.1.7.18 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Ally HP bars no longer use red — green → yellow → orange at 30% or less (with a blinking frame). Only monsters use red HP bars, so there's no confusion</li></ul>
+</section>
+
+<section class="rev" id="v1.7.17">
+<h2>ver.1.7.17 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Added <b>health potions</b> — 5 per chapter. In battle, tap the 「🧪」 button below and then an ally (on the field or a hero card) to heal 50% HP and clear bad states. You can also use the 「🧪 Potion」 button in the ally panel. Time slows while you choose, and the same ally can drink only once every 10 seconds. Leftover potions don't carry over to the next chapter</li></ul>
+</section>
+
+<section class="rev" id="v1.7.16">
+<h2>ver.1.7.16 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>When an ally (hero · soldier) drops to 30% HP or less, its HP bar turns red with a blinking frame and stays visible. Above that it shows only for 1.5 seconds after a hit, so the screen is less cluttered</li></ul>
+</section>
+
+<section class="rev" id="v1.7.15">
+<h2>ver.1.7.15 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>When every ranged pedestal is taken, the cards of ranged heroes · ranged soldiers not yet placed turn grey and show 「No pedestal」</li><li>Tapping a grey card tells you why — 「All ranged pedestals are taken · withdraw a ranged soldier to free one」, 「All soldier slots are full」</li></ul>
+</section>
+
+<section class="rev" id="v1.7.14">
+<h2>ver.1.7.14 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Elite monsters' HP bars are a darker red, setting them apart from normal monsters</li><li>Once every soldier slot is filled, the remaining soldier cards below turn grey and show 「No slot」</li></ul>
+</section>
+
+<section class="rev" id="v1.7.13">
+<h2>ver.1.7.13 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Removed the coloured rings under allies and monsters — a cleaner screen (ground shadows stay)</li></ul>
+</section>
+
+<section class="rev" id="v1.7.12">
+<h2>ver.1.7.12 <span class="date">2026-11-26</span></h2>
+<h3>Fixes</h3><ul><li>Damage now lands the moment an attack actually hits — Meteor when the fireball strikes the ground (not when you tap), arrows · magic bolts · lightning · skill projectiles when they arrive, and monsters' ranged attacks when they reach an ally. At 2× speed too, the falling Meteor and its damage line up</li></ul>
+</section>
+
+<section class="rev" id="v1.7.11">
+<h2>ver.1.7.11 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Halved the time the lost part of an HP bar stays lit before fading (0.5s → 0.25s)</li><li>Ally HP bars, like monsters', now leave the lost part lit before shrinking, and their frame flashes when hit</li></ul>
+</section>
+
+<section class="rev" id="v1.7.10">
+<h2>ver.1.7.10 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Monsters under a barrier (damage −30%) are marked with a small shield icon next to the HP bar instead of a sky-blue circle around the body</li><li>All circles around characters (range · aura · placement range · no-melee zone at gates · Meteor aim · Iron Fortress · boss aim warning) are laid on the ground, so the part behind characters and monsters is hidden by their bodies</li></ul>
+</section>
+
+<section class="rev" id="v1.7.9">
+<h2>ver.1.7.9 <span class="date">2026-11-26</span></h2>
+<h3>Fixes</h3><ul><li>Fixed lucky spots moving when you left the game (or it was force-closed) and continued the battle — the spots from the save are kept</li></ul>
+</section>
+
+<section class="rev" id="v1.7.8">
+<h2>ver.1.7.8 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Moved the boss HP bar from the top of the field to the info strip below it — it no longer covers the gates monsters come out of. While a boss is out, the boss's name · element · HP replace the info chips there</li></ul>
+</section>
+
+<section class="rev" id="v1.7.7">
+<h2>ver.1.7.7 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Detailed 「How to Play → Detailed Tips → The Six Heroes」 — for each hero you can see at a glance the ultimate (power · area · reach · charge time · element choices and effects), the skills by rank (power · area · status chance · cooldown), and what each of the three ★3 imprints gives and which element it adds to the ultimate. A guide to reading area · power · status effects is at the top</li></ul>
+</section>
+
+<section class="rev" id="v1.7.6">
+<h2>ver.1.7.6 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Ranged heroes' (Ria · Sera · Luna) ultimates reach anywhere on the field regardless of range — no more 「No foe in range」</li><li>Rank stars above allies' heads are always shown, even in battle</li><li>Lucky spot tiles and the crystal shard ring are laid on the ground, so they don't cover characters and their back part is hidden by bodies</li></ul>
+<h3>Balance</h3><ul><li>Raised monster HP a little in some chapters, as ultimates became easier</li></ul>
+</section>
+
+<section class="rev" id="v1.7.5">
+<h2>ver.1.7.5 <span class="date">2026-11-26</span></h2>
+<h3>Fixes</h3><ul><li>The spacing between melee allies on the road is now counted <b>along the road</b> (5 tiles). Before, it was a straight-line radius that blocked whole stretches across bends. Forbidden tiles are marked with an X on road tiles only, and the round circle is gone</li></ul>
+</section>
+
+<section class="rev" id="v1.7.4">
+<h2>ver.1.7.4 <span class="date">2026-11-26</span></h2>
+<h3>Balance</h3><ul><li>Lucky spots now appear only on good pedestals overlooking the road, preferring those without allies yet. The melee spot appears around the middle of a road that ranged pedestals can support</li><li>Lucky spot damage bonus +20% → +25%</li><li>Raised monster HP a little — you'll win if you save ultimates and mind matchups · chains · pedestal choice, but careless placement loses easily</li></ul>
+</section>
+
+<section class="rev" id="v1.7.3">
+<h2>ver.1.7.3 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Re-placed the ranged pedestals on every battlefield — same number, but pedestals bunched in the middle are now spread across the whole field (gate side · middle · crystal side · both flanks), with outer pedestals on the outside of bends. The battlefield paintings were redrawn to match</li></ul>
+<h3>Balance</h3><ul><li>Raised the required distance between melee allies on the road from 3 to 4 tiles — melee allies get spread along the whole road too</li><li>Re-fitted each chapter's difficulty for the new layout</li></ul>
+</section>
+
+<section class="rev" id="v1.7.2">
+<h2>ver.1.7.2 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Decluttered the battle screen — no more auto skill name labels (only ultimate names), combos show as light instead of text, basic attack numbers and damage to allies are hidden, and skill damage landing on one monster in quick succession merges into one number</li><li>In battle, rank stars over allies are hidden (shown only in prep or when selected), and HP bars appear only when hurt</li></ul>
+<h3>Balance</h3><ul><li>Cut the no-melee distance near monster gates from 3 to 2 tiles — the roads at the top of the screen are usable too</li><li>Lucky spots appear more often where allies aren't already gathered</li><li>Re-fitted each chapter's difficulty for the new layout</li></ul>
+</section>
+
+<section class="rev" id="v1.7.1">
+<h2>ver.1.7.1 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li>Melee allies' attacks are now clearly visible — they lunge and lean forward as they strike, and the weapon trail runs from the ally to the monster</li><li>Every character attacks differently: Kyle slashes left and right with an X cross-slash every third swing, Bran leaps and slams down with a ground shockwave, Nero stabs twice quickly (a red X on 「Ambush」), Militia thrusts and Shieldman shoves with his shield. The trail colour changes with the ★3 imprint element</li><li>Changed the ultimate-ready display — the ring under the feet is gone; the hero's body glows softly in its own colour with rising motes and a sparkling crystal crest above its head. A beam of light strikes down the moment it fills</li></ul>
+</section>
+
+<section class="rev" id="v1.7.0">
+<h2>ver.1.7.0 <span class="date">2026-11-26</span></h2>
+<h3>Changes</h3><ul><li><b>Ultimates are now the heart of battle</b> — about 1.6× more powerful, with charge times that differ per hero (Sera 32s · Kyle 38s · Nero 40s · Ria 45s · Bran · Luna 48s). They charge only while deployed and <b>only during battle</b>, and carry over to the next battle. Withdrawing resets to 0, falling halves it</li><li>When you use an ultimate, you <b>choose one of the elements</b> the hero has learned — fire burn · ice · water freeze · wind slow · thunder stun · dark poison · light bonus damage. The choice window shows how many foes are weak to each element. Extra damage from a matchup shows separately under the number as 「+matchup」, reduced damage as 「bad matchup」</li><li><b>Chains</b> — use another ultimate within 3 seconds of one for +15%, and a third for +30%. A gold bar at the top and 「2 chain!」 tell you</li><li><b>Lucky spots</b> — each battle, one ranged pedestal and one melee road tile glow gold. An ally there gets damage +20% · ultimate charge ×1.5, +0.5 range if ranged, hold +1 if melee</li><li><b>Crystal shards</b> — fall from the sky about every 40 seconds of battle. Drag one onto a hero card or a hero on the field (or tap the shard, then the hero) for ultimate charge ×2 for 20 seconds. Time slows while you choose, and after 5 seconds it goes to a random hero</li><li>During battle, the 「Next battle」 chip previews the next foes' elements · elite count, and before a boss battle the boss and its element</li><li>Monsters of several elements now mix within one battle (each group is one kind)</li><li>Bigger ultimate and skill effects — different flames · ice spikes · whirlwinds · lightning · dark vortexes · pillars of light per element, big popping damage numbers, and crystal shards descending on a pillar of light</li><li>Auto skills target foes weak to their element first</li></ul>
+<h3>Balance</h3><ul><li>Soldier hiring cost about −35%, soldier rank-up cost about −40%</li><li>Raised starting gold to enough for one hero + one soldier</li><li>Monster HP in each chapter's first and second battle lowered to 60% · 75%</li><li>Re-fitted each chapter's difficulty for the new rules — saving ultimates and using them with matchups and chains makes it smooth; placing anywhere and firing ultimates right away loses easily</li></ul>
+</section>
+
+<section class="rev" id="v1.6.13">
+<h2>ver.1.6.13 <span class="date">2026-11-26</span></h2>
+<h3>Balance</h3><ul><li>Reduced ranged pedestals to match the number of ranged allies — Prologue · chapter 1: 4, chapter 2: 5, chapter 3: 7 (unchanged), from chapter 4: 6. Removed the pedestals that overlooked the least road and repainted those spots as plain ground. Who stands on which pedestal matters more now</li></ul>
+</section>
+
+<section class="rev" id="v1.6.12">
+<h2>ver.1.6.12 <span class="date">2026-11-23</span></h2>
+<h3>Changes</h3><ul><li>The boss HP bar is shown large and separately at the top of the field — with the boss's name · element · remaining HP, and the lost part stays lit before shrinking when hit. The small HP bar over the boss's head was removed</li></ul>
+</section>
+
+<section class="rev" id="v1.6.11">
+<h2>ver.1.6.11 <span class="date">2026-11-23</span></h2>
+<h3>Changes</h3><ul><li>Monster HP bar length depends on max HP — short for weak monsters, long for sturdy monsters · elites (about 1.5–1.8×), and longest for bosses (up to 2.4×). It grows gently, since a strictly proportional bar would be far too long</li></ul>
+</section>
+
+<section class="rev" id="v1.6.10">
+<h2>ver.1.6.10 <span class="date">2026-11-23</span></h2>
+<h3>Changes</h3><ul><li>The lost part of monster HP bars (the bright bar) now always fades in the same short time (stays 0.25s, then shrinks over 0.25s)</li><li>All monster HP bars are now red (the yellow · orange bars of elites · bosses are gone)</li></ul>
+</section>
+
+<section class="rev" id="v1.6.9">
+<h2>ver.1.6.9 <span class="date">2026-11-23</span></h2>
+<h3>Changes</h3><ul>
+<li>Monsters with an element show its icon (🔥 💧 🪽 ⚡ ✨ 🌑) to the left of their HP bar</li>
+<li>Tap a character and the icons of monsters its attacks · skills · ultimate are strong against glow with ▲, while monsters it's weak against dim</li>
+<li>The ★3 imprint buttons get their own row so the text doesn't overlap, and each button shows its matchup, like 「Strong vs Wind」</li></ul>
+</section>
+
+<section class="rev" id="v1.6.8">
+<h2>ver.1.6.8 <span class="date">2026-11-22</span></h2>
+<h3>Changes</h3><ul>
+<li>Tidied the title buttons — with a saved battle, 「▶ Continue Battle · from Ch.4 battle 3/10」 (gold) and 「🗺 Adventure Map」; without one, just 「🗺 Adventure Map」; and for new players 「⚔ Begin Adventure」 (straight into the Prologue). 「Load」 was renamed 「Save Slots」</li>
+<li>Tapping the chapter you were playing on the map lets you choose 「Continue battle」 or 「Start over」, so progress isn't overwritten by accident</li>
+<li>Monster HP bars are thicker and wider, the lost part stays briefly in a bright colour before shrinking, and the frame flashes — area magic hitting many monsters at once is easy to see. For ultimates, the bars drop the moment they land</li></ul>
+</section>
+
+<section class="rev" id="v1.6.7">
+<h2>ver.1.6.7 <span class="date">2026-11-20</span></h2>
+<h3>Changes</h3><ul><li>Sized the chapter numbers and locks on the map to fit inside the stone pedestals of the painting (following the pedestal size on any screen)</li></ul>
+</section>
+
+<section class="rev" id="v1.6.6">
+<h2>ver.1.6.6 <span class="date">2026-11-20</span></h2>
+<h3>Changes</h3><ul><li>Removed the circles drawn over the map; chapter numbers and names are now written straight onto the painted stone pedestals in each region's colour (blossom · sea · snow · forest · autumn leaves · sand · jungle · lava · lantern · crystal). Stars have a crisp black outline, stars not yet earned are dark, and locked chapters show a grey number and a small lock</li></ul>
+</section>
+
+<section class="rev" id="v1.6.5">
+<h2>ver.1.6.5 <span class="date">2026-11-20</span></h2>
+<h3>Fixes</h3><ul>
+<li>Fixed characters showing before the background painting on first launch — characters · buttons wait until the painting has loaded (even on a slow network they never appear without it)</li>
+<li>「Loading data…」 now shows while paintings or music load at the first start and on every screen change (title · map · legacy altar · chapter start · title background battle change). If it takes long, a 「The network is slow」 note appears too</li></ul>
+</section>
+
+<section class="rev" id="v1.6.4">
+<h2>ver.1.6.4 <span class="date">2026-11-20</span></h2>
+<h3>Fixes</h3><ul><li>The bottom of the screen was cut off in the iPhone home screen app — removed the setting that overlaid a transparent status bar, so the game fits exactly from below the status bar to the bottom of the screen</li></ul>
+</section>
+
+<section class="rev" id="v1.6.3">
+<h2>ver.1.6.3 <span class="date">2026-11-20</span></h2>
+<h3>Changes</h3><ul><li>Removed all in-game dialogue — instead of dialogue windows at chapter start · boss arrival · chapter clear, the chapter title briefly appears at chapter start and a boss arrival shows a one-line strategy tip</li></ul>
+</section>
+
+<section class="rev" id="v1.6.2">
+<h2>ver.1.6.2 <span class="date">2026-11-20</span></h2>
+<h3>Fixes</h3><ul><li>The very bottom of the screen was cut off in the iPhone home screen app — the game now sizes itself to the device screen's real height</li></ul>
+</section>
+
+<section class="rev" id="v1.6.1">
+<h2>ver.1.6.1 <span class="date">2026-11-19</span></h2>
+<h3>Fixes</h3><ul>
+<li>Characters · buttons now appear on top of the background painting only after it has loaded — on the title · battle · map · legacy altar alike, fixing characters floating on a green floor when the painting loaded late. Chapter start dialogue also waits for the painting</li>
+<li>Battlefield paintings are kept on the device once downloaded, so they show instantly next time, and the rest are fetched in advance after the first screen appears</li>
+<li>Fixed again the very bottom of the screen being cut off in the iPhone home screen app</li></ul>
+</section>
+
+<section class="rev" id="v1.6.0">
+<h2>ver.1.6.0 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul>
+<li>Rebuilt the title screen — a real battle plays out by itself behind the title. On the battlefields of the chapters opened so far, heroes and soldiers guard the road, monsters swarm in, ultimates go off now and then, and when the battle ends it moves to another battlefield</li>
+<li>Made the menu small and neat — 「Start Game」 (gold) · 「Continue」, with round icons for Load · Sound · How to Play, and unified text sizes and fonts</li></ul>
+<h3>Fixes</h3><ul><li>Fixed an empty strip the height of the status bar at the bottom of the screen in the iPhone home screen app</li></ul>
+</section>
+
+<section class="rev" id="v1.5.0">
+<h2>ver.1.5.0 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul>
+<li>A new title screen — the Arca Crystal shines in ancient ruins under the night sky, and the heroes who have joined so far stand on the rune circle before it. More allies appear as you progress, and the heroes move as if breathing and hop now and then</li>
+<li>A golden logo and glass buttons — 「Start Game」 in softly glowing golden glass, and Load · Sound · How to Play as a row of clear glass buttons, with light sweeping across the glass now and then</li></ul>
+</section>
+
+<section class="rev" id="v1.4.0">
+<h2>ver.1.4.0 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul>
+<li>Chapter select became a map — climbing a road from the Prologue to FINAL, each chapter shows its stars · lock · the legacy badge earned there, and Kyle stands on the chapter to play next. Cleared paths glow gold</li>
+<li>Tap a chapter to check its location · battle count · boss · best record · legacy, and set off right away</li>
+<li>A new 「Arca Legacy」 window — under the shining Arca Crystal, the altar's 10 sockets fill with one legacy per chapter, and below it the active effects are shown as totals (e.g. hero attack · magic +16%)</li>
+<li>Tidied the title menu — 「Start Game」 opens the map (showing the next chapter and your star total). The 「New Game」 · 「Chapter Select」 · 「Arca Legacy」 buttons moved to the map; view legacies with the 「♾ Legacy」 button on the map and in the battle menu</li>
+<li>Added a 「To the map」 button to the chapter clear · defeat screens and the battle menu</li>
+<li>The map and altar are newly painted — a journey from a spring village past a coastal fort · snowy pass · primeval forest · autumn capital · desert · jungle ruins · volcano · imperial capital to the crystal cave</li></ul>
+</section>
+
+<section class="rev" id="v1.3.0">
+<h2>ver.1.3.0 <span class="date">2026-11-19</span></h2>
+<h3>Balance</h3><ul>
+<li>Raised the attack · magic of all five soldiers 3.2× (HP · defense unchanged). Soldiers dealt only about 3% of a hero's damage; now they deal about 20–30% of an attacking hero's. Novice Priest healing rose too</li>
+<li>Re-fitted monster HP per chapter for the stronger soldiers, keeping boss HP from getting weaker than before</li></ul>
+</section>
+
+<section class="rev" id="v1.2.0">
+<h2>ver.1.2.0 <span class="date">2026-11-19</span></h2>
+<h3>Balance</h3><ul>
+<li>Greatly raised ultimate power — Arca Slash ×1.6 → ×5, Meteor ×1.45 → ×4.5, Eclipse ×2.2 → ×6, Hawk's Judgment ×3.5 → ×12. Area ultimates take more than half an ordinary monster's HP, and Hawk's Judgment fells an ordinary monster in one hit. Bosses take the same</li>
+<li>Re-fitted monster and boss HP per chapter for the stronger ultimates — in boss battles, when you use your ultimates decides the outcome</li></ul>
+<h3>Changes</h3><ul>
+<li>Stronger ultimate effects — an aim mark closes in on the landing spot, and on impact a flash · ground cracks · debris burst out as the screen shakes hard and briefly slows</li>
+<li>Monsters hit by an ultimate burst with light, get knocked back and shake, and big damage numbers pop up</li>
+<li>Redesigned the five soldiers (Militia · Shieldman · Hunter · Novice Mage · Novice Priest) to look different from the heroes — allied teal uniforms with their own helmets · hoods · hats and weapons</li></ul>
+</section>
+
+<section class="rev" id="v1.1.0">
+<h2>ver.1.1.0 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul>
+<li>Clearing a chapter now goes through four screens in turn — summary → Arca Legacy → prepare for the next chapter → wrap-up</li>
+<li>Summary: stars fill one by one with their conditions (clear · life 75%+ · no leaks). Records of kills · life left · battle time · gold earned · gold spent · ultimates · healing, the MVP and top healer, damage bars per character, and a new best record mark</li>
+<li>Prepare for the next chapter: hero · soldier stats including the chosen legacy (changed values in green), newly joining allies (NEW), and changes to starting gold · crystal life · soldier slots</li></ul>
+</section>
+
+<section class="rev" id="v1.0.2">
+<h2>ver.1.0.2 <span class="date">2026-11-19</span></h2>
+<h3>Fixes</h3><ul><li>Fixed the whole game screen sometimes shifting down and hiding the cards in the home screen app — the screen now stays in place after returning to the app or rotating</li></ul>
+</section>
+
+<section class="rev" id="v1.0.1">
+<h2>ver.1.0.1 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul>
+<li>Walking monsters bob up and down with each step and sway slightly from side to side. The step rhythm follows their real speed, so slow or held monsters walk slowly, and bigger monsters bob more</li>
+<li>Slimes bounce and squash flat when they land</li>
+<li>Ghosts and flame spirits don't walk but float and sway slowly in the air, and flying monsters keep flying</li></ul>
+</section>
+
+<section class="rev" id="v1.0.0">
+<h2>ver.1.0.0 <span class="date">2026-11-19</span></h2>
+<h3>First complete version</h3><ul>
+<li>The first complete version: 10 chapters from the Prologue to FINAL, 6 heroes and 5 soldiers, and a different boss in each chapter</li>
+<li>All 10 battlefields now have newly painted backgrounds — a spring field village · coastal fort · snowy mountain pass · primeval forest · autumn capital · desert oasis · jungle ruins · volcanic land · rainy imperial capital · underground crystal cave</li></ul>
+<h3>Changes</h3><ul>
+<li>On tablets in landscape and on laptops, the battlefield uses the full screen height, and foe info · Start Battle · character info · cards gather in a column on the right</li>
+<li>Empty space beside the battlefield is filled with a blurred copy of the chapter's painting</li>
+<li>Added the version and a link to this revision history at the bottom of the title screen</li></ul>
+</section>
+
+<section class="rev" id="v0.7.0">
+<h2>ver.0.7.0 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul><li>Painted background for FINAL (underground crystal cave · Arca Core) — all 10 battlefields now use painted backgrounds</li></ul>
+</section>
+
+<section class="rev" id="v0.6">
+<h2>ver.0.6.0 ~ 0.6.11 <span class="date">2026-11-19</span></h2>
+<h3>Changes</h3><ul>
+<li><b>0.6.0</b> Every hero who has joined can be deployed together, and soldiers only up to each chapter's set slots (Prologue · chapter 1: 3, chapters 2 · 3: 2, from chapter 4: 1). The top bar shows 👑 heroes and 🪖 soldiers separately</li>
+<li><b>0.6.0</b> Reduced ranged pedestals (high ground) to 6–8 per map</li>
+<li><b>0.6.1</b> Battlefields can be drawn as a single painting (characters · monsters · effects stay 3D)</li>
+<li><b>0.6.2 ~ 0.6.11</b> Replaced the Prologue through chapter 8 with painted backgrounds one by one</li></ul>
+<h3>Balance</h3><ul>
+<li><b>0.6.0</b> The Arca Legacy 「Commander's Presence」 now gives soldier slots +1 (up to 2 times)</li>
+<li><b>0.6.0</b> Re-fitted each chapter's difficulty for the smaller number of characters</li>
+<li><b>0.6.9</b> Chapter 7: turned a pedestal hidden behind the crystal into plain ground (7 pedestals) and lowered the difficulty a little</li></ul>
+<h3>Fixes</h3><ul>
+<li><b>0.6.2</b> Fixed a shadow that darkened the whole tile next to a character standing on high ground</li></ul>
+</section>
+
+<section class="rev" id="v0.5">
+<h2>ver.0.5.0 ~ 0.5.1 <span class="date">2026-11-18</span></h2>
+<h3>Changes</h3><ul>
+<li><b>0.5.0</b> Ranged characters (Ria · Sera · Luna · Hunter · Novice Mage · Novice Priest) can stand only on raised pedestals (high ground)</li>
+<li><b>0.5.1</b> The range circle is hidden while aiming an ultimate that picks a spot, like Meteor</li></ul>
+</section>
+
+<section class="rev" id="v0.4">
+<h2>ver.0.4.0 ~ 0.4.17 <span class="date">2026-11-18</span></h2>
+<h3>Changes</h3><ul>
+<li><b>0.4.0</b> Every hero has an ultimate from ★1 (about every 20 seconds); when it's usable the card glows and a tap casts it at once</li>
+<li><b>0.4.0</b> Half as many monsters but twice the HP and gold · smaller maps in the early chapters</li>
+<li><b>0.4.1</b> Monsters hit by melee attacks get pushed back slightly</li>
+<li><b>0.4.3</b> Bigger, slower ultimate effects, plus screen shake and monster shudder</li>
+<li><b>0.4.6 ~ 0.4.15</b> Replaced 35 sound effects with recorded sounds · death sounds by monster size · deaths of many monsters at once played together</li>
+<li><b>0.4.16</b> Changed music playback so the music volume can be adjusted on iPhone too</li>
+<li><b>0.4.17</b> Balanced sound effect and music volume, added sound effect volume steps</li></ul>
+<h3>Balance</h3><ul>
+<li><b>0.4.0</b> Melee characters on the road must be at least 3 tiles apart</li>
+<li><b>0.4.2 ~ 0.4.5</b> Adjusted ranged basic attack interval · power, melee attack interval, and held foes' speed (two thirds) · melee characters can't stand within 3 tiles of a monster gate</li></ul>
+</section>
+
+<details class="rev legacy">
+<summary>ver.0.1.0 ~ 0.3.0 (2026-11-17 ~ 18)</summary>
+<ul>
+<li><b>v0.3.0</b> Arca Legacy — a permanent bonus chosen each time you clear a chapter (stacks across chapters)</li>
+<li><b>v0.2.2</b> Thick stone kerbs along the roads</li>
+<li><b>v0.2.1</b> Detailed tips in 「How to Play」, install to the home screen (runs like an app)</li>
+<li><b>v0.2.0</b> Every chapter from the Prologue to FINAL · 3D terrain · TACTICS music and fonts · developer mode · save slots</li>
+<li><b>v0.1.0</b> The first playable Prologue</li>
+</ul>
+</details>
+
+</main>
+<script>
+// Opened inside the game (iframe): "back" closes the panel instead of loading the game a second time.
+if(window.parent!==window)document.querySelector('.back').addEventListener('click',e=>{e.preventDefault();window.parent.postMessage('td:close-revisions',location.origin);});
+</script>
+</body>
+</html>

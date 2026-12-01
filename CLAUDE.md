@@ -16,8 +16,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   home-screen apps could leave the page offset by the status bar, pushing the dock off screen.
 - Versioning (from 1.0.0, the first complete release): bump the third digit (1.6.8 → 1.6.9) for every release by default. Bump the
   second digit (1.7.0) only when the owner says the change is a big one. On every release update together: `GAME_VERSION` (js/game.js), the `?v=` tags in index.html, `VERSION` in `sw.js`,
-  README, and `revisions.html` — add a new `<section class="rev" id="vX.Y.Z">` at the top (date, 수정/변경/밸런스 bullets in Korean,
-  player-facing words only) and move the `현재` tag to it. The title screen shows `ver.X.Y.Z (rev. history)` at the bottom; the link
+  README, and BOTH `revisions.html` (Korean) and `revisions-en.html` (English, 1.8.2) — add a new `<section class="rev" id="vX.Y.Z">` at
+  the top of each (date, 수정/변경/밸런스 bullets in Korean; Fixes/Changes/Balance in English; player-facing words only) and move the
+  `현재` / `Current` tag to it. The two files keep the same sections in the same order. The title screen shows `ver.X.Y.Z (rev. history)` at the bottom; the link
   opens revisions.html inside the game (`showRevisions`, iframe; its back link posts `td:close-revisions`).
 - Landscape (`orientation:landscape` and ≥640px wide): grid with the battlefield left and `#side` (strip, panel, dock) right; portrait
   phones keep the single column (`#side{display:contents}`). Painted maps also fill empty space with a blurred copy (`#artBlur`).
@@ -239,7 +240,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   monster looks by Korean name, so English names map back through `TD_KO`. After adding or changing any Korean text: wrap it in T,
   add the English to js/lang-en.js and run `node tools/i18n-check.js` (needs `npm i --no-save acorn acorn-walk`; must report 0 / 0 / 0).
   Avoid gluing Korean fragments to numbers ('n장'); use a template so English can reorder. English-only layout tweaks use
-  `html[lang=en]` in index.html (HUD battle label, altar names, 명당 bubbles 112 px). revisions.html stays Korean.
+  `html[lang=en]` in index.html (HUD battle label, altar names, 명당 bubbles 112 px). In English the title link and `showRevisions` open
+  revisions-en.html (via the English entries of those two strings).
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
