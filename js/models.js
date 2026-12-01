@@ -134,7 +134,7 @@ if((u.classLevel||0)>0){for(const x of [-.24,.24])add('box',[x,.65,0],[.18,.15,.
 }else{helmetEnemyParts(u,add);}
 
  if(weaponGear){const scale=weaponGear.kind==='bow'?.65:.52,root=weaponGear.kind==='sword'?[.3,.37,.44,.48][weaponGear.band]*scale:weaponGear.kind==='bow'?([.65,.92,1.23,1.43][weaponGear.band]/2+.12)*scale:.35;for(const part of gearParts(weaponGear)){const [kind,pos,size,color,rot]=part;add(kind,[.36+pos[0]*scale,.5-root+pos[1]*scale,.13+pos[2]*scale],size.map(v=>v*scale),color,rot);}}
- const variant=u.name?.replace(/^(정예 )?(거대 |꼬마 )?/,'');
+ const variant=(n=>{n=n?.replace(/^(정예 |Elite )?(거대 |꼬마 |Giant |Little )?/,'');return (window.TD_KO&&window.TD_KO[n])||n;})(u.name); // TD: English names map back to Korean
  if(!u.heroId&&!u.boss){
   if(variant==='붉은 진흙 슬라임')for(const [x,z] of [[-.24,.18],[.21,-.13]])add('rock',[x,.5,z],[.13,.12,.12],0x784f37);
   else if(variant==='모래 약탈자'){add('box',[0,.85,.24],[.33,.12,.08],0xe3c58b);add('cone',[.38,1.14,0],[.09,.3,.09],0xf0d69d);}

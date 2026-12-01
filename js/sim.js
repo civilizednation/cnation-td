@@ -2,6 +2,7 @@
 // Deterministic for a given seed and the same sequence of commands. Positions are in tiles (x = column, y = row).
 (function(root){
 const D=(typeof module!=='undefined'&&module.exports)?require('./data.js'):root.TDData;
+const T=D.T;
 const STEP=1/30,PREP_TIME=30,ZONE_BACK=.8,ZONE_FRONT=.5;
 // 1.7.0 필살기 카드: chain window, shard timing, vantage bonuses, element side effects of a 필살기.
 const POTIONS=5,POTION_HEAL=.7,POTION_CD=0,FLIGHT={meteor:.5,bolt:.12,blast:.14,shot:.14},SHOT_FLIGHT=.17,CHAIN_WINDOW=3,SHARD_EVERY=40,SHARD_FIRST=18,SHARD_TIME=20,SHARD_RATE=2,SHARD_WAIT=20;
@@ -43,7 +44,7 @@ function buildMap(id){
  return {id,w:W,h:H,tiles,tile,paths,posAt,gates,scene:D.SCENES[spec.scene],sceneId:spec.scene,seed:spec.seed};
 }
 const BLOCKED={water:1,rock:1,cliff:1,prop:1};
-const TERRAIN_NAME={grass:'평지',road:'길',high:'고지대',forest:'수풀',water:'물',rock:'바위',cliff:'절벽',prop:'구조물',swamp:'늪',sand:'모래',bridge:'다리'};
+const TERRAIN_NAME={grass:T('평지'),road:T('길'),high:T('고지대'),forest:T('수풀'),water:T('물'),rock:T('바위'),cliff:T('절벽'),prop:T('구조물'),swamp:T('늪'),sand:T('모래'),bridge:T('다리')};
 
 function createSim(opts){
  const chapter=D.CHAPTERS[opts.chapter||0],map=buildMap(chapter.map),snap=opts.snapshot||null;
@@ -81,22 +82,22 @@ function createSim(opts){
  // Heroes: every joined hero may stand on the field. Soldiers: limited slots per chapter.
  const soldierCount=()=>S.units.filter(u=>defOf(u).kind==='soldier').length;
  const slotFree=def=>D.UNITS[def]?.kind!=='soldier'||soldierCount()<S.soldierCap;
- function canDeploy(def,c,r){const d=D.UNITS[def],t=map.tile(c,r);if(!d||!t)return '배치할 수 없는 곳입니다';
-  if(S.phase!=='prep'&&S.phase!=='battle')return '지금은 배치할 수 없습니다';
-  if(BLOCKED[t.terrain])return `${TERRAIN_NAME[t.terrain]}에는 배치할 수 없습니다`;
-  if(S.units.some(u=>u.c===c&&u.r===r))return '이미 다른 동료가 있습니다';
-  if(!d.melee&&t.terrain!=='high')return '원거리 캐릭터는 올라온 발판(고지대)에만 설 수 있습니다';
-  if(t.terrain==='high'&&d.melee)return '고지대에는 원거리 캐릭터만 설 수 있습니다';
-  if(d.melee&&!t.road)return '근접 캐릭터는 길 위에만 설 수 있습니다';   // 1.7.38: off the road a melee unit held nothing and dodged the spacing rules
+ function canDeploy(def,c,r){const d=D.UNITS[def],t=map.tile(c,r);if(!d||!t)return T('배치할 수 없는 곳입니다');
+  if(S.phase!=='prep'&&S.phase!=='battle')return T('지금은 배치할 수 없습니다');
+  if(BLOCKED[t.terrain])return T`${TERRAIN_NAME[t.terrain]}에는 배치할 수 없습니다`;
+  if(S.units.some(u=>u.c===c&&u.r===r))return T('이미 다른 동료가 있습니다');
+  if(!d.melee&&t.terrain!=='high')return T('원거리 캐릭터는 올라온 발판(고지대)에만 설 수 있습니다');
+  if(t.terrain==='high'&&d.melee)return T('고지대에는 원거리 캐릭터만 설 수 있습니다');
+  if(d.melee&&!t.road)return T('근접 캐릭터는 길 위에만 설 수 있습니다');   // 1.7.38: off the road a melee unit held nothing and dodged the spacing rules
   // No melee on the road right by a monster gate, so monsters are not held the moment they appear.
-  if(d.melee&&t.road&&map.gates.some(g=>Math.hypot(g.x-c,g.y-r)<D.GATE_GAP))return `적 출현 문 ${D.GATE_GAP}칸 안에는 근접 캐릭터를 세울 수 없습니다`;
+  if(d.melee&&t.road&&map.gates.some(g=>Math.hypot(g.x-c,g.y-r)<D.GATE_GAP))return T`적 출현 문 ${D.GATE_GAP}칸 안에는 근접 캐릭터를 세울 수 없습니다`;
   // Melee characters on the road must keep their distance, so monsters cannot be held in one spot by a crowd.
   // Counted ALONG the road (1.7.5), not in a straight line: two bends of the road side by side do not block each other.
-  if(d.melee&&t.road&&S.units.some(u=>defOf(u).melee&&map.tile(u.c,u.r).road&&roadGap(map.tile(u.c,u.r),t)<D.MELEE_GAP))return `길 위의 근접 캐릭터끼리는 길을 따라 ${D.MELEE_GAP}칸 이상 떨어져야 합니다`;
-  if(t.road)for(const p in t.pd){const first=map.paths[p].wp[0],inside=first[0]>=0&&first[1]>=0&&first[0]<map.w&&first[1]<map.h;if(t.pd[p]<(inside?1:2)||t.pd[p]>map.paths[p].total-1)return '적 출현 문과 수정 바로 앞은 비워 둬야 합니다';}
-  if(d.kind==='hero'){if(S.units.some(u=>u.def===def))return `${d.name}은(는) 이미 전장에 있습니다`;if(S.hero[def].cd>0)return `${d.name} 재배치 대기 중`;}
-  if(!slotFree(def))return `병사 자리(${S.soldierCap}칸)가 모두 찼습니다`;
-  if(S.gold<deployCost(def))return '골드가 부족합니다';
+  if(d.melee&&t.road&&S.units.some(u=>defOf(u).melee&&map.tile(u.c,u.r).road&&roadGap(map.tile(u.c,u.r),t)<D.MELEE_GAP))return T`길 위의 근접 캐릭터끼리는 길을 따라 ${D.MELEE_GAP}칸 이상 떨어져야 합니다`;
+  if(t.road)for(const p in t.pd){const first=map.paths[p].wp[0],inside=first[0]>=0&&first[1]>=0&&first[0]<map.w&&first[1]<map.h;if(t.pd[p]<(inside?1:2)||t.pd[p]>map.paths[p].total-1)return T('적 출현 문과 수정 바로 앞은 비워 둬야 합니다');}
+  if(d.kind==='hero'){if(S.units.some(u=>u.def===def))return T`${d.name}은(는) 이미 전장에 있습니다`;if(S.hero[def].cd>0)return T`${d.name} 재배치 대기 중`;}
+  if(!slotFree(def))return T`병사 자리(${S.soldierCap}칸)가 모두 찼습니다`;
+  if(S.gold<deployCost(def))return T('골드가 부족합니다');
   return null;}
  function makeUnit(def,c,r,keep,cost){const u={id:S.nextId++,def,c,r,x:c,y:r,rank:keep?keep.rank:1,choice:keep?keep.choice:null,invested:keep?keep.invested:cost,cd:.4,ultCd:0,engaged:[],hp:0,maxHp:0,buff:1,defBuff:1,hasteBuff:1,st:{},taunt:0,calm:0,face:{dx:0,dy:1},faceT:-9};refresh(u);if(u.ult)u.ultCd=keep&&keep.ultCd!=null?Math.min(keep.ultCd,ultTime(u)):ultTime(u);u.hp=u.maxHp;S.units.push(u);return u;}
  // Full charge time of a unit's 필살기 (seconds of battle).
@@ -105,11 +106,11 @@ function createSim(opts){
  function ultElements(u){if(!u.ult)return [];const s=D.SKILLS[u.ult];if(s.type==='heal'||s.type==='fortress')return [];const set=[];const add=e=>{if(e&&!set.includes(e))set.push(e);};add(s.element);add(defOf(u).element);for(const k of u.skills)add(D.SKILLS[k.id].element);return set.length?set:[null];}
  function deploy(def,c,r){const err=canDeploy(def,c,r);if(err)return err;const keep=S.hero[def]?.keep,cost=deployCost(def);S.gold-=cost;S.stats.goldSpent+=cost;const u=makeUnit(def,c,r,keep,cost);if(!keep&&S.hero[def]&&L('starter')&&!S.starterUsed&&u.rank<2){u.rank=2;refresh(u);u.hp=u.maxHp;S.starterUsed=true;}if(S.hero[def])S.hero[def].keep=null;emit({t:'deploy',id:u.id});return null;}
  const needsChoice=u=>{const k=defOf(u).ranks[u.rank];return !!(k&&k.choice);};
- function rankUp(id,choice){const u=S.units.find(v=>v.id===id);if(!u)return '없는 캐릭터입니다';const cost=rankCost(u);if(cost==null)return '최대 랭크입니다';if(S.gold<cost)return '골드가 부족합니다';
-  if(needsChoice(u)){if(!defOf(u).ranks[u.rank].choice[choice])return '각인을 선택하세요';u.choice=choice;}
+ function rankUp(id,choice){const u=S.units.find(v=>v.id===id);if(!u)return T('없는 캐릭터입니다');const cost=rankCost(u);if(cost==null)return T('최대 랭크입니다');if(S.gold<cost)return T('골드가 부족합니다');
+  if(needsChoice(u)){if(!defOf(u).ranks[u.rank].choice[choice])return T('각인을 선택하세요');u.choice=choice;}
   S.gold-=cost;S.stats.goldSpent+=cost;u.invested+=cost;u.rank++;refresh(u);emit({t:'rank',id:u.id});return null;}
  function release(u){for(const e of S.enemies)if(e.engagedBy===u.id)e.engagedBy=null;u.engaged.length=0;}
- function withdraw(id){const i=S.units.findIndex(v=>v.id===id);if(i<0)return '없는 캐릭터입니다';const u=S.units[i],back=Math.round(u.invested*D.REFUND);S.gold+=back;release(u);S.units.splice(i,1);
+ function withdraw(id){const i=S.units.findIndex(v=>v.id===id);if(i<0)return T('없는 캐릭터입니다');const u=S.units[i],back=Math.round(u.invested*D.REFUND);S.gold+=back;release(u);S.units.splice(i,1);
   if(S.hero[u.def]){S.hero[u.def].cd=(defOf(u).cooldown||D.WITHDRAW_CD)*(1-.25*L('redeploy'));S.hero[u.def].keep=null;}emit({t:'withdraw',id:u.id,gold:back});return null;}
  function down(u){release(u);S.units.splice(S.units.indexOf(u),1);u.gone=true;if(S.hero[u.def]){S.hero[u.def].cd=Math.round((defOf(u).cooldown?15:D.DOWN_CD)*(1-.25*L('redeploy')));S.hero[u.def].keep={rank:u.rank,choice:u.choice,invested:u.invested,ultCd:u.ult?ultTime(u)-(ultTime(u)-u.ultCd)/2:null};}emit({t:'down',id:u.id,def:u.def,x:u.x,y:u.y,cd:S.hero[u.def]?.cd});}
  function allyStatus(u,status){if(S.fortress>0||u.gone)return;u.st[status]={burn:3,poison:5,freeze:2.5,stun:1.5,silence:5}[status]||3;emit({t:'ustatus',unit:u.id,status,x:u.x,y:u.y});}
@@ -121,11 +122,11 @@ function createSim(opts){
 
  // ── Monsters ──
  function spawn(o){const b=chapter.battles[S.battle],[hpT,atkT]=b.tune,cfg=o.flags==='boss'?chapter.boss:null,clone=o.flags==='clone',kind=cfg?cfg.base:clone?o.parent.kind:o.kind,base=D.MONSTERS[kind],elite=o.flags==='elite',trait=D.MODEL_TRAITS[base.model]||{},parent=o.parent||null;
-  let hp=base.hp*hpT*(elite?4:1),gold=Math.max(2,Math.round(base.hp*.2))*(elite?4:1),speed=base.move*D.MOVE_SPEED,gen=0,lifeCost=elite?2:1,name=(elite?'정예 ':'')+base.name,scale=elite?1.3:null,canSplit=!!trait.split;
+  let hp=base.hp*hpT*(elite?4:1),gold=Math.max(2,Math.round(base.hp*.2))*(elite?4:1),speed=base.move*D.MOVE_SPEED,gen=0,lifeCost=elite?2:1,name=(elite?T('정예 '):'')+base.name,scale=elite?1.3:null,canSplit=!!trait.split;
   if(cfg){hp=(900+240*chapter.index)*cfg.hp*chapter.bossScale*hpT/2;speed=cfg.move*D.MOVE_SPEED;gold=60+chapter.index*15;name=cfg.name;scale=cfg.scale;lifeCost=5;canSplit=!!cfg.split;}
-  if(clone){hp=parent.maxHp*parent.cfg.clones.hp;speed=parent.speed*1.1;gold=25;name=parent.name+'의 분신';scale=parent.scale*.75;lifeCost=5;canSplit=false;}
+  if(clone){hp=parent.maxHp*parent.cfg.clones.hp;speed=parent.speed*1.1;gold=25;name=parent.name+T('의 분신');scale=parent.scale*.75;lifeCost=5;canSplit=false;}
   else if(parent&&o.split){gen=parent.gen+1;hp=parent.maxHp*(parent.bossKin?.3:.35);gold=parent.bossKin?Math.max(2,Math.round(parent.gold*.2)):1;speed=base.move*D.MOVE_SPEED*(parent.bossKin&&gen<3?.9:1.15);
-   if(parent.bossKin){scale=gen===1?1.5:gen===2?1:.72;lifeCost=gen===1?3:1;name=gen===1?'큰 '+base.name:gen===2?base.name:'꼬마 '+base.name;canSplit=gen<3;}else{scale=.72;name='꼬마 '+base.name;canSplit=false;}}
+   if(parent.bossKin){scale=gen===1?1.5:gen===2?1:.72;lifeCost=gen===1?3:1;name=gen===1?T('큰 ')+base.name:gen===2?base.name:T('꼬마 ')+base.name;canSplit=gen<3;}else{scale=.72;name=T('꼬마 ')+base.name;canSplit=false;}}
   if(o.minion)gold=Math.max(1,Math.round(gold*.4));
   const model=clone?parent.model:cfg&&cfg.model?cfg.model:base.model,bossy=!!cfg;
   const e={id:S.nextId++,kind,name,model,color:clone?parent.color:base.color,element:(cfg&&cfg.element)||(clone?parent.element:base.element)||null,immunity:cfg?cfg.immunity||null:clone?null:base.immunity||null,
@@ -157,9 +158,9 @@ function createSim(opts){
   if(e.st.defdown&&!magic)dmg*=1.25;if(e.shielded)dmg*=1-e.shielded;
   if(sd.highDmg&&src.onHigh)dmg*=1+sd.highDmg;
   let combo=null;
-  if(sd.behind){const t=map.tile(src.c,src.r),at=t.pd[e.path];if(at!=null&&e.dist>at+.05){dmg*=1+sd.behind;combo='암습';}}
-  if(o.skill&&!magic&&(e.st.freeze||e.st.slow)){dmg*=1.3;combo='파쇄';}
-  if(e.st.sleep){dmg*=2;delete e.st.sleep;combo='기습';}
+  if(sd.behind){const t=map.tile(src.c,src.r),at=t.pd[e.path];if(at!=null&&e.dist>at+.05){dmg*=1+sd.behind;combo=T('암습');}}
+  if(o.skill&&!magic&&(e.st.freeze||e.st.slow)){dmg*=1.3;combo=T('파쇄');}
+  if(e.st.sleep){dmg*=2;delete e.st.sleep;combo=T('기습');}
   const crit=S.rand()<(sd.crit||0);if(crit)dmg*=1.5;
   dmg=Math.max(1,Math.round(dmg));e.hp-=dmg;S.stats.dealt[src.def]=(S.stats.dealt[src.def]||0)+dmg;emit({t:'dmg',id:e.id,x:e.x,y:e.y,v:dmg,crit,tag,combo,skill:!!o.skill,ult:!!o.ult,pct:Math.min(1,dmg/e.maxHp),aff:affM!==1?Math.round(dmg-dmg/affM):0,element:o.element||null,chain:o.chain||0});
   if(e.hp<=0)killEnemy(e,src);return dmg;}
@@ -187,13 +188,13 @@ function createSim(opts){
    if(status&&(sk.ult||S.rand()<(s.chance??1)))addStatus(e,status);
    if(s.knockback&&!e.boss)e.dist=Math.max(0,e.dist-s.knockback);
    // Combo 확산: a wind skill fans the flames to neighbours.
-   if(burning&&s.element==='wind'){let spread=0;for(const n of S.enemies)if(!n.dead&&n!==e&&!n.st.burn&&dist(n,e)<=1.3){addStatus(n,'burn');spread++;}if(spread)emit({t:'combo',x:e.x,y:e.y,name:'확산'});}}});
+   if(burning&&s.element==='wind'){let spread=0;for(const n of S.enemies)if(!n.dead&&n!==e&&!n.st.burn&&dist(n,e)<=1.3){addStatus(n,'burn');spread++;}if(spread)emit({t:'combo',x:e.x,y:e.y,name:T('확산')});}}});
   if(!s.self){u.face={dx:centre.x-u.x,dy:centre.y-u.y};u.faceT=S.time;}return done();}
- function ult(id,x,y,element){const u=S.units.find(v=>v.id===id);if(!u||!u.ult)return '필살기가 없습니다';if(u.ultCd>0)return '아직 준비되지 않았습니다';if(S.phase!=='battle')return '전투 중에만 쓸 수 있습니다';if(u.st.freeze||u.st.stun||u.st.silence)return '지금은 쓸 수 없는 상태입니다';
-  const s=D.SKILLS[u.ult];if(s.aim&&(x==null||y==null))return '위치를 지정하세요';const els=ultElements(u);if(element===undefined||!els.includes(element))element=els[0];
+ function ult(id,x,y,element){const u=S.units.find(v=>v.id===id);if(!u||!u.ult)return T('필살기가 없습니다');if(u.ultCd>0)return T('아직 준비되지 않았습니다');if(S.phase!=='battle')return T('전투 중에만 쓸 수 있습니다');if(u.st.freeze||u.st.stun||u.st.silence)return T('지금은 쓸 수 없는 상태입니다');
+  const s=D.SKILLS[u.ult];if(s.aim&&(x==null||y==null))return T('위치를 지정하세요');const els=ultElements(u);if(element===undefined||!els.includes(element))element=els[0];
   // 연계: another 필살기 within CHAIN_WINDOW seconds of the last one is stronger (+15%, then +30%).
   const chain=S.time-S.lastUlt<=CHAIN_WINDOW?S.chain+1:0;
-  const holder={id:u.ult,cd:0,ult:true,chain};if(els.length&&s.type!=='heal'&&s.type!=='fortress')holder.element=element;if(!tryCast(u,holder,s.aim?{x,y}:null,true))return '사거리 안에 적이 없습니다';
+  const holder={id:u.ult,cd:0,ult:true,chain};if(els.length&&s.type!=='heal'&&s.type!=='fortress')holder.element=element;if(!tryCast(u,holder,s.aim?{x,y}:null,true))return T('사거리 안에 적이 없습니다');
   u.ultCd=ultTime(u);S.lastUlt=S.time;S.chain=chain;S.stats.ults++;emit({t:'ult',unit:u.id,name:s.name,element:holder.element??null,chain});return null;}
  // ── 명당 (1.7.48): at chapter start one pedestal and one road tile are drawn at random from the better half of the candidates, away from
  // the gates and the crystal, and each gets a random kind (D.VANTAGE_TYPES; pools VANTAGE_HIGH / VANTAGE_ROAD, two different kinds). A new
@@ -211,10 +212,10 @@ function createSim(opts){
  // ── 수정 조각 (crystal shard): every SHARD_EVERY s of battle a shard falls; the player gives it to a hero (giveShard), who then charges
  // its 필살기 ×2 for SHARD_TIME s. The screen gives a hero at random after 5 s; the sim does so itself after SHARD_WAIT s (bot, safety).
  // 체력 물약 (1.7.17): POTIONS per chapter, in battle only; heals 70% of max HP and clears bad states (1.7.42: no per-ally wait).
- function usePotion(id){if(S.phase!=='battle')return '전투 중에만 쓸 수 있습니다';if(S.potions<=0)return '물약이 없습니다';const u=S.units.find(v=>v.id===id);if(!u)return '없는 동료입니다';
-  if(u.hp>=u.maxHp-.5&&!Object.keys(u.st).length)return `${defOf(u).name}의 체력이 가득해 마실 필요가 없습니다`;
+ function usePotion(id){if(S.phase!=='battle')return T('전투 중에만 쓸 수 있습니다');if(S.potions<=0)return T('물약이 없습니다');const u=S.units.find(v=>v.id===id);if(!u)return T('없는 동료입니다');
+  if(u.hp>=u.maxHp-.5&&!Object.keys(u.st).length)return T`${defOf(u).name}의 체력이 가득해 마실 필요가 없습니다`;
   const before=u.hp;u.hp=Math.min(u.maxHp,u.hp+u.maxHp*POTION_HEAL);u.st={};u.potionAt=S.time;S.potions--;emit({t:'potion',unit:u.id,x:u.x,y:u.y,v:Math.round(u.hp-before),left:S.potions});return null;}
- function giveShard(id){if(!S.shard)return '수정 조각이 없습니다';let u=id!=null?S.units.find(v=>v.id===id&&v.ult):null;
+ function giveShard(id){if(!S.shard)return T('수정 조각이 없습니다');let u=id!=null?S.units.find(v=>v.id===id&&v.ult):null;
   if(!u){const list=S.units.filter(v=>v.ult);if(!list.length){S.shard=null;return null;}u=list[Math.floor(S.rand()*list.length)];}
   u.shardT=SHARD_TIME;S.shard=null;emit({t:'shardGiven',unit:u.id,x:u.x,y:u.y});return null;}
 
@@ -222,15 +223,15 @@ function createSim(opts){
  function loadBattle(){const b=chapter.battles[S.battle];S.queue=[];for(const [kind,count,gap,delay,flags,path] of b.waves)for(let i=0;i<count;i++)S.queue.push({t:delay+i*gap,kind,flags:flags||null,path:path||0});S.queue.sort((a,b2)=>a.t-b2.t);S.battleTime=0;S.leaks=0;S.fortress=0;}
  function preview(i=S.battle){const b=chapter.battles[i];if(!b)return [];const out=[];for(const [kind,count,,,flags] of b.waves){const boss=flags==='boss'?chapter.boss:null,m=D.MONSTERS[boss?boss.base:kind],trait=D.MODEL_TRAITS[m.model]||{};
    const same=out.find(o=>!boss&&o.kind===kind&&o.elite===(flags==='elite'));if(same){same.count+=count;continue;}
-   out.push({kind,name:boss?boss.name:(flags==='elite'?'정예 ':'')+m.name,count,element:(boss&&boss.element)||m.element||null,flying:boss?!!boss.fly:!!trait.flying,immunity:boss?boss.immunity||null:m.immunity||null,elite:flags==='elite',boss:!!boss,note:boss?boss.hint:trait.note||''});}return out;}
- function startBattle(){if(S.phase!=='prep')return;const bonus=S.battle>0?Math.floor(S.prep):0;if(bonus>0){S.gold+=bonus;S.stats.goldEarned+=bonus;emit({t:'bonus',gold:bonus,why:'조기 출발'});}S.phase='battle';loadBattle();emit({t:'battleStart',battle:S.battle});}
+   out.push({kind,name:boss?boss.name:(flags==='elite'?T('정예 '):'')+m.name,count,element:(boss&&boss.element)||m.element||null,flying:boss?!!boss.fly:!!trait.flying,immunity:boss?boss.immunity||null:m.immunity||null,elite:flags==='elite',boss:!!boss,note:boss?boss.hint:trait.note||''});}return out;}
+ function startBattle(){if(S.phase!=='prep')return;const bonus=S.battle>0?Math.floor(S.prep):0;if(bonus>0){S.gold+=bonus;S.stats.goldEarned+=bonus;emit({t:'bonus',gold:bonus,why:T('조기 출발')});}S.phase='battle';loadBattle();emit({t:'battleStart',battle:S.battle});}
  function enterPrep(){S.pending=[];S.phase='prep';S.prep=PREP_TIME;S.shard=null;for(const u of S.units){u.hp=u.maxHp;u.st={};release(u);}emit({t:'prep',battle:S.battle});}  // 명당 stays for the whole chapter (1.7.20)
  function finishBattle(){const n=S.battle+1,clean=S.leaks===0,bonus=Math.round((30+n*8)*(clean?1.5:1));S.gold+=bonus;S.stats.goldEarned+=bonus;S.leaksTotal+=S.leaks;emit({t:'cleared',battle:S.battle,gold:bonus,clean});
   if(n>=chapter.battles.length){S.phase='won';emit({t:'won'});return;}
   S.battle=n;
   if(chapter.bless.includes(n)){const pool=D.BLESSINGS.filter(b=>!S.blessings.includes(b.id)),pick=[];while(pick.length<3+L('blessChoices')&&pool.length)pick.push(pool.splice(Math.floor(S.rand()*pool.length),1)[0].id);S.offer=pick;S.phase='bless';emit({t:'bless',offer:pick});}
   else enterPrep();}
- function chooseBlessing(id){if(S.phase!=='bless'||!S.offer.includes(id))return '선택할 수 없습니다';const b=D.BLESSINGS.find(v=>v.id===id);S.blessings.push(id);if(b.mod)for(const k in b.mod)S.mods[k]+=b.mod[k];if(b.life){S.life+=b.life;S.maxLife+=b.life;}if(b.gold)S.gold+=b.gold;
+ function chooseBlessing(id){if(S.phase!=='bless'||!S.offer.includes(id))return T('선택할 수 없습니다');const b=D.BLESSINGS.find(v=>v.id===id);S.blessings.push(id);if(b.mod)for(const k in b.mod)S.mods[k]+=b.mod[k];if(b.life){S.life+=b.life;S.maxLife+=b.life;}if(b.gold)S.gold+=b.gold;
   for(const u of S.units)refresh(u);S.offer=null;enterPrep();return null;}
 
  function bossTick(e,dt){const c=e.cfg,T=e.timers,quiet=e.st.stun||e.st.freeze;
@@ -241,8 +242,8 @@ function createSim(opts){
   if(c.summon){T.summon-=dt;if(T.summon<=0){T.summon=c.summon.every*(1-.2*e.phase);const kinds=[].concat(c.summon.kind);for(let i=0;i<Math.ceil(c.summon.count/2)+e.phase;i++)spawn({kind:kinds[Math.floor(S.rand()*kinds.length)],path:e.path,at:Math.max(0,e.dist-.5-i*.45),minion:true});emit({t:'bossSummon',id:e.id,x:e.x,y:e.y});}}
   if(c.beam){T.beam-=dt;if(!e.beamAt&&T.beam<=0&&S.units.length){const target=S.units.slice().sort((a,b)=>b.rank-a.rank||b.invested-a.invested)[0];e.beamAt={id:target.id,t:c.beam.delay};emit({t:'beamWarn',id:e.id,unit:target.id,name:c.beam.name,delay:c.beam.delay});}
    if(e.beamAt){e.beamAt.t-=dt;if(e.beamAt.t<=0){const u=S.units.find(v=>v.id===e.beamAt.id);emit({t:'beam',id:e.id,unit:e.beamAt.id,from:{x:e.x,y:e.y},to:u?{x:u.x,y:u.y}:null});if(u){hurt(u,e.atk*c.beam.power*.6,true,e,false);if(!u.gone)allyStatus(u,c.beam.status);}e.beamAt=null;T.beam=c.beam.every;}}}
-  if(c.clones&&!e.cloned&&e.hp<=e.maxHp*c.clones.at){e.cloned=true;for(let i=0;i<c.clones.count;i++)spawn({flags:'clone',parent:e,path:e.path,at:Math.max(0,e.dist-.6-i*.5)});emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:'분신'});}
-  if(c.phases&&e.phase<c.phases.length&&e.hp<=e.maxHp*c.phases[e.phase]){e.phase++;e.speed*=1.2;T.summon=0;T.wave=Math.min(T.wave,1.5);emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:`${e.phase+1}단계`});}}
+  if(c.clones&&!e.cloned&&e.hp<=e.maxHp*c.clones.at){e.cloned=true;for(let i=0;i<c.clones.count;i++)spawn({flags:'clone',parent:e,path:e.path,at:Math.max(0,e.dist-.6-i*.5)});emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:T('분신')});}
+  if(c.phases&&e.phase<c.phases.length&&e.hp<=e.maxHp*c.phases[e.phase]){e.phase++;e.speed*=1.2;T.summon=0;T.wave=Math.min(T.wave,1.5);emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:T`${e.phase+1}단계`});}}
 
  function later(delay,fn){if(delay<=0)fn();else S.pending.push({t:S.time+delay,fn});}
  function tick(dt){S.time+=dt;if(S.pending.length){const due=S.pending.filter(p=>p.t<=S.time);if(due.length){S.pending=S.pending.filter(p=>p.t>S.time);for(const p of due)p.fn();}}if(S.phase==='battle')S.stats.time+=dt;

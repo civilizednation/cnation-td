@@ -195,6 +195,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 .whead b{flex:1;font-weight:400}.whead button{height:34px;min-width:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--ink);font:inherit;font-size:14px;padding:0 10px}
 .whead .wleg{border-color:rgba(242,207,114,.6);color:var(--gold)}.wstars{color:var(--gold);font-size:14px}
 .wfoot{flex:none;display:flex;justify-content:center;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}.wfoot button{height:32px;padding:0 14px;border:1px solid rgba(220,110,100,.55);border-radius:9px;background:transparent;color:#f0b8b0;font:inherit;font-size:13px}
+/* Language switch (1.8.1): glassy pill at the title's top right; a gold knob slides under the active language */
+#modal .langsw{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:5;display:flex;padding:3px;border-radius:999px;
+ background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));border:1px solid rgba(255,255,255,.34);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 8px rgba(0,0,0,.28),0 6px 16px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
+#modal .langsw button{position:relative;z-index:1;width:44px;height:30px;margin:0;padding:0;min-height:0;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.78);
+ font:inherit;font-size:14px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.5);transition:color .2s}
+#modal .langsw button.on{color:#3a2306;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+#modal .langsw i{position:absolute;top:3px;left:3px;width:44px;height:30px;border-radius:999px;pointer-events:none;
+ background:linear-gradient(180deg,#fff0bf 0%,#f6c75a 45%,#dd9a2c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 4px rgba(130,70,0,.4),0 2px 6px rgba(0,0,0,.45);
+ transition:transform .24s cubic-bezier(.3,1.45,.55,1)}
+#modal .langsw.en i{transform:translateX(44px)}
+html[lang=en] #vintro .vbub{height:112px}html[lang=en] #vintro .vbub span{float:none;display:block;margin:1px 0 0}
+html[lang=en] .asock span{white-space:normal;width:125%;text-align:center;font-size:min(2.1vw,9px);line-height:1.1}
+html[lang=en] #hudBattle b{font-size:11.5px;letter-spacing:-.02em}
+html[lang=en] #shard.picking span::after{content:' · tap a hero'}
 /* 수호자 카드 (1.7.27) */
 #gcard{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,rgba(40,40,70,.75),rgba(3,6,14,.96) 70%);overflow:hidden;animation:gcFade .4s ease-out both}
 #gcard[hidden]{display:none}#gcard.gc-light{background:radial-gradient(ellipse at 50% 45%,rgba(20,70,100,.75),rgba(2,8,18,.96) 70%)}
@@ -362,10 +377,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/data.js?v=1.8.0"></script>
-<script src="js/sim.js?v=1.8.0"></script>
-<script src="js/models.js?v=1.8.0"></script>
-<script src="js/game.js?v=1.8.0"></script>
+<script src="js/lang-en.js?v=1.8.1"></script>
+<script src="js/data.js?v=1.8.1"></script>
+<script src="js/sim.js?v=1.8.1"></script>
+<script src="js/models.js?v=1.8.1"></script>
+<script src="js/game.js?v=1.8.1"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
