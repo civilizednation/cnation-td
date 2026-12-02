@@ -248,7 +248,7 @@ const CHAPTER_DEFS=[
   names:[T('유적의 문'),T('잠든 소녀'),T('숲길의 소란'),T('마을로 돌아가는 길')],
   intro:[['카일','이런 곳에 사람이… 괜찮아? 내 목소리 들려?'],['리아','리아… 내 이름은 리아. 그 외에는 아무것도 기억나지 않아.'],['카일','뒤에서 뭔가 움직여. 내 곁에 있어. 마을까지는 한 마리도 못 지나가게 하자.']],
   outro:[['리아','끝났어…? 저 수정이 무사해.'],['카일','응. 하지만 이건 시작일 뿐이야. 남문 쪽에서 연기가 올라오고 있어.']]},
- {id:'c1',label:'CHAPTER 01',name:T('국경의 불꽃'),place:T('에린 남문'),map:'fort',battles:6,soldiers:3,bless:[2,4],diff:[.92,2.28,1.3],
+ {id:'c1',label:'CHAPTER 01',name:T('국경의 불꽃'),place:T('에린 남문'),map:'fort',battles:6,soldiers:3,bless:[2,4],diff:[.92,2.28,1.07],
   names:[T('불타는 파수대'),T('잿더미의 약속'),T('남문의 방패'),T('남문의 잔불'),T('국경을 넘어서')],
   intro:[['브란','제국군이 마을을 포위했다. 퇴로는 내가 열겠다.'],['리아','저 병기들… 나를 찾고 있는 것 같아.'],['카일','누구에게도 넘기지 않아. 모두 살아서 나간다.']],
   outro:[['브란','집행관이 쓰러졌다. 지금이다, 국경을 넘어라!'],['카일','브란, 당신도 같이 가는 거야.']]},
@@ -312,7 +312,8 @@ function buildChapter(def,index){
    const fin=boss&&index===CHAPTER_DEFS.length-1;   // 1.7.46: the final battle's escort is all elites, a third as many
    const cnt=fin?Math.max(2,Math.round(count/3)):count,g2=fin?+(gap*1.4).toFixed(2):gap,fl=fin?'elite':null;
    // 1.7.53 (owner): the boss marches inside its last group — front escort, the boss, back escort in one line (+50% escort in all)
-   if(boss&&j===groups-1){const front=Math.max(1,Math.ceil(cnt*.75)),back=Math.max(1,Math.ceil(cnt*.75));waves.push([kind,front,g2,start,fl,0]);bossAt=+(start+front*g2).toFixed(1);waves.push([kind,back,g2,+(bossAt+g2*1.3).toFixed(1),fl,0]);prevEnd=bossAt+back*g2;prevMove=m.move;continue;}
+   if(boss&&j===groups-1){const esc=index<=2?.4:.75,front=Math.max(1,Math.ceil(cnt*esc)),back=Math.max(1,Math.ceil(cnt*esc));   // 1.8.4 (owner): lighter escort in 서장–2장
+   waves.push([kind,front,g2,start,fl,0]);bossAt=+(start+front*g2).toFixed(1);waves.push([kind,back,g2,+(bossAt+g2*1.3).toFixed(1),fl,0]);prevEnd=bossAt+back*g2;prevMove=m.move;continue;}
    waves.push([kind,cnt,g2,start,fl,j%paths]);prevEnd=start+(count-1)*gap;prevMove=m.move;}
   // elites from the 4th battle on (1.7.32: a 3rd-battle elite ghost/flyer leaked before any 필살기 could be charged)
   if(!boss&&i>=3&&(i%2===1||frac>.6)){const kind=avail[Math.max(0,avail.length-1-Math.floor(rand()*2))];waves.push([kind,frac>.7?2:1,3,+(groups*4+rand()*3).toFixed(1),'elite',Math.floor(rand()*paths)]);}

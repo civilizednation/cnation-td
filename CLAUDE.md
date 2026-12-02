@@ -242,6 +242,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   Avoid gluing Korean fragments to numbers ('n장'); use a template so English can reorder. English-only layout tweaks use
   `html[lang=en]` in index.html (HUD battle label, altar names, 명당 bubbles 112 px). In English the title link and `showRevisions` open
   revisions-en.html (via the English entries of those two strings).
+- 1.8.4 (owner failed 1장 ★3 three times on 1.8.3 — the boss kept leaking): 1장 boss diff 1.3 → 1.07 (−18%) and the boss escort in
+  서장–2장 is ×.4 front/back (was ×.75; 3장+ unchanged). Measured (30 runs): 1장 expert ★3 97% / win 100%, middle ★3 33% (was 10%) / win 77%;
+  서장 and 2장 unchanged within noise (expert ★3 83 / 40%, middle 23 / 20%).
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
