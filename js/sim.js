@@ -234,16 +234,16 @@ function createSim(opts){
  function chooseBlessing(id){if(S.phase!=='bless'||!S.offer.includes(id))return T('선택할 수 없습니다');const b=D.BLESSINGS.find(v=>v.id===id);S.blessings.push(id);if(b.mod)for(const k in b.mod)S.mods[k]+=b.mod[k];if(b.life){S.life+=b.life;S.maxLife+=b.life;}if(b.gold)S.gold+=b.gold;
   for(const u of S.units)refresh(u);S.offer=null;enterPrep();return null;}
 
- function bossTick(e,dt){const c=e.cfg,T=e.timers,quiet=e.st.stun||e.st.freeze;
+ function bossTick(e,dt){const c=e.cfg,TM=e.timers,quiet=e.st.stun||e.st.freeze;
   if(c.regen)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*c.regen*dt*(e.st.silence?0:1));
-  if(c.fly){T.fly-=dt;if(T.fly<=0){e.flying=!e.flying;T.fly=e.flying?c.fly.air:c.fly.ground;emit({t:'bossFly',id:e.id,flying:e.flying,x:e.x,y:e.y});}}
-  if(c.wave&&!quiet){T.wave-=dt;if(T.wave<=0){T.wave=c.wave.every;emit({t:'bossWave',id:e.id,x:e.x,y:e.y,r:c.wave.radius,name:c.wave.name,element:e.element});
+  if(c.fly){TM.fly-=dt;if(TM.fly<=0){e.flying=!e.flying;TM.fly=e.flying?c.fly.air:c.fly.ground;emit({t:'bossFly',id:e.id,flying:e.flying,x:e.x,y:e.y});}}
+  if(c.wave&&!quiet){TM.wave-=dt;if(TM.wave<=0){TM.wave=c.wave.every;emit({t:'bossWave',id:e.id,x:e.x,y:e.y,r:c.wave.radius,name:c.wave.name,element:e.element});
     for(const u of S.units.slice())if(dist(u,e)<=c.wave.radius+.2){hurt(u,e.atk*c.wave.power*.45,true,e,false);if(!u.gone&&c.wave.status)allyStatus(u,c.wave.status);}}}
-  if(c.summon){T.summon-=dt;if(T.summon<=0){T.summon=c.summon.every*(1-.2*e.phase);const kinds=[].concat(c.summon.kind);for(let i=0;i<Math.ceil(c.summon.count/2)+e.phase;i++)spawn({kind:kinds[Math.floor(S.rand()*kinds.length)],path:e.path,at:Math.max(0,e.dist-.5-i*.45),minion:true});emit({t:'bossSummon',id:e.id,x:e.x,y:e.y});}}
-  if(c.beam){T.beam-=dt;if(!e.beamAt&&T.beam<=0&&S.units.length){const target=S.units.slice().sort((a,b)=>b.rank-a.rank||b.invested-a.invested)[0];e.beamAt={id:target.id,t:c.beam.delay};emit({t:'beamWarn',id:e.id,unit:target.id,name:c.beam.name,delay:c.beam.delay});}
-   if(e.beamAt){e.beamAt.t-=dt;if(e.beamAt.t<=0){const u=S.units.find(v=>v.id===e.beamAt.id);emit({t:'beam',id:e.id,unit:e.beamAt.id,from:{x:e.x,y:e.y},to:u?{x:u.x,y:u.y}:null});if(u){hurt(u,e.atk*c.beam.power*.6,true,e,false);if(!u.gone)allyStatus(u,c.beam.status);}e.beamAt=null;T.beam=c.beam.every;}}}
+  if(c.summon){TM.summon-=dt;if(TM.summon<=0){TM.summon=c.summon.every*(1-.2*e.phase);const kinds=[].concat(c.summon.kind);for(let i=0;i<Math.ceil(c.summon.count/2)+e.phase;i++)spawn({kind:kinds[Math.floor(S.rand()*kinds.length)],path:e.path,at:Math.max(0,e.dist-.5-i*.45),minion:true});emit({t:'bossSummon',id:e.id,x:e.x,y:e.y});}}
+  if(c.beam){TM.beam-=dt;if(!e.beamAt&&TM.beam<=0&&S.units.length){const target=S.units.slice().sort((a,b)=>b.rank-a.rank||b.invested-a.invested)[0];e.beamAt={id:target.id,t:c.beam.delay};emit({t:'beamWarn',id:e.id,unit:target.id,name:c.beam.name,delay:c.beam.delay});}
+   if(e.beamAt){e.beamAt.t-=dt;if(e.beamAt.t<=0){const u=S.units.find(v=>v.id===e.beamAt.id);emit({t:'beam',id:e.id,unit:e.beamAt.id,from:{x:e.x,y:e.y},to:u?{x:u.x,y:u.y}:null});if(u){hurt(u,e.atk*c.beam.power*.6,true,e,false);if(!u.gone)allyStatus(u,c.beam.status);}e.beamAt=null;TM.beam=c.beam.every;}}}
   if(c.clones&&!e.cloned&&e.hp<=e.maxHp*c.clones.at){e.cloned=true;for(let i=0;i<c.clones.count;i++)spawn({flags:'clone',parent:e,path:e.path,at:Math.max(0,e.dist-.6-i*.5)});emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:T('분신')});}
-  if(c.phases&&e.phase<c.phases.length&&e.hp<=e.maxHp*c.phases[e.phase]){e.phase++;e.speed*=1.2;T.summon=0;T.wave=Math.min(T.wave,1.5);emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:T`${e.phase+1}단계`});}}
+  if(c.phases&&e.phase<c.phases.length&&e.hp<=e.maxHp*c.phases[e.phase]){e.phase++;e.speed*=1.2;TM.summon=0;TM.wave=Math.min(TM.wave,1.5);emit({t:'bossPhase',id:e.id,x:e.x,y:e.y,name:T`${e.phase+1}단계`});}}
 
  function later(delay,fn){if(delay<=0)fn();else S.pending.push({t:S.time+delay,fn});}
  function tick(dt){S.time+=dt;if(S.pending.length){const due=S.pending.filter(p=>p.t<=S.time);if(due.length){S.pending=S.pending.filter(p=>p.t>S.time);for(const p of due)p.fn();}}if(S.phase==='battle')S.stats.time+=dt;

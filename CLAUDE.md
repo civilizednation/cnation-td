@@ -239,6 +239,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   switch (`langSwitch`, `.langsw`) stores the choice and reloads. Unused dialogue (intro/outro/bossIntro) stays Korean. models.js picks
   monster looks by Korean name, so English names map back through `TD_KO`. After adding or changing any Korean text: wrap it in T,
   add the English to js/lang-en.js and run `node tools/i18n-check.js` (needs `npm i --no-save acorn acorn-walk`; must report 0 / 0 / 0).
+  Never name a local variable `T` (1.8.7: bossTick's `T=e.timers` shadowed the translator, so 8장's clone phase threw and froze the game;
+  renamed `TM`). After wrapping strings, run every chapter with the bot once (`node tools/bot.js <ch> 2` for 0–9) to catch runtime errors.
   Avoid gluing Korean fragments to numbers ('n장'); use a template so English can reorder. English-only layout tweaks use
   `html[lang=en]` in index.html (HUD battle label, altar names, 명당 bubbles 112 px). In English the title link and `showRevisions` open
   revisions-en.html (via the English entries of those two strings).
