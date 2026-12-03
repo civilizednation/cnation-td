@@ -256,7 +256,7 @@ const CHAPTER_DEFS=[
   names:[T('산길의 매복'),T('바람길 정찰'),T('바람의 궁수'),T('협곡의 피난민'),T('흔들리는 다리'),T('설산의 문턱')],
   intro:[['세라','그 길은 막혔어. 살아서 산을 넘고 싶다면 따라와.'],['카일','우릴 왜 도와주는 거지?'],['세라','제국이 태운 마을이 너희 마을뿐인 줄 알아?']],
   outro:[['세라','폭군이 무너졌어. 이제 숲까지는 내리막이야.'],['리아','숲에서… 누군가 부르는 소리가 들려.']]},
- {id:'c3',label:'CHAPTER 03',name:T('고대의 숲'),place:T('엘렌 숲'),map:'forest',battles:8,soldiers:2,bless:[3,6],diff:[1.34,1.88,.855],
+ {id:'c3',label:'CHAPTER 03',name:T('고대의 숲'),place:T('엘렌 숲'),map:'forest',battles:8,soldiers:2,bless:[3,6],diff:[1.34,1.88,.855],ease:{4:.92,5:.85,6:.78},
   names:[T('정령의 속삭임'),T('오염된 뿌리'),T('오염된 샘'),T('숲의 샘을 지켜라'),T('가시 덩굴 길'),T('늪의 사냥꾼'),T('숲의 심장')],
   intro:[['루나','정령들이 울고 있어요. 에테르의 흐름이 뒤틀렸어요.'],['리아','이 숲의 노래… 어디선가 들었어.'],['루나','당신을 두려워하는 게 아니에요. 기다리고 있었던 거예요.']],
   outro:[['루나','수호목이 잠들었어요. 숲이 다시 숨을 쉬어요.'],['카일','다음은 왕도야. 답을 아는 사람이 거기 있어.']]},
@@ -319,7 +319,7 @@ function buildChapter(def,index){
   if(!boss&&i>=3&&(i%2===1||frac>.6)){const kind=avail[Math.max(0,avail.length-1-Math.floor(rand()*2))];waves.push([kind,frac>.7?2:1,3,+(groups*4+rand()*3).toFixed(1),'elite',Math.floor(rand()*paths)]);}
   // 1.7.45: the boss comes last, after its escort (it used to walk out 10 s in and melt at the gate)
   if(boss)waves.push([0,1,0,bossAt,'boss',0]);
-  battles.push({name:boss?BOSSES[index].name:def.names[i]||T`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
+  battles.push({name:boss?BOSSES[index].name:def.names[i]||T`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(!boss&&def.ease&&def.ease[i]||1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
  const b=BOSSES[index];
  return {...def,index,roster,bossScale:def.diff[2]??1,startGold:150+15*index,life:10,battles,boss:b,bossIntro:[['리아',`${b.name}… 엄청난 기운이야!`],['카일',b.hint]]};
 }
