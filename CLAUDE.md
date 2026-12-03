@@ -248,7 +248,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
 - 1.8.5 (owner: 1장 ★3 barely, all potions used and Kyle fell — too hard for newcomers): 1장 · 2장 monster attack −10% (diff atk 2.28 → 2.052,
   1.92 → 1.728) and their bosses' total attack −20% (`BOSSES[].atk` 1.47 → 1.307, 1.42 → 1.262, since boss attack also scales with diff atk).
   A held boss now takes ≈14% of kyle ★3 HP per hit (was ≈21%). Measured (30 runs): 1장 expert ★3 100%, middle win 90% / ★3 37%, life 8.5;
-  2장 expert ★3 37%, middle win 97% / ★3 23%. Owner after replaying 1장 on 1.8.5: 「딱 좋아 — 초반 1장에 맞지만 과하게 쉽진 않아」 → keep.
+  2장 expert ★3 37%, middle win 97% / ★3 23%. Owner after replaying 1장 on 1.8.5: 「딱 좋아 — 초반 1장에 맞지만 과하게 쉽진 않아」 → keep. 2장 on 1.8.5: 「딱 좋아」 → keep.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
