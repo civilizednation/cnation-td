@@ -260,31 +260,35 @@ const CHAPTER_DEFS=[
   names:[T('정령의 속삭임'),T('오염된 뿌리'),T('오염된 샘'),T('숲의 샘을 지켜라'),T('가시 덩굴 길'),T('늪의 사냥꾼'),T('숲의 심장')],
   intro:[['루나','정령들이 울고 있어요. 에테르의 흐름이 뒤틀렸어요.'],['리아','이 숲의 노래… 어디선가 들었어.'],['루나','당신을 두려워하는 게 아니에요. 기다리고 있었던 거예요.']],
   outro:[['루나','수호목이 잠들었어요. 숲이 다시 숨을 쉬어요.'],['카일','다음은 왕도야. 답을 아는 사람이 거기 있어.']]},
- {id:'c4',label:'CHAPTER 04',name:T('왕도의 그림자'),place:T('왕도 레온'),map:'city',battles:10,soldiers:1,bless:[3,6,9],diff:[1.03,1.93,.91],
+ {id:'c4',label:'CHAPTER 04',name:T('왕도의 그림자'),place:T('왕도 레온'),map:'city',battles:10,soldiers:1,bless:[3,6,9],diff:[1.215,1.93,.91],
   names:[T('지붕 위의 추적'),T('그림자 문서'),T('밤의 연락망'),T('봉인된 기록'),T('골목의 석궁'),T('지하 서고'),T('망령의 회랑'),T('왕의 침묵'),T('재상의 호위대')],
   intro:[['네로','왕궁 기록에 네 이름이 있더라. 백 년 전 문서에.'],['리아','내가… 백 년 전에?'],['네로','답을 원하면 지하 서고로 와. 경비병들은 알아서 피하고.']],
   outro:[['네로','재상은 그림자였어. 진짜는 북쪽에 있다.'],['브란','두 왕국이 움직이기 전에 평원으로 가야 한다.']]},
- {id:'c5',label:'CHAPTER 05',name:T('두 왕국'),place:T('벨른 평원'),map:'plain',battles:10,soldiers:1,bless:[3,6,9],diff:[1.32,1.82,1.14],
+ {id:'c5',label:'CHAPTER 05',name:T('두 왕국'),place:T('벨른 평원'),map:'plain',battles:10,soldiers:1,bless:[3,6,9],diff:[1.65,1.82,1.14],
   names:[T('갈라진 깃발'),T('갈라진 전선'),T('약탈자의 길'),T('연합의 방어선'),T('모래바람'),T('황혼의 추적'),T('포격 진지'),T('강철의 행군'),T('새벽의 진군')],
   intro:[['브란','두 왕국이 등을 돌린 사이 제국은 코어를 깨우고 있다.'],['세라','왕들이 못 정하면 우리가 길을 열면 돼.'],['카일','사람들을 지키자. 어느 깃발 아래에 있든.']],
   outro:[['세라','골렘이 멈췄어. 저 안에… 아르카의 문양이 있어.'],['리아','유적으로 가야 해. 내가 무엇이었는지 거기 있어.']]},
- {id:'c6',label:'CHAPTER 06',name:T('아르카 유적'),place:T('아르카 외곽'),map:'ruins',battles:10,soldiers:1,bless:[3,6,9],diff:[1.26,1.75,.57],
+ {id:'c6',label:'CHAPTER 06',name:T('아르카 유적'),place:T('아르카 외곽'),map:'ruins',battles:10,soldiers:1,bless:[3,6,9],diff:[1.638,1.75,.57],
   names:[T('강철의 기억'),T('무너진 수로'),T('에테르 수로'),T('불씨의 통로'),T('물안개 회랑'),T('잠든 골렘'),T('파수꾼의 길'),T('수정 정원'),T('봉인의 문')],
   intro:[['리아','나는 병기가 아니야. 병기를 멈추기 위한 열쇠였어.'],['루나','그렇다면 이번에도 멈출 수 있어요.'],['카일','과거가 널 정하게 두지 마. 지금의 선택은 네 거야.']],
   outro:[['리아','감시자가 꺼졌어. 문이 열려.'],['네로','그리고 나쁜 소식. 우리 좌표가 새고 있었어.']]},
- {id:'c7',label:'CHAPTER 07',name:T('배신자'),place:T('검은 첨탑'),map:'tower',battles:10,soldiers:1,bless:[3,6,9],diff:[1.72,1.8,.46],
+ {id:'c7',label:'CHAPTER 07',name:T('배신자'),place:T('검은 첨탑'),map:'tower',battles:10,soldiers:1,bless:[3,6,9],diff:[2.408,1.8,.46],
   names:[T('부서진 맹세'),T('배신자의 흔적'),T('거짓된 명령'),T('나선 계단'),T('폭풍의 층'),T('망령의 층'),T('검은 숲의 그림자'),T('첨탑의 진실'),T('대공의 날개')],
   intro:[['네로','연합군의 좌표를 넘긴 건 왕의 고문이었어.'],['브란','우리를 미끼로 썼다는 건가.'],['리아','코어가 모든 전장의 에테르를 흡수하고 있어. 전쟁 자체가 함정이야.']],
   outro:[['카일','대공이 떨어졌다. 남은 건 수도뿐이야.'],['세라','성문이 보여. 이젠 물러설 곳이 없어.']]},
- {id:'c8',label:'CHAPTER 08',name:T('제국 수도'),place:T('북부 제국 아스켈'),map:'capital',battles:10,soldiers:1,bless:[3,6,9],diff:[1.59,1.88,.41],
+ {id:'c8',label:'CHAPTER 08',name:T('제국 수도'),place:T('북부 제국 아스켈'),map:'capital',battles:10,soldiers:1,bless:[3,6,9],diff:[2.035,1.88,.41],
   names:[T('제국의 성문'),T('수도의 피난길'),T('불타는 거리'),T('황혼의 광장'),T('근위 석궁대'),T('화염 포격'),T('강철 근위대'),T('왕좌의 계단'),T('왕좌 너머')],
   intro:[['세라','성문이 열렸어. 이젠 물러설 곳이 없어.'],['카일','우린 제국을 무너뜨리러 온 게 아니야. 전쟁을 끝내러 왔어.'],['리아','코어의 목소리가 가까워지고 있어. 서둘러야 해.']],
   outro:[['카일','황제는 이미 오래전에 코어의 그림자였어.'],['리아','아래로 내려가는 길이 열렸어. 마지막이야.']]},
- {id:'final',label:'FINAL',name:T('마지막 아르카'),place:T('코어의 심층'),map:'core',battles:10,soldiers:1,bless:[3,6,9],diff:[1.42,1.82,.738],
+ {id:'final',label:'FINAL',name:T('마지막 아르카'),place:T('코어의 심층'),map:'core',battles:10,soldiers:1,bless:[3,6,9],diff:[2.059,1.82,.738],
   names:[T('기억의 회랑'),T('마지막 에테르'),T('수정의 파도'),T('불과 물의 방'),T('바람의 방'),T('골렘의 무덤'),T('비룡의 둥지'),T('여섯 개의 빛'),T('심층의 문')],
   intro:[['리아','다시 나를 봉인하면 모든 걸 멈출 수 있어.'],['카일','그건 백 년 전의 답이야. 이번에는 혼자가 아니잖아.'],['리아','응. 이번에는… 모두 함께 돌아가자.']],
   outro:[['리아','코어가 잠들었어. 이번에는… 나도 여기 있어.'],['카일','돌아가자. 모두 함께.']]}
 ];
+// 1.8.8 (owner): later chapters pay more gold (kills and battle bonuses) so heroes reach ★4–5 by the boss; monsters were re-strengthened to match.
+const GOLD_MUL=Object.assign({c4:1.1,c5:1.15,c6:1.2,c7:1.25,c8:1.3,final:1.5},typeof process!=='undefined'&&process.env&&process.env.GOLDMUL?JSON.parse(process.env.GOLDMUL):{});
+const START_MUL=Object.assign({c4:1.4,c5:1.6,c6:1.9,c7:2.3,c8:2.6,final:2.9},typeof process!=='undefined'&&process.env&&process.env.STARTMUL?JSON.parse(process.env.STARTMUL):{});
+for(const d of CHAPTER_DEFS){d.goldMul=GOLD_MUL[d.id]||1;d.startMul=START_MUL[d.id]||1;}
 // 명당 종류 (1.7.48): every attempt at a chapter draws one road spot and one pedestal spot, each with a random kind from its pool
 // (two different kinds). The numbers are read by sim.js; VANTAGE_ROAD/HIGH are the pools.
 const VANTAGE_TYPES={
@@ -321,7 +325,7 @@ function buildChapter(def,index){
   if(boss)waves.push([0,1,0,bossAt,'boss',0]);
   battles.push({name:boss?BOSSES[index].name:def.names[i]||T`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(!boss&&def.ease&&def.ease[i]||1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
  const b=BOSSES[index];
- return {...def,index,roster,bossScale:def.diff[2]??1,startGold:150+15*index,life:10,battles,boss:b,bossIntro:[['리아',`${b.name}… 엄청난 기운이야!`],['카일',b.hint]]};
+ return {...def,index,roster,bossScale:def.diff[2]??1,startGold:Math.round((150+15*index)*(def.startMul||1)),life:10,battles,boss:b,bossIntro:[['리아',`${b.name}… 엄청난 기운이야!`],['카일',b.hint]]};
 }
 const CHAPTERS=CHAPTER_DEFS.map(buildChapter);
 

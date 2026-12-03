@@ -255,6 +255,14 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   `CHAPTER_DEFS[].ease` = {battleIndex: HP multiplier} for non-boss battles (in buildChapter's tune; boss HP untouched). 3장 ease
   {4:.92,5:.85,6:.78}. Leaks were almost all in battle 7 (expert 84, middle 107 per 30 runs) and 6. Measured (30 runs): expert win 77 → 97%,
   ★3 30 → 47%, life 8.7 (2–12); middle win 33 → 73%, ★3 7 → 23%, life 7.5 (1–12).
+- 1.8.8 (owner: heroes can reach ★5 but at the 7·8·FINAL bosses they averaged ★3.4 with ★4 at most — later chapters must pay more and
+  monsters must keep up): `GOLD_MUL` (kill gold + battle win bonus) c4 1.1, c5 1.15, c6 1.2, c7 1.25, c8 1.3, final 1.5 and `START_MUL`
+  (start gold) c4 1.4, c5 1.6, c6 1.9, c7 2.3, c8 2.6, final 2.9 in data.js (`chapter.goldMul`/`startMul`; env GOLDMUL/STARTMUL to test).
+  Then monster HP only (diff[0]; boss HP follows) ×1.18 / 1.25 / 1.3 / 1.4 / 1.28 / 1.45 for 4장 → FINAL. Raising attack as well
+  (tried ×1.16–1.33 on both) restored the expert bot but crushed the middle bot (48% → 29% wins), so attack stayed. Expert hero ranks at
+  the boss (12 runs): 4.1 / 4.0 / 4.4 / 4.3 / 4.7 / 4.5, top 4.6–5.0; mid-chapter stays ≈3.0 (the bot deploys all six heroes first).
+  Survey (docs/survey-1.8.8.txt): expert wins 100/83/93/67/70/70% (was 97/73/97/50/50/60), ★3 43/20/40/7/17/33%; middle wins
+  77/50/77/23/33/30% (was 83/53/73/20/17/40), total 48% both. Bot rank tool: RK=1 copy of bot.js logging units at mid and last battle.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
