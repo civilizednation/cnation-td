@@ -267,6 +267,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   5장 leaks were almost all in the boss battle (expert 110, middle 153 per 30 runs; escorts, the boss itself rarely) and battle 8.
   5장 diff[0] 1.65 → 1.57 (×1.19 of the 1.7.57 value instead of ×1.25) and ease {7:.9}. Measured (30 runs): expert win 83 → 93%, ★3 20 → 40%,
   life 9.1 (4–13); middle win 50 → 73%, ★3 3 → 27%, life 8.1 (2–15) — a little harder than 4장 (expert 100/43%, middle 77%).
+  Owner on 1.8.9: 5장 빛나는 ★3 「정말 간발의 차이로, 난이도 좋아」 → keep.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
