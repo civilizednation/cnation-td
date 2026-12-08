@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.8.10',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.0',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -236,15 +236,15 @@ const bgm={buf:new Map(),loading:{},cur:null,want:null,unlocked:false,duck:1,nod
  volume(){this.ramp(this.node,this.level(),.2);}};
 window.addEventListener('pointerdown',()=>{bgm.unlock();audioCtx();},{capture:true});
 document.addEventListener('visibilitychange',()=>{const el=bgm.node&&bgm.node.el;if(document.hidden){if(ac)ac.suspend().catch(()=>{});if(el)el.pause();}else{audioCtx();if(el)el.play().catch(()=>{});}if(document.hidden&&S&&S.phase==='battle'){paused=true;hudKey='';}});
-const battleTrack=()=>S.chapter.battles[S.battle]?.boss?7:[4,5,6][(S.chapterIndex+Math.floor(S.battle/3))%3];
+const battleTrack=()=>S.battleAt(S.battle)?.boss?7:[4,5,6][((S.endless?S.battleAt(S.battle).stage:S.chapterIndex)+Math.floor(S.battle/3))%3];
 
 // ── HUD, strip, dock, panel ──
 let toastTimer=0;function toast(text){if(demo.on)return;const t=$('#toast');t.textContent=text;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),Math.min(8000,Math.max(2000,String(text).length*85)));}   // 1.7.55: long hints stay up long enough to read
 let bannerTimer=0;function banner(small,strong){if(demo.on)return;const b=$('#banner');b.children[0].textContent=small;b.children[1].textContent=strong;b.classList.add('on');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('on'),1700);}
 let hudKey='';
-function updateHud(){const key=[S.potions,potionPick,S.units.map(u=>u.ult?Math.ceil(u.ultCd)+(ultReady(u)?'!':'')+(u.shardT>0?'s':'')+(u.vantage?'v':''):'').join(),S.life,S.gold,S.units.length,S.battle,S.phase,Math.ceil(S.prep),S.enemies.length+S.queue.length,speed,paused].join('|');if(key===hudKey)return;hudKey=key;
+function updateHud(){const key=[S.potions,potionPick,S.units.map(u=>u.ult?Math.ceil(u.ultCd)+(ultReady(u)?'!':'')+(u.shardT>0?'s':'')+(u.vantage?'v':''):'').join(),S.life,S.gold,S.units.length,S.battle,S.phase,Math.ceil(S.prep),S.enemies.length+S.queue.length,speed,paused,S.score].join('|');if(key===hudKey)return;hudKey=key;
  $('#hudGold').textContent=S.gold;const heroes=Object.keys(S.hero).length;$('#hudHeroes').textContent=`${S.units.length-S.soldierCount()}/${heroes}`;$('#hudSoldiers').textContent=`${S.soldierCount()}/${S.soldierCap}`;
- const b=S.chapter.battles[S.battle];$('#hudBattle').innerHTML=T`<b><span class="hch">(${S.chapterIndex===0?T('서장'):S.chapterIndex===D.CHAPTERS.length-1?T('종장'):T`${S.chapterIndex}장`})</span> 전투 ${S.battle+1}/${S.chapter.battles.length}</b><small>${b?b.name:''}</small>`;
+ const b=S.battleAt(S.battle);if(S.endless)$('#hudBattle').innerHTML=T`<b><span class="hch">(♾)</span> 웨이브 ${S.battle+1}</b><small>${fmtN(S.score)}점</small>`;else $('#hudBattle').innerHTML=T`<b><span class="hch">(${S.chapterIndex===0?T('서장'):S.chapterIndex===D.CHAPTERS.length-1?T('종장'):T`${S.chapterIndex}장`})</span> 전투 ${S.battle+1}/${S.chapter.battles.length}</b><small>${b?b.name:''}</small>`;
  $('#speedBtn').textContent='×'+speed;$('#pauseBtn').textContent=paused?'▶':'⏸';
  const start=$('#startBtn');if(S.phase==='prep'){start.hidden=false;const bonus=S.battle>0?Math.floor(S.prep):0;start.textContent=bonus>0?T`전투 시작 +${bonus}💰`:T('전투 시작');}else start.hidden=true;
  if(S.phase==='battle'){const left=S.enemies.length+S.queue.length;$('#chips').innerHTML=`<span class="chip foes">👾 <b>${left}</b>${foeSplit()}</span>`+nextChip();}
@@ -253,7 +253,7 @@ function updateHud(){const key=[S.potions,potionPick,S.units.map(u=>u.ult?Math.c
 // During a battle: what the next battle brings (elements, elites, or the boss), so the player can prepare the matching elements.
 // 1.7.44: monsters left in this battle (on the field + still to come) by element, most first; ⚪ = no element
 function foeSplit(){const n={};const add=k=>{n[k]=(n[k]||0)+1;};for(const e of S.enemies)if(!e.dead)add(e.element||'none');
- for(const q of S.queue){const el=q.flags==='boss'?S.chapter.boss.element:(D.MONSTERS[q.kind]||{}).element;add(el||'none');}
+ for(const q of S.queue){const el=q.flags==='boss'?(S.endless?D.BOSSES[q.kind]:S.chapter.boss).element:(D.MONSTERS[q.kind]||{}).element;add(el||'none');}
  const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]);return ks.length?' = '+ks.map(k=>`${k==='none'?'⚪':D.ELEMENT_ICON[k]}${n[k]}`).join(' '):'';}
 function nextChip(){const nx=S.preview(S.battle+1);if(!nx.length)return '';const boss=nx.find(p=>p.boss);
  if(boss)return T`<span class="chip next boss"><small>다음</small> 👑 ${boss.name}${boss.element?' '+D.ELEMENT_ICON[boss.element]+EL_NAME[boss.element]:''}</span>`;
@@ -261,7 +261,7 @@ function nextChip(){const nx=S.preview(S.battle+1);if(!nx.length)return '';const
  return T`<span class="chip next"><small>다음</small> ${els.map(k=>D.ELEMENT_ICON[k]+EL_NAME[k]).join(' · ')||T('무속성')}${el?T` · 정예 ${el}`:''}</span>`;}
 const chipText=p=>`${p.boss?'👑 ':''}${p.name} ×${p.count}${p.element?' '+D.ELEMENT_ICON[p.element]:''}${p.flying?T(' <i>비행</i>'):''}${p.immunity==='physical'?T(' <i>물리↓</i>'):p.immunity==='magic'?T(' <i>마법↓</i>'):''}`;
 function showPreview(){const chips=$('#chips');chips.innerHTML=T`<span class="chip info">ⓘ 적 정보</span>`+S.preview().map(p=>`<span class="chip${p.elite?' elite':''}${p.boss?' boss':''}">${chipText(p)}</span>`).join('');chips.scrollLeft=0;}
-$('#chips').addEventListener('click',()=>{if(!S||modalOpen||S.phase!=='prep')return;sfx('ui_tap');const m=modal(T`<p class="sub">전투 ${S.battle+1} · ${S.chapter.battles[S.battle].name}</p><h2>이번에 오는 적</h2><ul class="foes">`+S.preview().map(p=>`<li><b>${chipText(p)}</b><br>${p.note}</li>`).join('')+T`</ul><button class="primary">닫기</button>`);m.querySelector('button').onclick=closeModal;});
+$('#chips').addEventListener('click',()=>{if(!S||modalOpen||S.phase!=='prep')return;sfx('ui_tap');const m=modal(T`<p class="sub">전투 ${S.battle+1} · ${S.battleAt(S.battle).name}</p><h2>이번에 오는 적</h2><ul class="foes">`+S.preview().map(p=>`<li><b>${chipText(p)}</b><br>${p.note}</li>`).join('')+T`</ul><button class="primary">닫기</button>`);m.querySelector('button').onclick=closeModal;});
 function buildDock(){const dock=$('#dock');dock.innerHTML='';const rows=[D.HERO_ORDER,D.SOLDIER_ORDER].map(order=>order.filter(id=>S.chapter.roster.includes(id)));
  for(const ids of rows){const row=document.createElement('div');row.className='row';for(const id of ids){const d=D.UNITS[id],el=document.createElement('div');el.className='card';el.dataset.id=id;
    el.innerHTML=`<img alt="" src="${portraits[id]}"><div class="nm">${d.name}</div><div class="ct"></div>`;el.addEventListener('pointerdown',e=>cardDown(e,id));row.appendChild(el);}dock.appendChild(row);}refreshDock();}
@@ -272,7 +272,7 @@ const freePedestals=()=>S.map.tiles.filter(t=>t.terrain==='high'&&!S.units.some(
 function refreshDock(){for(const el of document.querySelectorAll('#dock .card')){const id=el.dataset.id,d=D.UNITS[id],hero=S.hero[id],unit=d.kind==='hero'&&S.units.find(u=>u.def===id),out=!!unit,cost=S.deployCost(id),cd=hero?Math.ceil(hero.cd):0,ready=out&&ultReady(unit);
   const off=!out&&(S.gold<cost||!S.slotFree(id)||cd>0);const noSlot=d.kind==='soldier'&&!S.slotFree(id),noPed=!d.melee&&!out&&freePedestals()===0,full=!out&&(noSlot||noPed);el.className='card'+(d.kind==='hero'?' hero':'')+(selCard===id?' sel':'')+(off?' off':'')+(full?' full':'')+(out?' out':'')+(ready?' ult':'')+(out&&unit.shardT>0?' shard':'')+(out&&unit.ult&&shardUi&&shardUi.phase!=='fall'?' take':'');
   let ub=el.querySelector('.ub');if(out&&unit.ult){if(!ub){ub=document.createElement('div');ub.className='ub';ub.innerHTML='<i></i>';el.appendChild(ub);}ub.firstChild.style.width=Math.round(100*(1-Math.min(1,unit.ultCd/S.ultTime(unit))))+'%';}else if(ub)ub.remove();
-  el.querySelector('.ct').textContent=full?(noSlot?T('자리 없음'):T('발판 없음')):ready?T('⚡ 필살기'):out&&unit.ult&&S.phase==='battle'?T`${Math.ceil(unit.ultCd)}초`:out?T('출전 중'):hero&&hero.keep&&!cd?T('복귀'):cost+'💰';
+  el.querySelector('.ct').textContent=full?(noSlot?T('자리 없음'):T('발판 없음')):ready?T('⚡ 필살기'):out&&unit.ult&&S.phase==='battle'?T`${Math.ceil(unit.ultCd)}초`:out?T('출전 중'):hero&&hero.keep&&!cd?T('복귀'):hero&&hero.free?T('무료'):cost+'💰';
   let cool=el.querySelector('.cool');if(cd>0){if(!cool){cool=document.createElement('div');cool.className='cool';el.appendChild(cool);}cool.textContent=cd;}else if(cool)cool.remove();}}
 function nextRankText(u){const d=S.defOf(u),k=d.ranks[u.rank];if(!k)return T('최대 랭크입니다.');const bits=[T('능력치↑')];if(k.skills)bits.push(k.skills.map(s=>D.SKILLS[s].name).join(', '));if(k.choice)bits.push(T('각인 선택'));if(k.desc)bits.push(k.desc);if(k.ult)bits.push(T('필살기 ')+D.SKILLS[k.ult].name);return T`다음 ★${u.rank+1}: `+bits.join(' · ');}
 let panelKey='';
@@ -285,7 +285,7 @@ const bossEl=(()=>{const el=document.createElement('div');el.id='bossBar';el.hid
 let bossKey='';
 function bossHud(b){const show=!!b&&!demo.on;if(bossEl.hidden===show)bossEl.hidden=!show;$('#strip').classList.toggle('has-boss',show);if(!show){bossKey='';return;}
  const e=b.e,pct=v=>Math.max(0,Math.min(100,v/e.maxHp*100)).toFixed(2)+'%',key=e.id+'|'+e.name;
- if(key!==bossKey){bossKey=key;bossEl.querySelector('.bb-name').innerHTML=(S.chapter.battles[S.battle]?.final?T('<small class="bb-final">최종 보스</small>'):'')+e.name;const ic=bossEl.querySelector('.bb-el');ic.textContent=e.element?D.ELEMENT_ICON[e.element]:'👑';ic.style.borderColor=e.element?(EL_COLOR[e.element]||'#fff'):'#f2cf72';}
+ if(key!==bossKey){bossKey=key;bossEl.querySelector('.bb-name').innerHTML=(S.battleAt(S.battle)?.final?T('<small class="bb-final">최종 보스</small>'):'')+e.name;const ic=bossEl.querySelector('.bb-el');ic.textContent=e.element?D.ELEMENT_ICON[e.element]:'👑';ic.style.borderColor=e.element?(EL_COLOR[e.element]||'#fff'):'#f2cf72';}
  bossEl.querySelector('.bb-fill').style.width=pct(b.shown);bossEl.querySelector('.bb-trail').style.width=pct(b.trail);
  bossEl.querySelector('.bb-hp').textContent=`${Math.max(0,Math.ceil(e.hp)).toLocaleString('ko-KR')} / ${Math.round(e.maxHp).toLocaleString('ko-KR')}`;
  bossEl.classList.toggle('hit',b.flash>0);}
@@ -295,7 +295,7 @@ function barTrail(ob,hp,realDt){if(!ob)return {shown:hp,trail:hp,flash:0};if(ob.
  if((ob.hold||0)>0)ob.hold-=realDt;else if(hp<ob.shown-.01){ob.from=Math.max(ob.trail,ob.shown);ob.trail=ob.from;ob.shown=hp;ob.age=0;ob.barFlash=.15;}else if(hp>ob.shown)ob.shown=ob.trail=hp;
  if(ob.trail>ob.shown){ob.age=(ob.age||0)+realDt;const k=Math.max(0,Math.min(1,(ob.age-BAR_HOLD)/BAR_DRAIN));ob.trail=ob.from+(ob.shown-ob.from)*k;}
  ob.barFlash=Math.max(0,(ob.barFlash||0)-realDt);return {shown:ob.shown,trail:ob.trail,flash:ob.barFlash};}
-const BAR_REF_HP=69;function hpBarScale(e){const b=S.chapter.battles[S.battle]||S.chapter.battles[0],ref=BAR_REF_HP*(b.tune?b.tune[0]:1);
+const BAR_REF_HP=69;function hpBarScale(e){const b=S.battleAt(S.battle)||S.battleAt(0),ref=BAR_REF_HP*(b.tune?b.tune[0]:1);
  return Math.max(.75,Math.min(e.boss?2.4:1.8,Math.sqrt(e.maxHp/ref)));}   // monster HP bar trail: same short time for every hit
 const ELF=e=>e==='ice'?'water':e,STRONG_VS={fire:T('바람 적에게 강함'),water:T('불 적에게 강함'),ice:T('불 적에게 강함'),wind:T('물 적에게 강함'),light:T('어둠 적에게 강함'),dark:T('빛 적에게 강함'),thunder:T('상성 없음')};
 function matchup(att,tgt){const a=ELF(att),b=ELF(tgt);if(!a||!b)return 1;if((a==='light'&&b==='dark')||(a==='dark'&&b==='light'))return 1.25;const adv={fire:'wind',wind:'water',water:'fire'};return !adv[a]||!adv[b]?1:adv[a]===b?1.25:adv[b]===a?.75:1;}
@@ -363,7 +363,7 @@ fxc.addEventListener('pointerdown',e=>{if(modalOpen||!S)return;const p=localPoin
  let best=null;for(const u of S.units){const s=proj(u.x,u.y,groundY(u.x,u.y)+.5),d=Math.hypot(s.x-p.x,s.y-p.y);if(d<pxU*.55&&(!best||d<best.d))best={u,d};}
  if(best){sfx('ui_tap');openPanel(best.u.id);return;}closePanel();
  let foe=null;for(const en of S.enemies){const s=proj(en.x,en.y,.4*(en.scale||1)),d=Math.hypot(s.x-p.x,s.y-p.y);if(d<pxU*.5*(en.scale||1)&&(!foe||d<foe.d))foe={e:en,d};}
- if(foe){const en=foe.e,m=D.MONSTERS[en.kind],note=en.boss?S.chapter.boss.hint:(D.MODEL_TRAITS[en.model]||{}).note||'';toast(`${en.name} HP ${Math.ceil(en.hp)}/${Math.round(en.maxHp)}${en.element?' '+D.ELEMENT_ICON[en.element]:''} · ${note}`);return;}
+ if(foe){const en=foe.e,m=D.MONSTERS[en.kind],note=en.boss?(en.cfg||S.chapter.boss).hint:(D.MODEL_TRAITS[en.model]||{}).note||'';toast(`${en.name} HP ${Math.ceil(en.hp)}/${Math.round(en.maxHp)}${en.element?' '+D.ELEMENT_ICON[en.element]:''} · ${note}`);return;}
  const t=tileAt(p),tt=t&&S.map.tile(t.c,t.r),vs=t&&(S.vantage||[]).find(v=>v.c===t.c&&v.r===t.r);if(vs){const VT=D.VANTAGE_TYPES[vs.type];toast(`${VT.icon} ${VT.name} (${vs.kind==='ranged'?T('원거리 발판'):T('근접 · 길')}) — ${VT.desc}`);return;}if(tt&&tt.terrain!=='grass'&&tt.terrain!=='road')toast({high:T('고지대: 원거리 사거리 +0.5칸'),forest:T('수풀: 사거리 −0.5칸, 적의 화살을 잘 피함'),swamp:T('늪: 지나는 몬스터가 30% 느려짐'),sand:T('모래: 지나는 몬스터가 18% 느려짐'),bridge:T('다리: 근접 캐릭터가 설 수 있는 길목'),water:T('물: 배치 불가'),cliff:T('절벽: 배치 불가'),prop:T('구조물: 배치 불가'),rock:T('바위: 배치 불가')}[tt.terrain]||TERRAIN_NAME[tt.terrain]);});
 $('#startBtn').addEventListener('click',()=>{if(S.phase!=='prep')return;if(!S.units.length){toast(T('먼저 동료를 한 명 이상 배치하세요'));sfx('ui_error');return;}S.startBattle();});
 $('#speedBtn').addEventListener('click',()=>{speed=speed%3+1;hudKey='';sfx('ui_tap');});
@@ -382,7 +382,7 @@ function vantageIntro(){if(!S.vantage||!S.vantage.length){toast(T('동료를 배
  const old=$('#vintro');if(old)old.remove();const el=document.createElement('div');el.id='vintro';viewport.appendChild(el);
  const spots=S.vantage.map(v=>{const t=S.map.tile(v.c,v.r),p=proj(v.c,v.r,t?tileTop(t):0);return {v,x:p.x,y:p.y};}),R=Math.max(30,pxU*.85);
  const mask=spots.map(s=>`radial-gradient(circle at ${s.x}px ${s.y}px,transparent ${R}px,#000 ${R+14}px)`).join(',');
- el.innerHTML=T`<div class="vdim" style="-webkit-mask-image:${mask};mask-image:${mask}"></div><p class="vhead">✦ 이번 장의 명당 ${S.vantage.length}곳</p>`+(()=>{const ord=spots.slice().sort((a,b)=>a.y-b.y);let svg=`<svg class="vlines" width="${vw}" height="${vh}">`,html='';
+ el.innerHTML=T`<div class="vdim" style="-webkit-mask-image:${mask};mask-image:${mask}"></div><p class="vhead">${S.endless?T`✦ 이번 판의 명당 ${S.vantage.length}곳`:T`✦ 이번 장의 명당 ${S.vantage.length}곳`}</p>`+(()=>{const ord=spots.slice().sort((a,b)=>a.y-b.y);let svg=`<svg class="vlines" width="${vw}" height="${vh}">`,html='';
   const placed=[],BH=window.TD_LANG==='en'?112:90,bw=Math.min(window.TD_LANG==='en'?240:228,vw-24),hitsSpot=(x,y)=>spots.some(q=>q.x+R+6>x&&q.x-R-6<x+bw&&q.y+R+6>y&&q.y-R-6<y+BH),hitsBub=(x,y)=>placed.some(b=>x<b.x+bw+6&&x+bw+6>b.x&&y<b.y+BH+6&&y+BH+6>b.y);
   ord.forEach((s,i)=>{const VT=D.VANTAGE_TYPES[s.v.type];
    // 1.7.56: try every band × horizontal slot and keep the nearest one that covers neither 명당 nor the other bubble
@@ -392,7 +392,7 @@ function vantageIntro(){if(!S.vantage||!S.vantage.length){toast(T('동료를 배
    svg+=`<line x1="${ax}" y1="${ay}" x2="${ex}" y2="${ey}" stroke="${VT.css}" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="${ax}" cy="${ay}" r="3.5" fill="${VT.css}"/>`;
    html+=`<div class="vring" style="left:${s.x}px;top:${s.y}px;width:${R*2}px;height:${R*2}px;--vc:${VT.css}"></div><div class="vbub" style="--vc:${VT.css};left:${bx}px;width:${bw}px;${pos}"><b>${VT.icon} ${VT.name}</b><span>${s.v.kind==='ranged'?T('원거리 발판'):T('근접 · 길')}</span><p>${VT.desc}</p><small>${VT.tip}</small></div>`;});
   return svg+'</svg>'+html;})()+
-  T`<div class="vfoot"><small>이 장이 끝날 때까지 같은 자리 · 다시 도전하면 새로 정해집니다</small><button class="primary">배치하러 가기</button></div>`;
+  T`<div class="vfoot"><small>${S.endless?T('20웨이브마다 새 자리로 바뀝니다'):T('이 장이 끝날 때까지 같은 자리 · 다시 도전하면 새로 정해집니다')}</small><button class="primary">배치하러 가기</button></div>`;
  sfx('ui_tap');const done=()=>{el.remove();toast(T('동료를 배치하고 「전투 시작」을 누르세요'));};el.querySelector('button').onclick=e=>{e.stopPropagation();done();};}
 // 1.7.51: the battle's leaks are added to leaksTotal when it ends, but S.leaks keeps its value until the next battle starts —
 // count it only while a battle is running, or the label showed every leak twice between battles
@@ -484,7 +484,7 @@ function clearFlow(index){const ch=S.chapter,next=D.CHAPTERS[index+1],pages=next
  // Page 4 (3 on the last chapter) — 마무리
  const p4=gained=>{const m=modal(T`${pageDots(pages-1,pages)}<p class="sub">${ch.label} CLEAR</p><h2>${ch.name}</h2><p class="stars">${starsText(n,shine)}</p>
   ${gained?T`<p class="scope keep">♾ 얻은 유산: ${gained.icon} ${gained.name} — ${gained.desc}</p>`:''}
-  ${next?T`<button class="primary" data-a="next">다음 장으로<small>${next.label} · ${next.name}</small></button>`:T`<p class="line">아르카 연대기 · 방어전<br>모든 장을 지켜냈습니다. 함께해 주셔서 고맙습니다.</p>`}<button data-a="map">지도로</button>`);
+  ${next?T`<button class="primary" data-a="next">다음 장으로<small>${next.label} · ${next.name}</small></button>`:T`<p class="line">아르카 연대기 · 방어전<br>모든 장을 지켜냈습니다. 함께해 주셔서 고맙습니다.</p><p class="scope keep eunlock">♾ 무한 모드가 열렸습니다! 타이틀의 「♾ 무한 모드」에서 끝없는 웨이브에 도전하세요.</p>`}<button data-a="map">지도로</button>`);
   if(next)m.querySelector('[data-a=next]').onclick=()=>{closeModal();startChapter(index+1,null);};m.querySelector('[data-a=map]').onclick=()=>{sfx('ui_tap');toWorld();};
   if(earned.length)setTimeout(()=>playCards(earned.splice(0)),700);};
  p1();}
@@ -593,6 +593,11 @@ ${sec(T('📈 랭크업과 철수'),T`<table><tr><th>랭크</th><th>비용(배�
 ${sec(T('💫 상태이상'),T`<table><tr><th>상태</th><th>적에게</th></tr><tr><td>🔥 화상</td><td>4초간 초당 최대 체력 2% (보스 0.5%)</td></tr><tr><td>☠ 독</td><td>6초간 초당 최대 체력 1.2%, 3번까지 겹침</td></tr><tr><td>❄ 빙결</td><td>1.5초 멈춘 뒤 3초 둔화 (보스는 둔화만)</td></tr><tr><td>⚡ 기절</td><td>1.2초 멈춤 (보스 0.5초)</td></tr><tr><td>💤 수면</td><td>4초 멈춤, 맞으면 깨지만 그 공격은 피해 2배 (보스는 둔화)</td></tr><tr><td>🐌 둔화</td><td>3초간 이동 속도 −35%</td></tr><tr><td>🔇 침묵</td><td>6초간 특수 능력 봉인 — 재생·보호막·원거리 마법·보스 회복 (보스 2.5초)</td></tr><tr><td>🛡↓ 방어↓</td><td>6초간 받는 물리 피해 +25%</td></tr><tr><td>⛓ 속박</td><td>도발에 걸려 1.8초 멈춤</td></tr></table><ul><li>아군도 화상·독·빙결·기절·침묵에 걸립니다. 빙결·기절이면 행동하지 못하고, 침묵이면 스킬을 못 씁니다. 루나의 <b>정화</b>와 브란의 <b>철벽의 성채</b>로 지울 수 있습니다.</li><li>상태 아이콘은 체력 막대 위의 작은 점 색으로 표시됩니다.</li></ul>`)}
 ${sec(T('✨ 콤보'),T`<table><tr><th>콤보</th><th>조건</th><th>효과</th></tr><tr><td>파쇄</td><td>빙결·둔화된 적에게 물리 스킬</td><td>피해 +30%</td></tr><tr><td>확산</td><td>화상 중인 적에게 🪽바람 스킬</td><td>1.3칸 안의 다른 적에게 화상이 옮겨 붙음</td></tr><tr><td>기습</td><td>잠든 적을 공격</td><td>피해 2배</td></tr><tr><td>암습</td><td>네로가 자신을 지나친 적을 공격</td><td>피해 +25%</td></tr></table><ul><li>예) 리아 프로스트(빙결) → 카일 얼음 베기·세라 관통 사격으로 파쇄.</li><li>예) 카일 화염검·리아 파이어로 불을 붙이고 → 리아 회오리 폭풍·카일 폭풍 베기로 확산.</li><li>예) 네로 수면 단검 → 세라 매의 심판으로 기습. 아군은 잠든 적을 마지막에 노립니다.</li></ul>`)}
 ${sec(T('👾 몬스터 유형'),T`<table><tr><th>유형</th><th>특징 · 대응</th></tr>`+Object.keys(byModel).map(k=>`<tr><td>${MODEL_NAME[k]||k}</td><td>${(D.MODEL_TRAITS[k]||{}).note||''} · <i>${MODEL_TIP[k]||''}</i><br><small>${byModel[k].join(', ')}</small></td></tr>`).join('')+T`</table><ul><li><b>정예</b>(이름 앞 「정예」, 크기가 큼): 체력 ×4, 공격 ×1.4, 수정에 닿으면 생명 −2. 짙은 빨간 체력 막대로 표시됩니다.</li><li>슬라임이 갈라진 「꼬마」는 빠르지만 약합니다.</li><li>몬스터를 누르면 체력·속성·특징이 표시됩니다.</li></ul>`)}
+${sec(T('♾ 무한 모드'),T`<p>최종장을 클리어하면 열립니다. 카일·리아와 병사 자리 1칸, 생명 10, 물약 10으로 출발합니다. 스토리의 아르카의 유산은 적용되지 않습니다.</p>
+<p><b>2웨이브 = 1스테이지</b> · 홀수 웨이브는 몬스터, 짝수 웨이브는 보스. 웨이브 2의 서장 보스부터 웨이브 20의 아르카 코어까지가 첫 바퀴이고, 그 뒤로는 보스가 2명, 3명씩 함께 나오며 끝없이 강해집니다.</p>
+<p><b>보상 카드</b> · 웨이브를 넘길 때마다 3장 중 1장(고르는 동안 시간 정지). 웨이브 1~4는 영웅 합류 카드가 많이 나오니 누구를 먼저 데려올지 고르세요(합류한 영웅은 첫 배치 무료). 보스 웨이브 뒤에는 고급 카드(유산 · 병사 자리 · 생명), 보스 3명마다 희귀 카드(강한 유산 · 각성 · 수정 보호막).</p>
+<p><b>생명</b> · 보스가 수정에 닿으면 −3(수정 보호막이 있으면 −1). 명당은 20웨이브마다 새로 정해집니다.</p>
+<p><b>점수</b> · 처치(일반 10 · 정예 40 · 보스 500) × (1 + 웨이브 × 0.1) + 웨이브 돌파(웨이브 × 100, 놓친 적이 없으면 × 1.5). 이 기기에 TOP 10이 남습니다. 웨이브가 시작될 때마다 자동 저장되어 앱을 꺼도 이어할 수 있습니다.</p>`)}
 ${sec(T('🐉 장별 보스'),D.CHAPTERS.map(c=>{const b=c.boss;return `<p><b>${c.label} · ${b.name}</b>${b.element?' '+D.ELEMENT_ICON[b.element]:''}${b.immunity==='magic'?T(' · 마법↓'):b.immunity==='physical'?T(' · 물리↓'):''}${b.fly?T(' · 비행'):''}<br><small>${b.hint}${b.wave?T` 주기적으로 「${b.wave.name}」: 주변 ${b.wave.radius}칸 동료를 공격하고 ${ST_NAME[b.wave.status]} 상태로 만듭니다.`:''}${b.summon?T(' 부하를 불러냅니다.'):''}</small></p>`;}).join('')+T`<p><small>보스는 전투 마지막에 호위 몬스터 뒤로 나오고, 수정에 닿으면 생명 −5입니다. 필살기는 보스가 나올 때까지 아껴 두세요.</small></p>`)}
 ${sec(T('💰 골드와 진행'),T`<ul><li>처치 골드는 몬스터 체력에 비례합니다. 정예는 4배, 보스는 큰 보너스를 줍니다.</li><li>전투 승리 보너스: 30 + 전투 번호 × 8. 한 마리도 놓치지 않으면 1.5배. 4장부터는 시작 골드와 처치 골드 · 승리 보너스가 장마다 더 커져 영웅을 ★4~5까지 키울 수 있습니다.</li><li><b>조기 출발</b>: 준비 시간이 남았을 때 「전투 시작」을 누르면 남은 초만큼 골드를 받습니다.</li><li>네로가 마무리하면 골드 +30%. 네로를 적이 많이 지나가는 길목 뒤쪽에 세우세요.</li><li>몇 전투마다 <b>에테르 축복</b> 3개 중 하나를 고릅니다. <b>이번 장에서만</b> 효력이 있고 장이 끝나면 사라집니다: ${D.BLESSINGS.map(b=>`${b.name}(${b.desc})`).join(', ')}.</li><li>장을 클리어하면 <b>아르카의 유산</b> 3개 중 하나를 고릅니다. 유산은 <b>영구 효과</b>로 다음 장부터 계속 쌓입니다(아래 「아르카의 유산」 참고).</li><li>별 평가: 클리어 ★ · 생명 75% 이상 ★★ · 한 마리도 놓치지 않으면 ★★★. 뒤 장의 유산 없이(그 장 당시의 전력으로) ★★★을 따면 반짝이는 <b>빛나는 ★3</b>이 됩니다. 모든 장을 ★3으로 깨면 「아르카의 수호자」, 모두 빛나는 ★3으로 깨면 「빛의 수호자」 칭호와 카드를 받습니다(타이틀의 칭호를 누르면 다시 볼 수 있음).</li></ul>`)}
 ${sec(T('♾ 아르카의 유산 (영구 효과)'),T`<ul><li>장을 클리어할 때마다 3개 중 하나를 고르고, 그 효과는 <b>이후 모든 장에 계속 적용</b>됩니다. 에테르 축복(이번 장에서만)과 다릅니다.</li><li>장마다 유산 칸이 하나 있어 최대 10개까지 모입니다. 같은 장을 다시 클리어하면 그 장의 유산을 다른 것으로 바꿀 수 있습니다.</li><li>같은 유산을 여러 장에서 고르면 효과가 겹칩니다(유산마다 최대 횟수가 있습니다).</li><li>타이틀의 「아르카의 유산」에서 모은 유산을 볼 수 있습니다.</li></ul><table><tr><th>유산</th><th>효과 · 최대</th></tr>`+D.LEGACIES.map(l=>T`<tr><td>${l.icon} ${l.name}</td><td>${l.desc} · 최대 ${l.max}번${l.hero?T` <small>(${D.UNITS[l.hero].name} 합류 후)</small>`:''}</td></tr>`).join('')+T`</table><p><small>장 난이도는 앞 장들에서 유산을 모아 온 것을 기준으로 맞춰져 있습니다.</small></p>`)}
@@ -608,7 +613,7 @@ function slotModal(mode,back){const list=slots(),auto=mode==='load'?loadSave():n
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(mode==='save'){const go=()=>{const all=slots();all[i]={snap:lastSnap,time:Date.now()};saveJSON(SLOT_KEY,all);sfx('ui_confirm');slotModal('save',back);toast(T`슬롯 ${i+1}에 저장했습니다`);};
    if(list[i]){const c=modal(T`<h2>슬롯 ${i+1} 덮어쓰기</h2><p>이미 저장된 내용이 있습니다. 덮어쓸까요?</p><button class="primary" data-a="y">덮어쓰기</button><button data-a="n">취소</button>`);c.querySelector('[data-a=y]').onclick=go;c.querySelector('[data-a=n]').onclick=()=>slotModal('save',back);}else go();}
   else if(list[i]){closeModal();startChapter(list[i].snap.chapter,list[i].snap);}});}
-function gameMenu(){const m=modal(T`<p class="sub">${S.chapter.label} · 전투 ${S.battle+1}</p><h2>메뉴</h2>${S.vantage&&S.vantage.length?T`<p class="scope">✦ 명당 · ${vantageLine()}</p>`:''}${S.blessings.length?T`<p class="scope now">✨ 이번 장 에테르 축복 · ${S.blessings.map(id=>{const b=D.BLESSINGS.find(v=>v.id===id);return b?`${b.name}(${b.desc})`:id;}).join(' · ')}</p>`:''}<button class="primary" data-a="resume">계속하기</button><button data-a="save">저장하기</button><button data-a="load">불러오기</button><button data-a="sound">소리 설정</button><button data-a="legacy">아르카의 유산 보기</button><button data-a="help">게임 방법</button>${devMode?T('<button data-a="skip">[개발자] 이 전투 즉시 승리</button><button data-a="gold">[개발자] 골드 +500</button>'):''}<button data-a="map">지도로<small>자동 저장된 전투부터 이어할 수 있습니다</small></button><button data-a="title">타이틀로</button>`);
+function gameMenu(){if(S.endless)return endlessMenu();const m=modal(T`<p class="sub">${S.chapter.label} · 전투 ${S.battle+1}</p><h2>메뉴</h2>${S.vantage&&S.vantage.length?T`<p class="scope">✦ 명당 · ${vantageLine()}</p>`:''}${S.blessings.length?T`<p class="scope now">✨ 이번 장 에테르 축복 · ${S.blessings.map(id=>{const b=D.BLESSINGS.find(v=>v.id===id);return b?`${b.name}(${b.desc})`:id;}).join(' · ')}</p>`:''}<button class="primary" data-a="resume">계속하기</button><button data-a="save">저장하기</button><button data-a="load">불러오기</button><button data-a="sound">소리 설정</button><button data-a="legacy">아르카의 유산 보기</button><button data-a="help">게임 방법</button>${devMode?T('<button data-a="skip">[개발자] 이 전투 즉시 승리</button><button data-a="gold">[개발자] 골드 +500</button>'):''}<button data-a="map">지도로<small>자동 저장된 전투부터 이어할 수 있습니다</small></button><button data-a="title">타이틀로</button>`);
  const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=f;};on('resume',closeModal);on('legacy',()=>legacyView(gameMenu));on('save',()=>slotModal('save',gameMenu));on('load',()=>slotModal('load',gameMenu));on('sound',()=>settingsModal(gameMenu));
  on('help',()=>{const h=modal(HELP+helpTips()+T`<button class="primary">닫기</button>`,'help');h.querySelector('button').onclick=gameMenu;});on('title',()=>{closeModal();showTitle();});on('map',toWorld);
  on('gold',()=>{S.gold+=500;hudKey='';closeModal();});on('skip',()=>{closeModal();if(S.phase==='prep')S.startBattle();S.queue.length=0;for(const e of S.enemies){e.canSplit=false;e.hp=0;e.st.burn=1;}});}
@@ -699,19 +704,89 @@ function showTitle(){closeWorld();closeAltar();demo.stop();S=null;clearObjects()
   <div class="tmenu">${(()=>{const fresh=!save&&!stars&&!Object.keys(legacyPicks()).length,map=T`🗺 모험 지도<small>${next?T`다음 · ${next.label} ${next.name}`:T('모든 장 클리어')}${stars?` · ★ ${stars}/${D.CHAPTERS.length*3}`:''}</small>`;
      return save?T`<button class="tbtn main" data-a="continue">▶ 전투 계속하기<small>${D.CHAPTERS[save.chapter].label} ${D.CHAPTERS[save.chapter].name} · 전투 ${save.battle+1}/${D.CHAPTERS[save.chapter].battles.length}부터</small></button><button class="tbtn alt" data-a="start">${map}</button>`
       :fresh?T`<button class="tbtn main" data-a="first">⚔ 모험 시작<small>PROLOGUE · ${D.CHAPTERS[0].name}</small></button>`:`<button class="tbtn main" data-a="start">${map}</button>`;})()}
+   ${(()=>{const open=endlessOpen(),es=open&&endlessSave();return `<button class="tbtn endless${open?'':' locked'}" data-a="endless">${open?'':'🔒 '}${T('♾ 무한 모드')}<small>${!open?T('최종장 클리어 후 열립니다'):es?T`웨이브 ${es.battle+1} 진행 중`:T('끝없는 아르카')}</small></button>`;})()}
    <div class="trow"><button data-a="load" ${any?'':'disabled'}>${icon('load')}<span>저장 슬롯</span></button><button data-a="sound">${icon('sound')}<span>소리</span></button><button data-a="help">${icon('help')}<span>게임 방법</span></button></div>
    <div class="tfoot">${/[?&]dev\b/.test(location.search)?T('<button class="dev" data-a="dev">개발자 모드</button>'):''}<span class="verbar">ver.${GAME_VERSION} (<a href="revisions.html">rev. history</a>)</span></div></div>`,'title');langSwitch(m);const rv=m.querySelector('.verbar a');if(rv)rv.onclick=e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();sfx('ui_tap');showRevisions();};
  const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=()=>{sfx('ui_tap');f();};};
  on('card',()=>{const g=loadJSON(GUARD_KEY,{});showCard(g.light?'light':'guardian',null,false);});on('start',showWorld);on('first',()=>{closeModal();devMode=false;startChapter(0,null);});on('continue',()=>{closeModal();startChapter(save.chapter,save);});on('dev',()=>chapterList(true));
- on('load',()=>slotModal('load',showTitle));on('sound',()=>settingsModal(showTitle));on('help',()=>{const h=modal(HELP+helpTips()+T`<button class="primary">닫기</button>`,'help');h.querySelector('button').onclick=showTitle;});}
+ on('endless',()=>{if(endlessOpen())endlessHome();else toast(T('최종장 클리어 후 열립니다'));});on('load',()=>slotModal('load',showTitle));on('sound',()=>settingsModal(showTitle));on('help',()=>{const h=modal(HELP+helpTips()+T`<button class="primary">닫기</button>`,'help');h.querySelector('button').onclick=showTitle;});}
 
 // ── Saves ──
-function saveGame(){lastSnap=S.snapshot();lastSnap.time=Date.now();saveJSON(SAVE_KEY,lastSnap);}
+function saveGame(){lastSnap=S.snapshot();lastSnap.time=Date.now();saveJSON(S.endless?ENDLESS_KEY:SAVE_KEY,lastSnap);}
 function loadSave(){const s=loadJSON(SAVE_KEY,null);return s&&s.v===2&&D.CHAPTERS[s.chapter]?s:null;}
 function startChapter(index,snapshot){demo.stop();eraOK=!devMode&&eraFor(index);clearObjects();closePanel();app.classList.remove('title');selCard=null;validTiles=null;const legacy=devMode?D.typicalLegacy(index):legacyNow();S=createSim({chapter:index,snapshot,seed:(Date.now()&0xffff)+index*101,legacy});ultSeen=new Set();speed=1;paused=false;hudKey='';
  resize();buildTerrain();buildDock();showPreview();saveGame();if(bgm.unlocked)loading.wait('music',bgm.load(battleTrack()),8000);bgm.play(battleTrack());
  onArt(()=>{if(!snapshot){banner(S.chapter.label,S.chapter.name);const s0=S;setTimeout(()=>{if(S===s0&&!modalOpen)vantageIntro();},1500);}else toast(T`${S.chapter.label} · 전투 ${S.battle+1} 준비 · 명당 ${vantageLine()}`);});
  if(devMode){const n=Object.values(legacy).reduce((a,b)=>a+b,0);setTimeout(()=>toast(T`개발자 모드 · 평균 유산 ${n}개 적용`),2200);}}
+
+// ── 무한 모드 (1.9.0, docs/ENDLESS.md) ──
+// Opens after the final chapter is cleared. Own save (ENDLESS_KEY, taken at each wave start), own TOP 10 on this device (ENDLESS_TOP_KEY).
+const ENDLESS_KEY='cnation-td-endless-v1',ENDLESS_TOP_KEY='cnation-td-endless-top-v1',ENDLESS_NAME_KEY='cnation-td-endless-name-v1';
+const fmtN=n=>Math.round(n||0).toLocaleString('en-US');
+const endlessOpen=()=>!!cleared().final||/[?&]dev\b/.test(location.search);
+const endlessSave=()=>{const s=loadJSON(ENDLESS_KEY,null);return s&&s.v===2&&s.endless?s:null;};
+const endlessTop=()=>loadJSON(ENDLESS_TOP_KEY,[]);
+const endlessMapName=id=>{const c=D.CHAPTERS.find(v=>v.map===id);return c?c.place:id;};
+function endlessTopHTML(top,mark){if(!top.length)return T('<p class="etop-none">아직 기록이 없습니다</p>');
+ return `<ol class="etop">${top.map((r,i)=>`<li class="${i===mark-1?'me':''}"><b>${i+1}</b><span class="en">${(r.name||T('이름 없음')).replace(/[<>&]/g,'')}</span><span class="ew">${T`웨이브 ${r.wave}`}</span><span class="es">${fmtN(r.score)}</span></li>`).join('')}</ol>`;}
+// What a run leaves in the TOP 10: from the live sim, or from a saved snapshot (abandoning a saved run).
+function endlessRecord(src){const st=src.stats||{},dealt=st.dealt||{},mvp=Object.entries(dealt).filter(([k])=>D.UNITS[k]&&D.UNITS[k].kind==='hero').sort((a,b)=>b[1]-a[1])[0];
+ return {score:Math.round(src.score||0),wave:(src.battle||0)+1,lap:Math.floor((src.battle||0)/20)+1,kills:src.kills||0,time:Math.round(st.time||0),date:new Date().toISOString().slice(0,10),
+  map:typeof src.endless==='object'?src.endless.map:src.chapter.map,mvp:mvp?mvp[0]:null,units:(src.units||[]).map(u=>[u.def,u.rank]),legacy:{...(src.legacy||{})},picks:(src.picks||[]).length,name:loadJSON(ENDLESS_NAME_KEY,'')||loadJSON(GUARD_KEY,{}).name||''};}
+function endlessAdd(rec){const top=endlessTop();top.push(rec);top.sort((a,b)=>b.score-a.score||b.wave-a.wave);const rank=top.indexOf(rec)+1;saveJSON(ENDLESS_TOP_KEY,top.slice(0,10));return rank<=10?rank:0;}
+function endlessHome(){const es=endlessSave(),top=endlessTop(),best=top[0];
+ const m=modal(T`<p class="sub">ENDLESS</p><h2>♾ 무한 모드</h2><p class="scope">끝없는 아르카 · 카일과 리아로 출발해 웨이브마다 카드 한 장으로 부대를 키웁니다. 2웨이브마다 보스, 20웨이브에서 첫 바퀴의 마지막 보스.</p>`
+  +(best?T`<p class="ebest">최고 기록 · 웨이브 ${best.wave} · ${fmtN(best.score)}점</p>`:'')+T`<p class="sub etop-h">TOP 10 · 이 기기</p>`+endlessTopHTML(top)
+  +(es?T`<button class="primary" data-a="cont">▶ 이어하기<small>웨이브 ${es.battle+1} · ${endlessMapName(es.endless.map)} · ♥${es.life} · ${fmtN(es.score)}점</small></button><button data-a="new">⟲ 새로 시작</button>`:T`<button class="primary" data-a="new">♾ 출발<small>전장은 왕도 레온 · 아르카 외곽 · 코어의 심층 중 무작위</small></button>`)
+  +T`<button data-a="back">돌아가기</button>`,'endless');
+ const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=()=>{sfx('ui_tap');f();};};
+ on('back',showTitle);on('cont',()=>{closeModal();startEndless(endlessSave());});
+ on('new',()=>{if(!es){closeModal();startEndless(null);return;}
+  const c=modal(T`<p class="sub">ENDLESS</p><h2>새로 시작할까요?</h2><p>진행 중인 판(웨이브 ${es.battle+1}, 점수 ${fmtN(es.score)})을 끝내고 기록으로 남깁니다.</p><button class="primary" data-a="ok">기록 남기고 새로 시작</button><button data-a="no">취소</button>`,'endless');
+  c.querySelector('[data-a=ok]').onclick=()=>{sfx('ui_tap');endlessAdd(endlessRecord(es));try{localStorage.removeItem(ENDLESS_KEY);}catch(e){}closeModal();startEndless(null);};c.querySelector('[data-a=no]').onclick=endlessHome;});}
+function startEndless(snapshot){demo.stop();eraOK=false;devMode=false;clearObjects();closePanel();closeWorld();app.classList.remove('title');selCard=null;validTiles=null;
+ const seed=snapshot?snapshot.endless.seed:(Date.now()&0xffffff);S=createSim({endless:snapshot?snapshot.endless:{seed},snapshot,seed});ultSeen=new Set();speed=1;paused=false;hudKey='';
+ resize();buildTerrain();buildDock();showPreview();saveGame();if(bgm.unlocked)loading.wait('music',bgm.load(battleTrack()),8000);bgm.play(battleTrack());
+ onArt(()=>{if(!snapshot){banner(T('♾ 무한 모드'),endlessMapName(S.chapter.map));const s0=S;setTimeout(()=>{if(S===s0&&!modalOpen)vantageIntro();},1500);}else toast(T`♾ 웨이브 ${S.battle+1} 준비 · 명당 ${vantageLine()}`);});}
+// Card faces: icon, title, one line with the current state (e.g. ★3 → ★4).
+function cardFace(c){const U=id=>D.UNITS[id],imp=(def,from,to,choice)=>{if(!choice)return '';for(let r=from;r<to;r++){const k=U(def).ranks[r];if(k&&k.choice&&k.choice[choice])return ' · '+k.choice[choice].label;}return '';};
+ switch(c.kind){
+  case 'join':return {icon:'👑',name:T`${U(c.hero).name} 합류`,desc:(c.rank>1?T`★${c.rank}로 합류`:T`★1로 합류`)+T(' · 첫 배치 무료')+` · ${U(c.hero).job||''}`};
+  case 'gold':return {icon:'💰',name:T('군자금'),desc:T`골드 +${c.gold}`};
+  case 'potion':return {icon:'🧪',name:T('물약 보급'),desc:T`체력 물약 +${c.n} (지금 ${S.potions}개)`};
+  case 'life':return {icon:'💎',name:T('수정 수리'),desc:T`수정 생명 +${c.n} (지금 ♥${S.life})`};
+  case 'slot':return {icon:'🪖',name:T('병사 자리'),desc:T`병사 자리 ${S.soldierCap} → ${S.soldierCap+1}칸`};
+  case 'shield':return {icon:'🛡',name:T('수정 보호막'),desc:T('다음에 보스가 수정에 닿으면 생명 −3 대신 −1 (1회)')};
+  case 'bless':{const b=D.BLESSINGS.find(v=>v.id===c.id);return {icon:'✨',name:b.name,desc:b.desc+T(' (이번 판 내내)')};}
+  case 'rank':case 'srank':return {icon:'⬆',name:T`${U(c.def).name} 단련`,desc:`★${c.from} → ★${c.to}${imp(c.def,c.from,c.to,c.choice)}`};
+  case 'imprint':return {icon:'🌟',name:T`${U(c.def).name} 각성`,desc:`★${c.from} → ★${c.to}${imp(c.def,c.from,c.to,c.choice)}`};
+  case 'rank2':return {icon:'⬆',name:T('동시 단련'),desc:c.list.map(x=>`${U(x.def).name} ★${x.from}→★${x.to}`).join(' · ')};
+  case 'legacy':{const l=legacyInfo(c.id);return {icon:l.icon,name:l.name,desc:l.desc+(c.from?T` (${c.from} → ${c.from+1})`:'')};}}
+ return {icon:'?',name:c.kind,desc:''};}
+function cardModal(){const o=S.offer;if(!o||S.phase!=='card')return;const tier=o[0].tier,title={normal:T('보상 카드'),high:T('고급 카드'),rare:T('희귀 카드')}[tier];
+ const m=modal(T`<p class="sub">웨이브 ${S.battle} 돌파</p><h2>${title} · 하나를 고르세요</h2>`+o.map((c,i)=>{const f=cardFace(c);return `<button class="ecard t-${tier}" data-i="${i}"><span class="ci">${f.icon}</span><span class="ct"><b>${f.name}</b><small>${f.desc}</small></span></button>`;}).join(''),'cards t-'+tier);
+ m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sfx('ui_tap');closeModal();S.chooseCard(+b.dataset.i);hudKey='';});}
+function endlessMenu(){const lg=Object.entries(S.legacy||{}).filter(([,n])=>n>0);
+ const m=modal(T`<p class="sub">♾ 무한 모드 · 웨이브 ${S.battle+1}</p><h2>메뉴</h2><p class="scope">점수 ${fmtN(S.score)} · ${endlessMapName(S.chapter.map)}${S.shield?T(' · 🛡 보호막'):''}</p>${S.vantage&&S.vantage.length?T`<p class="scope">✦ 명당 · ${vantageLine()}</p>`:''}`
+  +(lg.length?T`<p class="scope keep">♾ 이번 판 유산 · ${lg.map(([id,n])=>{const l=legacyInfo(id);return l?`${l.emoji} ${l.name}${n>1?' ×'+n:''}`:id;}).join(' · ')}</p>`:'')
+  +(S.blessings.length?T`<p class="scope now">✨ 축복 · ${S.blessings.map(id=>{const b=D.BLESSINGS.find(v=>v.id===id);return b?b.name:id;}).join(' · ')}</p>`:'')
+  +T`<button class="primary" data-a="resume">계속하기</button><button data-a="sound">소리 설정</button><button data-a="help">게임 방법</button><button data-a="quit">포기하고 기록 남기기</button><button data-a="title">타이틀로<small>웨이브 시작 때 자동 저장된 곳부터 이어할 수 있습니다</small></button>`);
+ const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=f;};on('resume',closeModal);on('sound',()=>settingsModal(gameMenu));
+ on('help',()=>{const h=modal(HELP+helpTips()+T`<button class="primary">닫기</button>`,'help');h.querySelector('button').onclick=gameMenu;});on('title',()=>{closeModal();showTitle();});
+ on('quit',()=>{const c=modal(T`<h2>포기할까요?</h2><p>지금 점수(${fmtN(S.score)}, 웨이브 ${S.battle+1})로 기록을 남기고 이 판을 끝냅니다.</p><button class="primary" data-a="ok">포기하고 기록 남기기</button><button data-a="no">취소</button>`);
+  c.querySelector('[data-a=ok]').onclick=()=>{bgm.stop(1);endlessResult(true);enterModal();};c.querySelector('[data-a=no]').onclick=gameMenu;});}
+function endlessResult(gaveUp){const rec=endlessRecord(S);try{localStorage.removeItem(ENDLESS_KEY);}catch(e){}const prevBest=(endlessTop()[0]||{}).score||0,rank=endlessAdd(rec),best=rec.score>prevBest;S.phase='lost';
+ const heroes=rec.units.filter(([d])=>D.UNITS[d].kind==='hero').map(([d,r])=>`${D.UNITS[d].name} ★${r}`).join(' · '),lg=Object.entries(rec.legacy).filter(([,n])=>n>0).map(([id,n])=>{const l=legacyInfo(id);return l?l.emoji+(n>1?'×'+n:''):'';}).join(' ');
+ const m=modal(T`<p class="sub">${gaveUp?T('ENDLESS · 포기'):'GAME OVER'}</p><h2>웨이브 ${rec.wave}${rec.lap>1?T` · ${rec.lap}바퀴째`:''}</h2><p class="escore">${fmtN(rec.score)}<small>점</small></p>`
+  +(best?T`<p class="scope keep">🏆 최고 기록 갱신!</p>`:rank?T`<p class="scope keep">🏆 TOP 10 · ${rank}위</p>`:'')
+  +T`<p>처치 ${fmtN(rec.kills)} · 전투 시간 ${fmtTime(rec.time)} · ${endlessMapName(rec.map)}</p>`+(rec.mvp?T`<p>MVP ${D.UNITS[rec.mvp].name}</p>`:'')+(heroes?`<p class="scope">${heroes}</p>`:'')+(lg?T`<p class="scope keep">♾ 모은 유산 ${lg}</p>`:'')
+  +(rank?T`<label class="ename">기록 이름 <input maxlength="10" value="${rec.name.replace(/"/g,'')}" placeholder="이름"></label>`:'')
+  +T`<button class="primary" data-a="again">다시 도전</button><button data-a="rank">순위 보기</button><button data-a="title">타이틀로</button>`,'endless');
+ const inp=m.querySelector('.ename input'),keepName=()=>{if(!inp)return;const n=inp.value.trim().slice(0,10);saveJSON(ENDLESS_NAME_KEY,n);const top=endlessTop(),r=top[rank-1];if(r&&r.date===rec.date&&r.score===rec.score){r.name=n;saveJSON(ENDLESS_TOP_KEY,top);}};
+ const on=(a,f)=>{m.querySelector(`[data-a=${a}]`).onclick=()=>{sfx('ui_tap');keepName();f();};};
+ on('again',()=>{closeModal();startEndless(null);});on('title',()=>{closeModal();showTitle();});
+ on('rank',()=>{const r=modal(T`<p class="sub">ENDLESS</p><h2>TOP 10 · 이 기기</h2>`+endlessTopHTML(endlessTop(),rank)+T`<button class="primary" data-a="again">다시 도전</button><button data-a="title">타이틀로</button>`,'endless');
+  r.querySelector('[data-a=again]').onclick=()=>{closeModal();startEndless(null);};r.querySelector('[data-a=title]').onclick=()=>{closeModal();showTitle();};});}
 
 // ── Effects (2D overlay) ──
 function addFx(o){if(o.delay&&(o.k==='label'||o.k==='num')){const d=o.delay;delete o.delay;setTimeout(()=>{if(S)addFx(o);},d*1000);return;}if(fx.length>160)fx.shift();if(o.delay&&!o.life)o.life=o.dur+o.delay;o.t=0;if(o.k==='ultblast')o.life=o.dur+(o.delay||0);fx.push(o);}
@@ -755,7 +830,7 @@ function handleEvents(){deaths=[];for(const e of S.drain()){if(demo.on&&DEMO_SKI
  else if(e.t==='cleanse')addFx({k:'num',x:e.x,y:e.y,h:1.6,text:T('정화'),color:'#fff3b0',size:13,dur:.8});
  else if(e.t==='dodge')addFx({k:'num',x:e.x,y:e.y,h:1.4,text:T('회피'),color:'#cfe3ff',size:12,dur:.6});
  else if(e.t==='ustatus')addFx({k:'num',x:e.x,y:e.y,h:1.7,text:ST_NAME[e.status],color:ST_COLOR[e.status],size:13,dur:.9});
- else if(e.t==='die'){const o=objs.get('e'+e.id);if(o){objs.delete('e'+e.id);dying.push({g:o.g,t:0});}addFx({k:'num',x:e.x,y:e.y,h:.5,text:'+'+e.gold+(e.steal?'↑':''),color:'#f2cf72',size:12,dur:.7});deaths.push(e.boss?'die_boss':DIE_SOUND[e.model]||'monster_die');if(e.boss)banner('BOSS',S.chapter.boss.split?T('갈라졌다!'):T('쓰러졌다!'));}
+ else if(e.t==='die'){const o=objs.get('e'+e.id);if(o){objs.delete('e'+e.id);dying.push({g:o.g,t:0});}addFx({k:'num',x:e.x,y:e.y,h:.5,text:'+'+e.gold+(e.steal?'↑':''),color:'#f2cf72',size:12,dur:.7});deaths.push(e.boss?'die_boss':DIE_SOUND[e.model]||'monster_die');if(e.boss)banner('BOSS',e.split?T('갈라졌다!'):T('쓰러졌다!'));}
  else if(e.t==='leak'){sfx('crystal_hit');addFx({k:'flash',dur:.35});{const wp=S.map.paths[0].wp,l=wp[wp.length-1];addFx({k:'num',real:true,pop:true,x:l[0],y:Math.min(l[1],S.map.h-1),h:2.2,text:'−'+e.cost,color:'#ff5a4a',size:e.boss?40:30,dur:1.3});}if(!demo.on){const a=$('#app');a.classList.remove('leakhit');void a.offsetWidth;a.classList.add('leakhit');}toast(e.boss?T`보스가 수정에 닿았습니다 · 생명 −${e.cost}`:T`수정이 공격받았습니다 · 생명 −${e.cost}`);}
  else if(e.t==='down'){const o=objs.get('u'+e.id);if(o){objs.delete('u'+e.id);dying.push({g:o.g,t:0});}toast(T`${D.UNITS[e.def].name} 쓰러짐${e.cd?T` · ${e.cd}초 뒤 복귀 가능`:''}`);sfx('ally_down');if(selUnit===e.id)closePanel();}
  else if(e.t==='withdraw'){const o=objs.get('u'+e.id);if(o){objs.delete('u'+e.id);unitGroup.remove(o.g);}}
@@ -769,14 +844,17 @@ function handleEvents(){deaths=[];for(const e of S.drain()){if(demo.on&&DEMO_SKI
  else if(e.t==='bossFly'){addFx({k:'label',x:e.x,y:e.y,h:2.4,text:e.flying?T('날아오른다'):T('내려앉았다!'),color:'#c7a3ff',dur:1.1,size:15});}
  else if(e.t==='beamWarn'){warns.set(e.unit,{t:e.delay,boss:e.id,full:e.delay});const tu=S.units.find(v=>v.id===e.unit),nm=tu?S.defOf(tu).name:T('동료');toast(T`⚠ ${e.name} → ${nm} · ${e.delay}초 뒤 일격!`);sfx('boss_attack');addFx({k:'flash',dur:.3});}
  else if(e.t==='beam'){warns.delete(e.unit);if(e.to)addFx({k:'beam',from:e.from,to:e.to,dur:.35});}
- else if(e.t==='spawn'&&e.boss&&!demo.on){const be=S.enemies.find(v=>v.id===e.id),fin=S.chapter.battles[S.battle].final;banner(fin?T('최종 보스'):'BOSS',S.chapter.boss.name);if(fin){$('#app').classList.remove('dread');void $('#app').offsetWidth;$('#app').classList.add('dread');shakeT=.8;}sfx('boss_appear');addFx({k:'flash',dur:.45});if(be)addFx({k:'ring',x:be.x,y:be.y,dur:1.2,color:'#ff503c',r:2.6,fill:true});}   // 1.7.45: the boss's entrance is announced when it actually appears
+ else if(e.t==='spawn'&&e.boss&&!demo.on){const be=S.enemies.find(v=>v.id===e.id),fin=S.battleAt(S.battle).final;banner(fin?T('최종 보스'):'BOSS',be?be.name:S.chapter.boss.name);if(fin){$('#app').classList.remove('dread');void $('#app').offsetWidth;$('#app').classList.add('dread');shakeT=.8;}sfx('boss_appear');addFx({k:'flash',dur:.45});if(be)addFx({k:'ring',x:be.x,y:be.y,dur:1.2,color:'#ff503c',r:2.6,fill:true});}   // 1.7.45: the boss's entrance is announced when it actually appears
  else if(e.t==='bonus'){}   // 1.7.56 (owner): no toast as a battle starts — it covered the gate just as monsters came out; the gold shows in the HUD
- else if(e.t==='battleStart'){saveGame();const b=S.chapter.battles[e.battle];if(S.chapter.battles[e.battle+1]?.boss)bgm.preload(7);if(b.boss)bgm.preload(D.CHAPTERS[S.chapterIndex+1]?10:12);banner(T`전투 ${e.battle+1}`,b.name);clearCard();bgm.play(battleTrack());sfx('battle_start');}
- else if(e.t==='cleared'){if(S.phase!=='won')sfx('wave_clear');toast(T`전투 ${e.battle+1} 승리 +${e.gold}💰${e.clean?T(' (무누수 보너스)'):''}`);}
+ else if(e.t==='battleStart'){saveGame();const b=S.battleAt(e.battle);if(S.battleAt(e.battle+1)?.boss)bgm.preload(7);if(b.boss)bgm.preload(D.CHAPTERS[S.chapterIndex+1]?10:12);banner(S.endless?T`웨이브 ${e.battle+1}`:T`전투 ${e.battle+1}`,b.name);clearCard();bgm.play(battleTrack());sfx('battle_start');}
+ else if(e.t==='cleared'){if(S.phase!=='won')sfx('wave_clear');toast(S.endless?T`웨이브 ${e.battle+1} 돌파 +${e.gold}💰${e.clean?T(' (무누수 보너스)'):''}`:T`전투 ${e.battle+1} 승리 +${e.gold}💰${e.clean?T(' (무누수 보너스)'):''}`);}
+ else if(e.t==='cards')afterBattle(1000,()=>{cardModal();enterModal();});
+ else if(e.t==='card'){if(e.card.kind==='join'){buildDock();toast(T`👑 ${D.UNITS[e.card.hero].name} 합류! 첫 배치는 무료`);}hudKey='';refreshDock&&refreshDock();}
+ else if(e.t==='shieldUsed')toast(T('🛡 수정 보호막이 보스를 막았습니다 · 생명 −1'));
  else if(e.t==='prep'){saveGame();showPreview();}
  else if(e.t==='bless')afterBattle(1200,()=>{blessingModal();enterModal();});
  else if(e.t==='won'){bgm.play(D.CHAPTERS[S.chapterIndex+1]?10:12,!D.CHAPTERS[S.chapterIndex+1]);const index=S.chapterIndex;banner('CLEAR',S.chapter.name);afterBattle(2200,()=>{clearFlow(index);enterModal();});}
- else if(e.t==='lost'){bgm.stop(1.5);sfx('defeat');afterBattle(1600,()=>{resultModal(false);enterModal();});}
+ else if(e.t==='lost'){bgm.stop(1.5);sfx('defeat');afterBattle(1600,()=>{if(S.endless)endlessResult(false);else resultModal(false);enterModal();});}
  hudKey='';}
  playDeaths();}
 function ellipse(x,y,r,h=0){const p=proj(x,y,h);ctx.beginPath();ctx.ellipse(p.x,p.y,r*pxU,r*pxU*SIN,0,0,Math.PI*2);}
@@ -816,7 +894,7 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
    if(selUnit&&m>1){ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#ffd257';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;ctx.strokeText('▲',bx,by-r-4);ctx.fillText('▲',bx,by-r-4);}ctx.restore();}
   if(e.boss&&!bossShown)bossShown={e,shown,trail,flash};
   // 1.7.46: the final boss walks heavily (a small shake every step) and rages at 50% and 25% HP
-  if(e.boss&&!demo.on&&S.chapter.battles[S.battle]?.final){const ob2=objs.get('e'+e.id);if(ob2){ob2.step=(ob2.step||0)+dt;if(ob2.step>.95&&!e.engagedBy){ob2.step=0;shakeT=Math.max(shakeT,.14);}
+  if(e.boss&&!demo.on&&S.battleAt(S.battle)?.final){const ob2=objs.get('e'+e.id);if(ob2){ob2.step=(ob2.step||0)+dt;if(ob2.step>.95&&!e.engagedBy){ob2.step=0;shakeT=Math.max(shakeT,.14);}
     for(const lv of [.5,.25])if(e.hp<=e.maxHp*lv&&!(ob2.rage||[]).includes(lv)){(ob2.rage=ob2.rage||[]).push(lv);toast(lv===.5?T('⚠ 아르카 코어가 폭주한다!'):T('⚠ 아르카 코어가 무너지기 시작한다!'));addFx({k:'flash',dur:.4});shakeT=.6;sfx('boss_appear');}}}
   if(e.boss||e.hp<e.maxHp||e.elite){const bh=e.boss?8:6,f=v=>w*Math.max(0,Math.min(1,v/e.maxHp));ctx.fillStyle='rgba(12,22,26,.8)';ctx.fillRect(p.x-w/2-1,p.y-1,w+2,bh+2);
    ctx.fillStyle='#fff2c9';ctx.fillRect(p.x-w/2+f(shown),p.y,f(trail)-f(shown),bh);
@@ -964,7 +1042,7 @@ function shieldBadge(x,y){ctx.save();ctx.fillStyle='rgba(12,30,36,.9)';ctx.strok
  ctx.strokeStyle='rgba(143,232,255,.85)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-3.5);ctx.lineTo(x,y+4.5);ctx.stroke();ctx.restore();}
 
 // ── 체력 물약 (1.7.17): 🧪 button in the strip (or the ally panel) → tap an ally (on the field or its card); quarter speed while choosing ──
-$('#hudBattle').addEventListener('click',()=>{if(!S||modalOpen)return;const b=S.chapter.battles[S.battle];toast(T`${S.chapter.label} ${S.chapter.name} · 전투 ${S.battle+1}/${S.chapter.battles.length} ${b?b.name:''}`);});
+$('#hudBattle').addEventListener('click',()=>{if(!S||modalOpen)return;const b=S.battleAt(S.battle);toast(S.endless?T`♾ 무한 모드 · ${endlessMapName(S.chapter.map)} · 웨이브 ${S.battle+1} ${b?b.name:''} · ${fmtN(S.score)}점`:T`${S.chapter.label} ${S.chapter.name} · 전투 ${S.battle+1}/${S.chapter.battles.length} ${b?b.name:''}`);});
 $('#potionBtn').addEventListener('click',()=>{if(!S||modalOpen||S.phase!=='battle')return;sfx('ui_tap');if(S.potions<=0){toast(T('이번 장의 물약을 모두 썼습니다'));return;}
  potionPick=!potionPick;if(potionPick){closePanel();clearCard();closeElPick();toast(T('물약을 줄 동료를 누르세요'));}hudKey='';});
 function givePotion(id){const err=S.usePotion(id);potionPick=false;hudKey='';if(err){toast(err);sfx('ui_error');}}

@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="cnation TD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=61") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:118%}
-@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=61") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:104%}
+@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=62") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:118%}
+@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=62") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:104%}
 :root{--font-display:"Stylish",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-body:"Gowun Dodum",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--bg:#16282d;--panel:#1f373d;--panel2:#284850;--line:#3c636b;--ink:#eef4ea;--dim:#a9c0bb;--gold:#f2cf72;--good:#8fe5b4;--bad:#f08f7c;--accent:#8be1bf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--ink);font-family:var(--font-display);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -182,6 +182,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
  background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 14px rgba(0,0,0,.35)}
 #modal.title .tbtn.main{color:#2a1d07;background:linear-gradient(#ffe6a0,#f0c25a);border:1px solid #fff0c0;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 16px rgba(255,205,110,.45),0 4px 14px rgba(0,0,0,.35)}
 #modal.title .tbtn small{display:block;margin-top:1px;font-family:var(--font-body);font-size:12px;color:rgba(240,246,250,.75)}#modal.title .tbtn.main small{color:#6a5220}
+/* 무한 모드 (1.9.0): purple/teal ♾ button on the title, grey with a lock until the final chapter is cleared */
+#modal.title .tbtn.endless{color:#f2ecff;background:linear-gradient(rgba(150,110,255,.55),rgba(40,170,190,.45));border:1px solid rgba(190,170,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 14px rgba(140,110,255,.35),0 4px 14px rgba(0,0,0,.35)}
+#modal.title .tbtn.endless small{color:#d9ecff}
+#modal.title .tbtn.endless.locked{color:rgba(230,232,236,.6);background:linear-gradient(rgba(120,124,130,.35),rgba(70,74,80,.35));border-color:rgba(200,200,210,.25);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#modal.title .tbtn.endless.locked small{color:rgba(230,232,236,.6)}
+#modal.endless .sheet{border-color:#a48cff}
+#modal.endless .ebest{margin:6px 0 0;color:var(--gold);font-size:15px}
+#modal.endless .etop-h{margin-top:12px}
+.etop{list-style:none;margin:4px 0 0;padding:0;font-family:var(--font-body);font-size:13px}
+.etop li{display:flex;gap:8px;align-items:baseline;padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.etop li b{width:20px;text-align:right;color:var(--gold)}.etop li .en{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etop li .ew{color:var(--dim)}.etop li .es{min-width:62px;text-align:right;color:#cfe9ff}
+.etop li.me{background:rgba(164,140,255,.18);border-radius:6px}
+.etop-none{color:var(--dim);font-size:13px}
+#modal.endless .escore{margin:2px 0 6px;font-size:34px;color:#e7dcff;text-shadow:0 0 12px rgba(160,130,255,.5)}#modal.endless .escore small{font-size:15px;margin-left:3px}
+#modal.endless .ename{display:block;margin-top:10px;font-size:14px}#modal.endless .ename input{margin-left:6px;width:150px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit}
+#modal.cards .sheet{border-color:#8fd8ff}#modal.cards.t-high .sheet{border-color:#c6a8ff}#modal.cards.t-rare .sheet{border-color:var(--gold);box-shadow:0 0 24px rgba(255,205,110,.35)}
+.sheet button.ecard{display:flex;align-items:center;gap:12px;text-align:left;min-height:62px;padding:8px 12px}
+.ecard .ci{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:28px}.ecard .ci .licon{width:40px;height:40px}
+.ecard .ct{flex:1;min-width:0}.ecard .ct b{display:block;font-weight:400;font-size:16px}
+.ecard.t-high{border-color:#b49cff;background:linear-gradient(rgba(164,140,255,.18),rgba(164,140,255,.05))}
+.ecard.t-rare{border-color:var(--gold);background:linear-gradient(rgba(255,205,110,.2),rgba(255,205,110,.05))}
 #modal.title .trow{display:flex;justify-content:center;gap:22px;margin-top:2px}
 #modal.title .trow button{display:flex;flex-direction:column;align-items:center;gap:3px;width:auto;min-height:0;margin:0;padding:0;background:none;border:0;color:#e9f1f4;font-size:12px;font-family:var(--font-body)}
 #modal.title .trow svg{width:44px;height:44px;padding:11px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -377,11 +399,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/lang-en.js?v=1.8.10"></script>
-<script src="js/data.js?v=1.8.10"></script>
-<script src="js/sim.js?v=1.8.10"></script>
-<script src="js/models.js?v=1.8.10"></script>
-<script src="js/game.js?v=1.8.10"></script>
+<script src="js/lang-en.js?v=1.9.0"></script>
+<script src="js/data.js?v=1.9.0"></script>
+<script src="js/sim.js?v=1.9.0"></script>
+<script src="js/models.js?v=1.9.0"></script>
+<script src="js/game.js?v=1.9.0"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

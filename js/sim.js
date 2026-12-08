@@ -139,7 +139,7 @@ function createSim(opts){
    canSplit,slots:bossy?2:trait.slots||1,path:o.path||0,dist:o.at??0,lane:(S.rand()-.5)*.44,engagedBy:null,cd:.6+S.rand()*.6,rcd:1+S.rand()*1.5,st:{},poison:0,x:0,y:0,dx:0,dy:1,timers:{wave:4,summon:6,beam:5,fly:0},phase:0,cloned:false};
   if(bossy&&cfg.fly){e.flying=true;e.timers.fly=cfg.fly.air;}
   const p=map.posAt(e.path,e.dist,e.lane);e.x=p.x;e.y=p.y;e.dx=p.dx;e.dy=p.dy;S.enemies.push(e);emit({t:'spawn',id:e.id,boss:bossy});return e;}
- function killEnemy(e,by){e.hp=0;e.dead=true;const steal=by&&defOf(by).steal?defOf(by).steal:0,gold=Math.round(e.gold*(B(S.battle).goldMul||chapter.goldMul||1)*(1+S.mods.bounty+steal+(by&&by.vtype?D.VANTAGE_TYPES[by.vtype].gold||0:0)));S.gold+=gold;S.stats.goldEarned+=gold;S.kills++;if(endless)S.score+=Math.round((e.boss?500:e.elite?40:10)*(1+(S.battle+1)*.1));emit({t:'die',id:e.id,x:e.x,y:e.y,gold,boss:e.boss,model:e.model,steal:!!steal});
+ function killEnemy(e,by){e.hp=0;e.dead=true;const steal=by&&defOf(by).steal?defOf(by).steal:0,gold=Math.round(e.gold*(B(S.battle).goldMul||chapter.goldMul||1)*(1+S.mods.bounty+steal+(by&&by.vtype?D.VANTAGE_TYPES[by.vtype].gold||0:0)));S.gold+=gold;S.stats.goldEarned+=gold;S.kills++;if(endless)S.score+=Math.round((e.boss?500:e.elite?40:10)*(1+(S.battle+1)*.1));emit({t:'die',id:e.id,x:e.x,y:e.y,gold,boss:e.boss,split:!!(e.boss&&e.canSplit),model:e.model,steal:!!steal});
   if(e.canSplit)for(const off of [-.25,.2])spawn({kind:e.kind,path:e.path,at:Math.max(0,e.dist+off),parent:e,split:true});}
  function addStatus(e,status){const tough=e.boss||(e.bossKin&&e.gen===1);
   if(status==='burn')e.st.burn=4;
@@ -347,7 +347,7 @@ function createSim(opts){
   if(!S.queue.length&&!S.enemies.length&&!S.pending.length&&S.phase==='battle')finishBattle();}
  function step(dt){S.acc+=dt;let n=0;while(S.acc>=STEP&&n<12){tick(STEP);S.acc-=STEP;n++;}if(n>=12)S.acc=0;}
 
- function snapshot(){return {v:2,...(endless?{endless:{map:chapter.map,seed:chapter.seed},legacy:{...legacy},roster:chapter.roster.slice(),slots:S.extraSlots,score:S.score,shield:S.shield,picks:S.picks.slice(),time:S.stats.time}:{}),potions:S.potions,starterUsed:S.starterUsed,vantage:(S.vantage||[]).map(v=>({...v})),chapter:S.chapterIndex,battle:S.battle,gold:S.gold,life:S.life,maxLife:S.maxLife,blessings:S.blessings.slice(),leaksTotal:S.leaksTotal,kills:S.kills,stats:JSON.parse(JSON.stringify(S.stats)),
+ function snapshot(){return {v:2,...(endless?{endless:{map:chapter.map,seed:chapter.seed},legacy:{...legacy},roster:chapter.roster.slice(),slots:S.extraSlots,score:S.score,shield:S.shield,picks:S.picks.slice()}:{}),potions:S.potions,starterUsed:S.starterUsed,vantage:(S.vantage||[]).map(v=>({...v})),chapter:S.chapterIndex,battle:S.battle,gold:S.gold,life:S.life,maxLife:S.maxLife,blessings:S.blessings.slice(),leaksTotal:S.leaksTotal,kills:S.kills,stats:JSON.parse(JSON.stringify(S.stats)),
   units:S.units.map(u=>({def:u.def,c:u.c,r:u.r,rank:u.rank,choice:u.choice,invested:u.invested,ultCd:u.ultCd})),hero:Object.fromEntries(Object.entries(S.hero).map(([k,v])=>[k,{keep:v.keep,bonus:v.bonus||0,free:!!v.free}]))};}
  if(snap){for(const s of snap.units)if(D.UNITS[s.def]&&map.tile(s.c,s.r))makeUnit(s.def,s.c,s.r,{rank:s.rank,choice:s.choice,invested:s.invested,ultCd:s.ultCd},0);
   for(const k in snap.hero||{})if(S.hero[k]){S.hero[k].keep=snap.hero[k].keep;S.hero[k].bonus=snap.hero[k].bonus||0;S.hero[k].free=!!snap.hero[k].free;}}

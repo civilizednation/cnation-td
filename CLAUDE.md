@@ -274,6 +274,22 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   confirmed as of 1.8.10. Change balance only on a new request from the owner.
   FINAL: 5–6 failed ★3 tries, then shining ★3 by placing Ria well early and ranking her up first — owner: the choice of who takes
   the 명당 and where upgrades go makes a big difference, 「게임 밸런스가 잘 맞춰진 것 같아」. Keep this: late walls are beaten by strategy.
+- 무한 모드 (1.9.0, docs/ENDLESS.md = the owner-confirmed design): `D.makeEndless({seed,map})` builds a chapter-like object whose waves are made on
+  demand (`ch.battle(i)` → `endlessBattle`), reusing the story builder `makeBattle` (extracted from buildChapter; story chapters must stay
+  byte-identical — compare `JSON.stringify(D.CHAPTERS)` before/after any change there). 2 waves = 1 stage: wave 2k−1 = chapter k's middle battle
+  (wave 1 = prologue battle 1), wave 2k = chapter k's boss battle; laps after 20 use chapters 5–8 numbers with 2 then 3 bosses (`bosses` = BOSSES
+  indices, boss wave entries carry the boss index as `kind`). Knobs in `D.ENDLESS` (env ENDLESS_HP/STAGE/BB/OB/SQ/GAP/BHP/GOLD/LAP): stageHp
+  [1,1,1.05,1.2,1.35,1.3,1.1,.95,.95,.95], boss HP ×.5 (shorter boss waves), wave schedule ×.6 (`squeeze`), gaps ×.8, boss budget .45, odd .8,
+  start gold 250, prep 10 s, boss leak −3. sim: `createSim({endless,seed})`, `S.battleAt(i)`, phase 'card' with `S.offer` (event `cards`) →
+  `S.chooseCard(i)` (event `card`); card kinds join (hero added to `chapter.roster`, first deploy free via `S.hero[id].free`, ★2 via `bonus`),
+  gold, potion, life, slot, shield, bless, rank/srank/imprint/rank2 (free `raise`, imprint picked at offer time), legacy (run-only `legacy`
+  object; life/command/rankDisc/bounty side effects applied on pick). Score in killEnemy/finishBattle; snapshot adds endless/legacy/roster/slots/
+  score/shield/picks. Screen: title button (`endlessOpen()` = FINAL cleared or ?dev; locked grey + 「최종장 클리어 후 열립니다」), `endlessHome`
+  (TOP 10, continue / new run with record), `startEndless`, `cardModal`/`cardFace`, `endlessMenu` (give up and record), `endlessResult`.
+  Keys: ENDLESS_KEY `cnation-td-endless-v1` (auto save each wave start), `cnation-td-endless-top-v1` (TOP 10), `cnation-td-endless-name-v1`.
+  Bot: `node tools/endless.js [runs] [-v]` (BOT=고수|중수, MAP=…); report waves (mean, min–max), time, first-lap clears, score.
+  1.9.0 measured (60 runs, docs/survey-endless-1.9.0.txt): expert wave 18.9 (11–25), first lap (FINAL boss beaten) 42%, ~25 min of battle at ×1
+  (~12 min at ×2); middle 13.5 (3–25), 13%. Owner's target: expert ~20 min · lap 1 reached, beaten about half the time.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).

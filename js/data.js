@@ -337,7 +337,7 @@ const CHAPTERS=CHAPTER_DEFS.map(buildChapter);
 // 2 waves = 1 stage: odd waves are ordinary monsters, even waves a boss. Lap 1 (waves 1–20) walks the chapters in order (stage k = chapter k's
 // monsters, battle tuning and boss); from lap 2 the bosses come two (then three) at once and everything keeps growing.
 // Each wave reuses the story battle builder (makeBattle) so the numbers come from the tuned chapters; ENDLESS.hp / stageHp scale them.
-const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env&&process.env[k];return v!=null&&v!==''?+v:d;};
+const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.env[k]:undefined;return v!=null&&v!==''?+v:d;};
 const ENDLESS={maps:['city','ruins','core'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.2,1.35,1.3,1.1,.95,.95,.95],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8)};
 function makeEndless(o){const seed=(o&&o.seed)|0,map=(o&&o.map)||ENDLESS.maps[seed%ENDLESS.maps.length];
