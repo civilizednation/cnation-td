@@ -130,7 +130,7 @@ const UNITS={
 const HERO_ORDER=['kyle','ria','bran','sera','luna','nero'],SOLDIER_ORDER=['militia','shield','hunter','apprentice','acolyte'];
 const RANK_COST=[1,.8,1.2,1.8,2.5];      // × deploy cost, index = rank reached − 1
 const RANK_STAT=.25,RANK_GUARD=.15;      // per rank: +25% HP/ATK/MAG, +15% DEF/RES
-const REFUND=.7,WITHDRAW_CD=20,DOWN_CD=30;
+const REFUND=.7,WITHDRAW_CD=8,DOWN_CD=30;   // 1.9.3 (owner): moving a hero by withdrawing waits 8 s (was 20); going down stays 30
 const ENGAGE_SLOW=2/3;
 // Basic attack timing against the base numbers (skills, 필살기 and heals unchanged): ranged fire at 1.2× the base interval
 // for 0.3× power, melee at 0.7× the interval for 0.7× power.

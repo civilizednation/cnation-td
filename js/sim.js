@@ -116,7 +116,7 @@ function createSim(opts){
   S.gold-=cost;S.stats.goldSpent+=cost;u.invested+=cost;u.rank++;refresh(u);emit({t:'rank',id:u.id});return null;}
  function release(u){for(const e of S.enemies)if(e.engagedBy===u.id)e.engagedBy=null;u.engaged.length=0;}
  function withdraw(id){const i=S.units.findIndex(v=>v.id===id);if(i<0)return T('없는 캐릭터입니다');const u=S.units[i],back=Math.round(u.invested*D.REFUND);S.gold+=back;release(u);S.units.splice(i,1);
-  if(S.hero[u.def]){S.hero[u.def].cd=(defOf(u).cooldown||D.WITHDRAW_CD)*(1-.25*L('redeploy'));S.hero[u.def].keep=null;}emit({t:'withdraw',id:u.id,gold:back});return null;}
+  if(S.hero[u.def]){S.hero[u.def].cd=(defOf(u).cooldown?Math.round(defOf(u).cooldown*D.WITHDRAW_CD/20):D.WITHDRAW_CD)*(1-.25*L('redeploy'));S.hero[u.def].keep=null;}emit({t:'withdraw',id:u.id,gold:back});return null;}
  function down(u){release(u);S.units.splice(S.units.indexOf(u),1);u.gone=true;if(S.hero[u.def]){S.hero[u.def].cd=Math.round((defOf(u).cooldown?15:D.DOWN_CD)*(1-.25*L('redeploy')));S.hero[u.def].keep={rank:u.rank,choice:u.choice,invested:u.invested,ultCd:u.ult?ultTime(u)-(ultTime(u)-u.ultCd)/2:null};}emit({t:'down',id:u.id,def:u.def,x:u.x,y:u.y,cd:S.hero[u.def]?.cd});}
  function allyStatus(u,status){if(S.fortress>0||u.gone)return;u.st[status]={burn:3,poison:5,freeze:2.5,stun:1.5,silence:5}[status]||3;emit({t:'ustatus',unit:u.id,status,x:u.x,y:u.y});}
  // Damage to a character. src = attacking monster (for counters).
