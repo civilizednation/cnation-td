@@ -81,7 +81,9 @@ function createSim(opts){
   const seen=new Map([[a,0]]),q=[a];while(q.length){const t=q.shift(),dd=seen.get(t);if(t===b)return dd;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=map.tile(t.c+dc,t.r+dr);if(n&&n.road&&!seen.has(n)){seen.set(n,dd+1);q.push(n);}}}return Infinity;}
  const costOf=(def,mult)=>{const d=D.UNITS[def];return Math.round(d.cost*mult*(1-(d.kind==='soldier'?S.mods.soldierCost:0)));};
  const deployCost=def=>S.hero[def]?.keep||S.hero[def]?.free?0:costOf(def,D.RANK_COST[0]);
- function rankCost(u){const d=defOf(u);return u.rank>=d.maxRank?null:Math.round(costOf(u.def,D.RANK_COST[u.rank])*(d.kind==='soldier'?.92:1)*(1-S.mods.rankCost));}
+ // 무한 모드 kill/win gold: full until wave goldFrom, then down to goldMin by wave goldTo (× goldK throughout)
+ const endlessGold=()=>{const n=S.battle+1,t=Math.min(1,Math.max(0,(n-EN.goldFrom)/Math.max(1,EN.goldTo-EN.goldFrom)));return EN.goldK*(1+(EN.goldMin-1)*t)*(n>20?EN.goldLap:1);};   // lap 2+: everyone is ★5, so less again
+ function rankCost(u){const d=defOf(u);return u.rank>=d.maxRank?null:Math.round(costOf(u.def,D.RANK_COST[u.rank])*(d.kind==='soldier'?.92:1)*(1-S.mods.rankCost)*(endless?(EN.rankMul[u.rank-1]??1)*(u.rank===4&&d.kind==='hero'?Math.pow(1+EN.r5Step,S.units.filter(v=>v.rank>=5&&defOf(v).kind==='hero').length):1):1));}   // 무한 모드: each hero already at ★5 makes the next ★5 dearer
  // Heroes: every joined hero may stand on the field. Soldiers: limited slots per chapter.
  const soldierCount=()=>S.units.filter(u=>defOf(u).kind==='soldier').length;
  const slotFree=def=>D.UNITS[def]?.kind!=='soldier'||soldierCount()<S.soldierCap;
@@ -139,7 +141,7 @@ function createSim(opts){
    canSplit,slots:bossy?2:trait.slots||1,path:o.path||0,dist:o.at??0,lane:(S.rand()-.5)*.44,engagedBy:null,cd:.6+S.rand()*.6,rcd:1+S.rand()*1.5,st:{},poison:0,x:0,y:0,dx:0,dy:1,timers:{wave:4,summon:6,beam:5,fly:0},phase:0,cloned:false};
   if(bossy&&cfg.fly){e.flying=true;e.timers.fly=cfg.fly.air;}
   const p=map.posAt(e.path,e.dist,e.lane);e.x=p.x;e.y=p.y;e.dx=p.dx;e.dy=p.dy;S.enemies.push(e);emit({t:'spawn',id:e.id,boss:bossy});return e;}
- function killEnemy(e,by){e.hp=0;e.dead=true;const steal=by&&defOf(by).steal?defOf(by).steal:0,gold=Math.round(e.gold*(B(S.battle).goldMul||chapter.goldMul||1)*(1+S.mods.bounty+steal+(by&&by.vtype?D.VANTAGE_TYPES[by.vtype].gold||0:0)));S.gold+=gold;S.stats.goldEarned+=gold;S.kills++;if(endless)S.score+=Math.round((e.boss?500:e.elite?40:10)*(1+(S.battle+1)*.1));emit({t:'die',id:e.id,x:e.x,y:e.y,gold,boss:e.boss,split:!!(e.boss&&e.canSplit),model:e.model,steal:!!steal});
+ function killEnemy(e,by){e.hp=0;e.dead=true;const steal=by&&defOf(by).steal?defOf(by).steal:0,gold=Math.round(e.gold*(B(S.battle).goldMul||chapter.goldMul||1)*(endless?endlessGold():1)*(1+S.mods.bounty+steal+(by&&by.vtype?D.VANTAGE_TYPES[by.vtype].gold||0:0)));S.gold+=gold;S.stats.goldEarned+=gold;S.kills++;if(endless)S.score+=Math.round((e.boss?500:e.elite?40:10)*(1+(S.battle+1)*.1));emit({t:'die',id:e.id,x:e.x,y:e.y,gold,boss:e.boss,split:!!(e.boss&&e.canSplit),model:e.model,steal:!!steal});
   if(e.canSplit)for(const off of [-.25,.2])spawn({kind:e.kind,path:e.path,at:Math.max(0,e.dist+off),parent:e,split:true});}
  function addStatus(e,status){const tough=e.boss||(e.bossKin&&e.gen===1);
   if(status==='burn')e.st.burn=4;
@@ -229,7 +231,7 @@ function createSim(opts){
    out.push({kind,name:boss?boss.name:(flags==='elite'?T('정예 '):'')+m.name,count,element:(boss&&boss.element)||m.element||null,flying:boss?!!boss.fly:!!trait.flying,immunity:boss?boss.immunity||null:m.immunity||null,elite:flags==='elite',boss:!!boss,note:boss?boss.hint:trait.note||''});}return out;}
  function startBattle(){if(S.phase!=='prep')return;const bonus=S.battle>0?Math.floor(S.prep):0;if(bonus>0){S.gold+=bonus;S.stats.goldEarned+=bonus;emit({t:'bonus',gold:bonus,why:T('조기 출발')});}S.phase='battle';loadBattle();emit({t:'battleStart',battle:S.battle});}
  function enterPrep(){S.pending=[];S.phase='prep';S.prep=chapter.prep||PREP_TIME;S.shard=null;for(const u of S.units){u.hp=u.maxHp;u.st={};release(u);}emit({t:'prep',battle:S.battle});}  // 명당 stays for the whole chapter (1.7.20)
- function finishBattle(){const n=S.battle+1,clean=S.leaks===0,bonus=Math.round((30+n*8)*(clean?1.5:1)*(B(S.battle).goldMul||chapter.goldMul||1));S.gold+=bonus;S.stats.goldEarned+=bonus;S.leaksTotal+=S.leaks;if(endless)S.score+=Math.round(n*100*(clean?1.5:1));emit({t:'cleared',battle:S.battle,gold:bonus,clean});
+ function finishBattle(){const n=S.battle+1,clean=S.leaks===0,bonus=Math.round((30+n*8)*(clean?1.5:1)*(B(S.battle).goldMul||chapter.goldMul||1)*(endless?endlessGold():1));S.gold+=bonus;S.stats.goldEarned+=bonus;S.leaksTotal+=S.leaks;if(endless)S.score+=Math.round(n*100*(clean?1.5:1));emit({t:'cleared',battle:S.battle,gold:bonus,clean});
   if(endless){S.battle=n;if(n%20===0)pickVantage();offerCards(n);return;}
   if(n>=chapter.battles.length){S.phase='won';emit({t:'won'});return;}
   S.battle=n;
@@ -243,7 +245,9 @@ function createSim(opts){
  const CARD_LEG_SKIP=['startGold','starter','blessChoices'],CARD_RARE_LEG=['ultCdr','heroPower','heroHp','affinity'];
  // raise a unit to rank `to` (free), choosing an imprint where a rank asks for one
  function raise(u,to,choice){const d=defOf(u);to=Math.min(to,d.maxRank);while(u.rank<to){const k=d.ranks[u.rank];if(k&&k.choice){const keys=Object.keys(k.choice);u.choice=choice&&k.choice[choice]?choice:keys[Math.floor(S.rand()*keys.length)];}u.rank++;}refresh(u);u.hp=Math.min(u.maxHp,u.hp);emit({t:'rank',id:u.id,card:true});}
- function rankCard(list,steps,kind){const ok=list.filter(u=>u.rank<defOf(u).maxRank);if(!ok.length)return null;const u=ok[Math.floor(S.rand()*ok.length)],d=defOf(u),to=Math.min(d.maxRank,u.rank+steps);
+ // cards raise heroes only up to ★cardCap (1.9.2): the last rank is bought with gold, so late gold has a use
+ const capOf=u=>Math.min(defOf(u).maxRank,defOf(u).kind==='hero'?EN.cardCap:99);
+ function rankCard(list,steps,kind){const ok=list.filter(u=>u.rank<capOf(u));if(!ok.length)return null;const u=ok[Math.floor(S.rand()*ok.length)],d=defOf(u),to=Math.min(capOf(u),u.rank+steps);
   let choice=null;for(let r=u.rank;r<to;r++){const k=d.ranks[r];if(k&&k.choice){const keys=Object.keys(k.choice);choice=keys[Math.floor(S.rand()*keys.length)];}}return {kind,unit:u.id,def:u.def,from:u.rank,to,choice};}
  function legacyCard(rare){const joined=chapter.roster;let pool=D.LEGACIES.filter(l=>(legacy[l.id]||0)<l.max&&!CARD_LEG_SKIP.includes(l.id)&&(!l.hero||joined.includes(l.hero)));
   if(rare){const strong=pool.filter(l=>CARD_RARE_LEG.includes(l.id)||l.hero);if(strong.length)pool=strong;}if(!pool.length)return null;const l=pool[Math.floor(S.rand()*pool.length)];return {kind:'legacy',id:l.id,from:legacy[l.id]||0,rare:!!rare};}
@@ -253,14 +257,14 @@ function createSim(opts){
   const join=()=>{const left=missing.filter(id=>!out.some(c=>c.hero===id));if(!left.length)return null;return {kind:'join',hero:left[Math.floor(R()*left.length)],rank:tier==='normal'?1:2};};
   const wantJoin=n<=4?2:missing.length?(R()<(tier==='normal'?.6:.4)?1:0):0;
   for(let i=0;i<wantJoin;i++){const c=join();if(c){out.push(c);used.add('join');}}
-  const pools={normal:[()=>({kind:'gold',gold:50+10*n}),()=>rankCard(heroes,1,'rank'),()=>({kind:'potion',n:2}),()=>rankCard(soldiers,1,'srank'),
+  const pools={normal:[()=>({kind:'gold',gold:Math.round((50+10*n)*EN.cardGold/10)*10}),()=>rankCard(heroes,1,'rank'),()=>({kind:'potion',n:2}),()=>rankCard(soldiers,1,'srank'),
     ()=>{const p=D.BLESSINGS.filter(b=>!S.blessings.includes(b.id)&&b.id!=='crystal');return p.length?{kind:'bless',id:p[Math.floor(R()*p.length)].id}:null;}],
-   high:[()=>legacyCard(false),()=>S.soldierCap<EN.maxSlots?{kind:'slot'}:null,()=>rankCard(heroes,2,'rank'),()=>({kind:'life',n:2}),()=>({kind:'gold',gold:100+20*n})],
-   rare:[()=>legacyCard(true),()=>{const ok=heroes.filter(u=>u.rank<defOf(u).maxRank);if(ok.length<2)return null;const a=rankCard(ok,1,'rank'),rest=ok.filter(u=>u.id!==a.unit),b=rankCard(rest,1,'rank');return {kind:'rank2',list:[a,b]};},
+   high:[()=>legacyCard(false),()=>S.soldierCap<EN.maxSlots?{kind:'slot'}:null,()=>rankCard(heroes,2,'rank'),()=>({kind:'life',n:2}),()=>({kind:'gold',gold:Math.round((100+20*n)*EN.cardGold/10)*10})],
+   rare:[()=>legacyCard(true),()=>{const ok=heroes.filter(u=>u.rank<capOf(u));if(ok.length<2)return null;const a=rankCard(ok,1,'rank'),rest=ok.filter(u=>u.id!==a.unit),b=rankCard(rest,1,'rank');return {kind:'rank2',list:[a,b]};},
     ()=>rankCard(heroes.filter(u=>u.rank<3),3,'imprint'),()=>S.shield<1?{kind:'shield'}:null]}[tier];
   const order=pools.map((f,i)=>i).sort(()=>R()-.5);
   for(const i of order){if(out.length>=3)break;const c=pools[i]();if(c&&!used.has(c.kind+(c.unit||'')))  {out.push(c);used.add(c.kind+(c.unit||''));}}
-  while(out.length<3){const c=out.some(c=>c.kind==='gold')?{kind:'potion',n:2}:{kind:'gold',gold:50+10*n};if(out.some(o=>o.kind===c.kind))break;out.push(c);}
+  while(out.length<3){const c=out.some(c=>c.kind==='gold')?{kind:'potion',n:2}:{kind:'gold',gold:Math.round((50+10*n)*EN.cardGold/10)*10};if(out.some(o=>o.kind===c.kind))break;out.push(c);}
   if(out.length<3&&!out.some(c=>c.kind==='life'))out.push({kind:'life',n:1});
   for(const c of out)c.tier=tier;
   S.offer=out;S.phase='card';emit({t:'cards',offer:out,tier,wave:n});}

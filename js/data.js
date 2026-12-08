@@ -339,7 +339,11 @@ const CHAPTERS=CHAPTER_DEFS.map(buildChapter);
 // Each wave reuses the story battle builder (makeBattle) so the numbers come from the tuned chapters; ENDLESS.hp / stageHp scale them.
 const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.env[k]:undefined;return v!=null&&v!==''?+v:d;};
 const ENDLESS={maps:['city','ruins','core'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
- hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.2,1.35,1.3,1.1,.95,.95,.95],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8)};
+ hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
+ // gold (1.9.2, owner: late runs ended with 10,000+ unspent; cheap early ranks, steep late ones): rank-ups × rankMul[rank reached − 2]
+ // (★2 .7, ★3 .8, ★4 ×2, ★5 ×3) and each hero already at ★5 makes the next ★5 r5Step (+45%) dearer; hero rank cards stop at ★cardCap (4).
+ // Reward knobs goldK/goldFrom/goldTo/goldMin/goldLap/cardGold were tried (late kill gold cut to 40%) but the owner chose prices; left at 1.
+ goldK:envNum('ENDLESS_KG',1),cardCap:envNum('ENDLESS_CAP',4),r5Step:envNum('ENDLESS_R5',.45),goldFrom:envNum('ENDLESS_GF',8),goldTo:envNum('ENDLESS_GT',15),goldMin:envNum('ENDLESS_GM',1),goldLap:envNum('ENDLESS_GL',1),cardGold:envNum('ENDLESS_CG',1),rankMul:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_RM?JSON.parse(process.env.ENDLESS_RM):[.7,.8,2,3]};
 function makeEndless(o){const seed=(o&&o.seed)|0,map=(o&&o.map)||ENDLESS.maps[seed%ENDLESS.maps.length];
  const ch={endless:true,id:'endless',label:'ENDLESS',name:T('무한 모드'),place:T('끝없는 아르카'),map,seed,index:0,roster:ENDLESS.heroes.concat(ENDLESS.soldiers),soldiers:ENDLESS.slots,
   bless:[],goldMul:1,bossScale:1,startGold:ENDLESS.gold,life:ENDLESS.life,prep:ENDLESS.prep,battles:[],boss:BOSSES[0],names:[]};

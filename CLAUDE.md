@@ -291,6 +291,13 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   Bot: `node tools/endless.js [runs] [-v]` (BOT=고수|중수, MAP=…); report waves (mean, min–max), time, first-lap clears, score.
   1.9.0 measured (60 runs, docs/survey-endless-1.9.0.txt): expert wave 18.9 (11–25), first lap (FINAL boss beaten) 42%, ~25 min of battle at ×1
   (~12 min at ×2); middle 13.5 (3–25), 13%. Owner's target: expert ~20 min · lap 1 reached, beaten about half the time.
+- 무한 모드 gold (1.9.2, owner played to wave 26: 「난이도 적당, 재미있음」 but 15,050 gold unspent, all ★5 by ~wave 13; owner's choice: prices, not
+  smaller rewards — cheap early ranks, steeply dearer later, so one or two heroes are still below ★5 around wave 25): `ENDLESS.rankMul`
+  [.7,.8,2,3] (★2…★5) and `r5Step` .45 (each hero already at ★5 → next hero ★5 ×1.45), hero rank cards stop at `cardCap` ★4, stageHp
+  [1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85] (was …1.2,1.35,1.3,1.1,.95…) to keep difficulty. Reward knobs (goldK/goldFrom/goldTo/goldMin/goldLap/
+  cardGold) exist at 1 (a 40% late cut was tried). `TABLE=1 node tools/endless.js` prints per wave (runs reaching MINW=20): gold left, hero
+  mean/max/min ★, heroes below ★5. Measured (60 runs, docs/survey-endless-1.9.2.txt): expert 18.8 waves, lap 1 40%, ~1 hero below ★5 at
+  waves 24–26 (saved gold 2–4k toward it); middle 11.7. Price-only ×2/×3/×4 from ★3 without HP changes walled the bots at wave 12 (War Golem).
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).

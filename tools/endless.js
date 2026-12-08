@@ -73,7 +73,9 @@ function play(seed,verbose,map){
  }
  if(verbose){for(const l of log)console.log(`  웨이브 ${String(l.b).padStart(2)}  골드 ${String(l.gold0).padStart(4)}  생명 ${String(l.life0).padStart(2)}  누수 ${l.leaks??'패배'}  ${l.time??'-'}초  [${l.units}]`);console.log('  카드',(log.cards||[]).join(' '));console.log('  누수',(log.leaks||[]).slice(-14).join(', '));console.log('  유산',JSON.stringify(S.legacy));}
  const cleared=S.phase==='lost'?S.battle:S.battle;   // waves cleared
- return {times:log.map(l=>[l.b,l.time]).filter(x=>x[1]!=null),cleared,life:S.life,score:S.score,min:(S.stats.time+cleared*12)/60,map:S.chapter.map,heroes:S.chapter.roster.filter(id=>D.UNITS[id].kind==='hero').length,ranks:S.units.filter(u=>S.defOf(u).kind==='hero').map(u=>u.rank)};
+ const at=w=>log.find(l=>l.b===w),hr=l=>{const r=l.units.split(' ').filter(x=>['ky','ri','br','se','lu','ne'].includes(x.slice(0,2))).map(x=>+x.slice(2));return r.length?r.reduce((a,b)=>a+b,0)/6:0;};
+ const HE=['ky','ri','br','se','lu','ne'],per=log.map(l=>{const r=l.units.split(' ').filter(x=>HE.includes(x.slice(0,2))).map(x=>+x.slice(2));return {b:l.b,gold:l.gold0,avg:r.length?r.reduce((a,b)=>a+b,0)/r.length:0,max:r.length?Math.max(...r):0,min:r.length?Math.min(...r):0,n:r.length,under:r.filter(x=>x<5).length};});
+ return {per,gold:Object.fromEntries([10,15,20,25].filter(at).map(w=>[w,at(w).gold0])),rk:Object.fromEntries([10,15,20,25].filter(at).map(w=>[w,hr(at(w))])),full:(log.find(l=>hr(l)>=5)||{}).b,times:log.map(l=>[l.b,l.time]).filter(x=>x[1]!=null),cleared,life:S.life,score:S.score,min:(S.stats.time+cleared*12)/60,map:S.chapter.map,heroes:S.chapter.roster.filter(id=>D.UNITS[id].kind==='hero').length,ranks:S.units.filter(u=>S.defOf(u).kind==='hero').map(u=>u.rank)};
 }
 const args=process.argv.slice(2),verbose=args.includes('-v'),runs=+(args.filter(a=>a!=='-v')[0]||10);
 const res=[];for(let i=0;i<runs;i++)res.push(play(5000+i*37,verbose&&i===(+process.env.RUN||0),process.env.MAP||null));
@@ -82,3 +84,10 @@ console.log(`${who} ${runs}판: 웨이브 ${f(res.map(r=>r.cleared))} · 시간 
 const wt={};for(const r of res)for(const [w,t] of r.times)(wt[w]=wt[w]||[]).push(t);console.log('  웨이브 시간(초)',Object.entries(wt).map(([w,v])=>`${w}:${Math.round(avg(v))}`).join(' '));
 const by={};for(const r of res)(by[r.map]=by[r.map]||[]).push(r.cleared);console.log('  전장별 웨이브',Object.entries(by).map(([k,v])=>`${k} ${avg(v).toFixed(1)}`).join(' · '));
 const h={};for(const r of res){const k=r.cleared;h[k]=(h[k]||0)+1;}console.log('  끝난 웨이브',Object.entries(h).map(([k,v])=>`${+k+1}:${v}`).join(' '));
+const gw={},rw={};for(const r of res){for(const k in r.gold)(gw[k]=gw[k]||[]).push(r.gold[k]);for(const k in r.rk)(rw[k]=rw[k]||[]).push(r.rk[k]);}
+const fl=res.map(r=>r.full).filter(Boolean);
+console.log('  남은 골드(웨이브 시작)',Object.entries(gw).map(([k,v])=>`${k}:${Math.round(avg(v))}`).join(' '),'· 영웅 평균 ★(6명 기준)',Object.entries(rw).map(([k,v])=>`${k}:${avg(v).toFixed(1)}`).join(' '),`· 전원 ★5 웨이브 ${fl.length?avg(fl).toFixed(1):'-'} (${fl.length}/${runs}판)`);
+if(process.env.TABLE){const MINW=+(process.env.MINW||20),sel=res.filter(r=>r.cleared>=MINW);console.log(`\n웨이브 ${MINW} 이상 간 판 ${sel.length}/${runs} — 웨이브 시작(준비) 때 기준`);
+ console.log('웨이브  판수  남은골드 평균(최소~최대)   영웅 평균★  최고★(평균/최대)  최저★  배치 영웅  ★5 미만 영웅');
+ for(let w=1;w<=MAXW;w++){const rows=sel.map(r=>r.per.find(p=>p.b===w)).filter(Boolean);if(!rows.length)continue;const g=rows.map(x=>x.gold);
+  console.log(`${String(w).padStart(4)}  ${String(rows.length).padStart(4)}  ${String(Math.round(avg(g))).padStart(6)} (${Math.min(...g)}~${Math.max(...g)})`.padEnd(40)+`  ${avg(rows.map(x=>x.avg)).toFixed(2)}      ${avg(rows.map(x=>x.max)).toFixed(1)} / ${Math.max(...rows.map(x=>x.max))}        ${avg(rows.map(x=>x.min)).toFixed(1)}   ${avg(rows.map(x=>x.n)).toFixed(1)}      ${avg(rows.map(x=>x.under)).toFixed(1)}`);}}

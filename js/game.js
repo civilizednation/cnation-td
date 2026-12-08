@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.1',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.2',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -596,6 +596,7 @@ ${sec(T('👾 몬스터 유형'),T`<table><tr><th>유형</th><th>특징 · 대�
 ${sec(T('♾ 무한 모드'),T`<p>최종장을 클리어하면 열립니다. 카일·리아와 병사 자리 1칸, 생명 10, 물약 10으로 출발합니다. 스토리의 아르카의 유산은 적용되지 않습니다.</p>
 <p><b>2웨이브 = 1스테이지</b> · 홀수 웨이브는 몬스터, 짝수 웨이브는 보스. 웨이브 2의 서장 보스부터 웨이브 20의 아르카 코어까지가 첫 바퀴이고, 그 뒤로는 보스가 2명, 3명씩 함께 나오며 끝없이 강해집니다.</p>
 <p><b>보상 카드</b> · 웨이브를 넘길 때마다 3장 중 1장(고르는 동안 시간 정지). 웨이브 1~4는 영웅 합류 카드가 많이 나오니 누구를 먼저 데려올지 고르세요(합류한 영웅은 첫 배치 무료). 보스 웨이브 뒤에는 고급 카드(유산 · 병사 자리 · 생명), 보스 3명마다 희귀 카드(강한 유산 · 각성 · 수정 보호막).</p>
+<p><b>골드</b> · 랭크업은 ★2·★3이 스토리보다 싸고 ★4는 2배, ★5는 3배입니다. 게다가 ★5 영웅이 하나 늘 때마다 다음 ★5는 45%씩 더 비싸지니, 누구를 먼저 ★5로 올릴지 고르세요. 단련 카드는 영웅을 ★4까지만 올려 줍니다.</p>
 <p><b>생명</b> · 보스가 수정에 닿으면 −3(수정 보호막이 있으면 −1). 명당은 20웨이브마다 새로 정해집니다.</p>
 <p><b>점수</b> · 처치(일반 10 · 정예 40 · 보스 500) × (1 + 웨이브 × 0.1) + 웨이브 돌파(웨이브 × 100, 놓친 적이 없으면 × 1.5). 이 기기에 TOP 10이 남습니다. 웨이브가 시작될 때마다 자동 저장되어 앱을 꺼도 이어할 수 있습니다.</p>`)}
 ${sec(T('🐉 장별 보스'),D.CHAPTERS.map(c=>{const b=c.boss;return `<p><b>${c.label} · ${b.name}</b>${b.element?' '+D.ELEMENT_ICON[b.element]:''}${b.immunity==='magic'?T(' · 마법↓'):b.immunity==='physical'?T(' · 물리↓'):''}${b.fly?T(' · 비행'):''}<br><small>${b.hint}${b.wave?T` 주기적으로 「${b.wave.name}」: 주변 ${b.wave.radius}칸 동료를 공격하고 ${ST_NAME[b.wave.status]} 상태로 만듭니다.`:''}${b.summon?T(' 부하를 불러냅니다.'):''}</small></p>`;}).join('')+T`<p><small>보스는 전투 마지막에 호위 몬스터 뒤로 나오고, 수정에 닿으면 생명 −5입니다. 필살기는 보스가 나올 때까지 아껴 두세요.</small></p>`)}
