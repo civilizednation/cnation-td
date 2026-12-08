@@ -197,7 +197,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 .etop li.me{background:rgba(164,140,255,.18);border-radius:6px}
 .etop-none{color:var(--dim);font-size:13px}
 #modal.endless .escore{margin:2px 0 6px;font-size:34px;color:#e7dcff;text-shadow:0 0 12px rgba(160,130,255,.5)}#modal.endless .escore small{font-size:15px;margin-left:3px}
-#modal.endless .ename{display:block;margin-top:10px;font-size:14px}#modal.endless .ename input{margin-left:6px;width:150px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit}
+#modal.endless .ename{display:block;margin-top:12px;font-size:15px}#modal.endless .ename input{display:block;width:100%;box-sizing:border-box;height:52px;margin-top:6px;padding:0 12px;border-radius:12px;border:2px solid #a48cff;background:var(--panel2);color:var(--ink);font-family:var(--font-body);font-size:19px;text-align:center;outline:none}
 #modal.cards .sheet{border-color:#8fd8ff}#modal.cards.t-high .sheet{border-color:#c6a8ff}#modal.cards.t-rare .sheet{border-color:var(--gold);box-shadow:0 0 24px rgba(255,205,110,.35)}
 .sheet button.ecard{display:flex;align-items:center;gap:12px;text-align:left;min-height:62px;padding:8px 12px}
 .ecard .ci{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:28px}.ecard .ci .licon{width:40px;height:40px}
@@ -234,7 +234,18 @@ html[lang=en] #hudBattle b{font-size:11.5px;letter-spacing:-.02em}
 html[lang=en] #shard.picking span::after{content:' · tap a hero'}
 /* 수호자 카드 (1.7.27) */
 #gcard{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 45%,rgba(40,40,70,.75),rgba(3,6,14,.96) 70%);overflow:hidden;animation:gcFade .4s ease-out both}
-#gcard[hidden]{display:none}#gcard.gc-light{background:radial-gradient(ellipse at 50% 45%,rgba(20,70,100,.75),rgba(2,8,18,.96) 70%)}
+#gcard[hidden]{display:none}
+/* 1.9.1: name box for the guardian card — at the TOP of the screen so the phone keyboard (bottom) never covers it; big input (17px: no iOS zoom) */
+#gcard .gc-ask{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-start;overflow:auto;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 14px 14px;background:rgba(3,6,14,.72)}
+#gcard .gc-ask>div{width:100%;max-width:420px;padding:18px 16px 16px;border-radius:18px;border:1px solid rgba(255,214,140,.7);background:linear-gradient(#1d2a3a,#121b28);box-shadow:0 10px 30px rgba(0,0,0,.6);text-align:center;color:#f3ecd8}
+#gcard .gc-ask b{display:block;font-size:20px;font-weight:400;color:#ffe3a0}
+#gcard .gc-ask p{margin:6px 0 12px;font-family:var(--font-body);font-size:14px;color:#c9d6de}
+#gcard .gc-ask input{display:block;width:100%;box-sizing:border-box;height:56px;padding:0 14px;border-radius:12px;border:2px solid #f0c25a;background:#0b121c;color:#fff;font-family:var(--font-body);font-size:20px;text-align:center;outline:none}
+#gcard .gc-ask input:focus{border-color:#ffe6a0;box-shadow:0 0 0 3px rgba(255,214,140,.3)}
+#gcard .gc-ab{display:flex;gap:10px;margin-top:14px}
+#gcard .gc-ab button{flex:1;min-height:50px;margin:0;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#f3ecd8;font:inherit;font-size:17px}
+#gcard .gc-ab button.primary{background:linear-gradient(#ffe6a0,#f0c25a);border-color:#fff0c0;color:#2a1d07}
+#gcard.gc-light{background:radial-gradient(ellipse at 50% 45%,rgba(20,70,100,.75),rgba(2,8,18,.96) 70%)}
 @keyframes gcFade{from{opacity:0}}
 .gc-beam{position:absolute;left:50%;top:-10%;width:46%;height:120%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(255,226,140,.22),rgba(255,248,220,.38),rgba(255,226,140,.22),transparent);filter:blur(6px);pointer-events:none;animation:gcBeam 1.6s ease-out both}
 .gc-light .gc-beam{background:linear-gradient(90deg,transparent,rgba(120,230,255,.22),rgba(235,255,255,.42),rgba(120,230,255,.22),transparent)}
@@ -399,11 +410,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/lang-en.js?v=1.9.0"></script>
-<script src="js/data.js?v=1.9.0"></script>
-<script src="js/sim.js?v=1.9.0"></script>
-<script src="js/models.js?v=1.9.0"></script>
-<script src="js/game.js?v=1.9.0"></script>
+<script src="js/lang-en.js?v=1.9.1"></script>
+<script src="js/data.js?v=1.9.1"></script>
+<script src="js/sim.js?v=1.9.1"></script>
+<script src="js/models.js?v=1.9.1"></script>
+<script src="js/game.js?v=1.9.1"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

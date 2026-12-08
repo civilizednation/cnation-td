@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.0',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.1',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -782,7 +782,7 @@ function endlessResult(gaveUp){const rec=endlessRecord(S);try{localStorage.remov
   +T`<p>처치 ${fmtN(rec.kills)} · 전투 시간 ${fmtTime(rec.time)} · ${endlessMapName(rec.map)}</p>`+(rec.mvp?T`<p>MVP ${D.UNITS[rec.mvp].name}</p>`:'')+(heroes?`<p class="scope">${heroes}</p>`:'')+(lg?T`<p class="scope keep">♾ 모은 유산 ${lg}</p>`:'')
   +(rank?T`<label class="ename">기록 이름 <input maxlength="10" value="${rec.name.replace(/"/g,'')}" placeholder="이름"></label>`:'')
   +T`<button class="primary" data-a="again">다시 도전</button><button data-a="rank">순위 보기</button><button data-a="title">타이틀로</button>`,'endless');
- const inp=m.querySelector('.ename input'),keepName=()=>{if(!inp)return;const n=inp.value.trim().slice(0,10);saveJSON(ENDLESS_NAME_KEY,n);const top=endlessTop(),r=top[rank-1];if(r&&r.date===rec.date&&r.score===rec.score){r.name=n;saveJSON(ENDLESS_TOP_KEY,top);}};
+ const inp=m.querySelector('.ename input');if(inp)inp.onfocus=()=>setTimeout(()=>inp.scrollIntoView({block:'center',behavior:'smooth'}),350);const keepName=()=>{if(!inp)return;const n=inp.value.trim().slice(0,10);saveJSON(ENDLESS_NAME_KEY,n);const top=endlessTop(),r=top[rank-1];if(r&&r.date===rec.date&&r.score===rec.score){r.name=n;saveJSON(ENDLESS_TOP_KEY,top);}};
  const on=(a,f)=>{m.querySelector(`[data-a=${a}]`).onclick=()=>{sfx('ui_tap');keepName();f();};};
  on('again',()=>{closeModal();startEndless(null);});on('title',()=>{closeModal();showTitle();});
  on('rank',()=>{const r=modal(T`<p class="sub">ENDLESS</p><h2>TOP 10 · 이 기기</h2>`+endlessTopHTML(endlessTop(),rank)+T`<button class="primary" data-a="again">다시 도전</button><button data-a="title">타이틀로</button>`,'endless');
@@ -1104,7 +1104,8 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function askName(kind,done,fresh){const G=loadJSON(GUARD_KEY,{}),box=document.createElement('div');box.className='gc-ask';
  box.innerHTML=T`<div><b>카드에 새길 이름</b><p>수호자의 이름(닉네임)을 새겨 드립니다 · 최대 10자</p><input maxlength="10" value="${esc(G.name||'')}" placeholder="이름 또는 닉네임"><div class="gc-ab"><button data-a="skip">${fresh?T('나중에'):T('취소')}</button><button class="primary" data-a="ok">새기기</button></div></div>`;
  cardEl.appendChild(box);const inp=box.querySelector('input');setTimeout(()=>inp.focus(),50);
- const finish=save=>{if(save){const g=loadJSON(GUARD_KEY,{}),v=inp.value.trim().slice(0,10);if(v)g.name=v;else delete g.name;saveJSON(GUARD_KEY,g);sfx('rank_up',{force:true});}box.remove();if(save)showCard(kind,done,false);};
+ const vv=window.visualViewport,fit=()=>{if(!vv||!box.isConnected)return;box.style.top=Math.max(0,vv.offsetTop)+'px';box.style.height=vv.height+'px';box.style.bottom='auto';};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();}
+ const finish=save=>{if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);}if(save){const g=loadJSON(GUARD_KEY,{}),v=inp.value.trim().slice(0,10);if(v)g.name=v;else delete g.name;saveJSON(GUARD_KEY,g);sfx('rank_up',{force:true});}box.remove();if(save)showCard(kind,done,false);};
  box.querySelector('[data-a=ok]').onclick=()=>finish(true);box.querySelector('[data-a=skip]').onclick=()=>{sfx('ui_tap');finish(false);};inp.onkeydown=e=>{if(e.key==='Enter')finish(true);};}
 // draws the card with its text into an image and shares it (phone) or downloads it
 function saveCard(kind){const C=CARDS[kind],L=cardLines(kind),img=new Image();img.onload=async()=>{const W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);

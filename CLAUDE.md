@@ -220,7 +220,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   `GUARD_KEY` with date, stars, shine, total kills/time from records and the MVP hero from `HERO_DEALT_KEY` = hero damage summed over
   clears). `art/card_guardian.webp` / `card_light.webp` (owner's art, 2:3); `CARDS[kind].plate` = the empty nameplate as fractions, where only two
   centred lines are written (1.7.28, owner: less text): the title, and the engraved name (`GUARD_KEY.name`, ≤10 chars, `askName`, asked
-  once when first earned) or the date when there is no name. Stats stay stored in `GUARD_KEY` but are not printed.
+  once when first earned) or the date when there is no name. Name box (1.9.1, owner: the iPhone keyboard hid it and it was too small): `.gc-ask` is
+  fixed to the top of the screen and follows `visualViewport` (offsetTop/height) while open; input 56 px tall, 20 px text, 50 px buttons. Stats stay stored in `GUARD_KEY` but are not printed.
   `#gcard` overlay: beam, falling motes, flip-in, shine sweep, tilt on drag; buttons other card / 이름 / 이미지로 저장 (`saveCard` draws
   the card + text on a canvas → share sheet or download) / 받기·닫기. Shown over the last clear page when earned; the title shows the
   honour (`.gtitle`, light wins) and tapping it reopens the card.
