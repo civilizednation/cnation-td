@@ -302,10 +302,10 @@ const JOIN=['kyle','ria','militia','hunter','apprentice'],JOIN_AT={1:['bran','sh
 // Battle tuning by battle number (0-based): monster HP, attack and the size of the wave (in base-HP points).
 const GROUP_GAP=5,FINAL_HP=+((typeof process!=='undefined'&&process.env&&process.env.FINAL_HP)||.44);   // 1.7.46: monster HP in the final battle (its escort is all elites)
 const tuneHp=i=>1+.28*i+.011*i*i,tuneAtk=i=>1+.045*i,waveBudget=i=>300+240*i+12*i*i;
-function buildChapter(def,index){
- const roster=JOIN.slice();for(let c=1;c<=index;c++)if(JOIN_AT[c])roster.push(...JOIN_AT[c]);
- const rand=seeded(index*7919+101),pool=POOLS[index].slice().sort((a,b)=>MONSTERS[a].hp*MONSTERS[a].move-MONSTERS[b].hp*MONSTERS[b].move),paths=MAPS[def.map].paths.length,battles=[];
- for(let i=0;i<def.battles;i++){const boss=i===def.battles-1,frac=def.battles>1?i/(def.battles-1):1,avail=pool.slice(0,Math.min(pool.length,2+Math.ceil(frac*(pool.length-2)))),groups=2+Math.min(3,Math.round(frac*3)),budget=waveBudget(i)*(boss?.75:1),waves=[];
+const sortPool=list=>list.slice().sort((a,b)=>MONSTERS[a].hp*MONSTERS[a].move-MONSTERS[b].hp*MONSTERS[b].move);
+// One battle of chapter `index` (battle i). rand is the chapter's generator, so calling this in order gives the same chapters as before.
+// o (endless mode): boss = force a boss battle, budget = wave size multiplier, bosses = BOSSES indices sent together.
+function makeBattle(def,index,i,rand,pool,paths,o={}){const boss=o.boss??(i===def.battles-1),frac=def.battles>1?i/(def.battles-1):1,avail=pool.slice(0,Math.min(pool.length,2+Math.ceil(frac*(pool.length-2)))),groups=2+Math.min(3,Math.round(frac*3)),budget=waveBudget(i)*(boss?.75:1)*(o.budget||1),waves=[];
   let prevEl=null,prevEnd=-99,prevMove=0,bossAt=0;
   for(let j=0;j<groups;j++){// groups of one kind each; the next group prefers a different element, so a battle brings several
    let kind=j===groups-1?avail[avail.length-1]:avail[Math.floor(rand()*avail.length)];if(j<groups-1&&MONSTERS[kind].element===prevEl){const alt=avail.filter(k=>MONSTERS[k].element!==prevEl);if(alt.length)kind=alt[Math.floor(rand()*alt.length)];}prevEl=MONSTERS[kind].element||null;
@@ -322,12 +322,43 @@ function buildChapter(def,index){
   // elites from the 4th battle on (1.7.32: a 3rd-battle elite ghost/flyer leaked before any 필살기 could be charged)
   if(!boss&&i>=3&&(i%2===1||frac>.6)){const kind=avail[Math.max(0,avail.length-1-Math.floor(rand()*2))];waves.push([kind,frac>.7?2:1,3,+(groups*4+rand()*3).toFixed(1),'elite',Math.floor(rand()*paths)]);}
   // 1.7.45: the boss comes last, after its escort (it used to walk out 10 s in and melt at the gate)
-  if(boss)waves.push([0,1,0,bossAt,'boss',0]);
-  battles.push({name:boss?BOSSES[index].name:def.names[i]||T`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(!boss&&def.ease&&def.ease[i]||1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves});}
+  if(boss)for(let k=0;k<(o.bosses||[0]).length;k++)waves.push([(o.bosses||[0])[k],1,0,+(bossAt+k*7).toFixed(1),'boss',0]);
+  return {name:boss?BOSSES[index].name:def.names[i]||T`전투 ${i+1}`,boss,final:boss&&index===CHAPTER_DEFS.length-1,slow:boss&&index===CHAPTER_DEFS.length-1?.7:1,tune:[+(tuneHp(i)*def.diff[0]*2*(i===0?.6:i===1?.75:1)*(!boss&&def.ease&&def.ease[i]||1)*(boss&&index===CHAPTER_DEFS.length-1?FINAL_HP:1)).toFixed(3),+(tuneAtk(i)*def.diff[1]*(1+.06*index)).toFixed(3)],waves};}
+function buildChapter(def,index){
+ const roster=JOIN.slice();for(let c=1;c<=index;c++)if(JOIN_AT[c])roster.push(...JOIN_AT[c]);
+ const rand=seeded(index*7919+101),pool=sortPool(POOLS[index]),paths=MAPS[def.map].paths.length,battles=[];
+ for(let i=0;i<def.battles;i++)battles.push(makeBattle(def,index,i,rand,pool,paths));
  const b=BOSSES[index];
  return {...def,index,roster,bossScale:def.diff[2]??1,startGold:Math.round((150+15*index)*(def.startMul||1)),life:10,battles,boss:b,bossIntro:[['리아',`${b.name}… 엄청난 기운이야!`],['카일',b.hint]]};
 }
 const CHAPTERS=CHAPTER_DEFS.map(buildChapter);
+
+// ── 무한 모드 (1.9.0, docs/ENDLESS.md) ───────────────────────────────────────────────────────────────
+// 2 waves = 1 stage: odd waves are ordinary monsters, even waves a boss. Lap 1 (waves 1–20) walks the chapters in order (stage k = chapter k's
+// monsters, battle tuning and boss); from lap 2 the bosses come two (then three) at once and everything keeps growing.
+// Each wave reuses the story battle builder (makeBattle) so the numbers come from the tuned chapters; ENDLESS.hp / stageHp scale them.
+const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env&&process.env[k];return v!=null&&v!==''?+v:d;};
+const ENDLESS={maps:['city','ruins','core'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
+ hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.2,1.35,1.3,1.1,.95,.95,.95],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8)};
+function makeEndless(o){const seed=(o&&o.seed)|0,map=(o&&o.map)||ENDLESS.maps[seed%ENDLESS.maps.length];
+ const ch={endless:true,id:'endless',label:'ENDLESS',name:T('무한 모드'),place:T('끝없는 아르카'),map,seed,index:0,roster:ENDLESS.heroes.concat(ENDLESS.soldiers),soldiers:ENDLESS.slots,
+  bless:[],goldMul:1,bossScale:1,startGold:ENDLESS.gold,life:ENDLESS.life,prep:ENDLESS.prep,battles:[],boss:BOSSES[0],names:[]};
+ ch.battle=i=>ch.battles[i]||(ch.battles[i]=endlessBattle(ch,i));return ch;}
+function endlessBattle(ch,i){const n=i+1,lap=Math.floor(i/20),k=Math.floor((i%20)/2),boss=n%2===0,rand=seeded(ch.seed*131+i*7919+17),paths=MAPS[ch.map].paths.length;
+ // lap 1: chapter k. later laps: chapters 5–8 in turn for the numbers, monsters mixed with the final chapter's
+ const ci=lap===0?k:5+(k%4),def=CHAPTER_DEFS[ci],pool=lap===0?sortPool(POOLS[ci]):sortPool([...new Set([...POOLS[ci],...POOLS[9]])]);
+ let bosses=[k];if(lap>0){const others=[...Array(10).keys()].filter(b=>b!==k);while(bosses.length<Math.min(3,lap+1)&&others.length)bosses.push(others.splice(Math.floor(rand()*others.length),1)[0]);}
+ const j=boss?def.battles-1:i===0?0:Math.max(1,Math.round((def.battles-1)*ENDLESS.oddBattle));   // wave 1 = the prologue's first battle
+ const b=makeBattle(def,ci,j,rand,pool,paths,{boss,budget:boss?ENDLESS.bossBudget:ENDLESS.oddBudget,bosses});
+ const grow=ENDLESS.hp*ENDLESS.stageHp[k]*(lap?Math.pow(ENDLESS.lapGrow,(i-19)/2)*1.25:1);
+ b.tune=[+(b.tune[0]*grow).toFixed(3),+(b.tune[1]*(lap?Math.pow(1.03,(i-19)/2):1)).toFixed(3)];
+ b.name=boss?bosses.map(x=>BOSSES[x].name).join(' · '):T`웨이브 ${n}`;b.wave=n;b.lap=lap;b.stage=k;b.chapter=ci;b.goldMul=GOLD_MUL[def.id]||1;b.bosses=boss?bosses:[];
+ // boss HP base per boss: the story formula of its own chapter; several at once share the load
+ b.bossHp={};for(const x of b.bosses)b.bossHp[x]=(900+240*x)*(CHAPTER_DEFS[x].diff[2]??1)*(b.bosses.length>1?.8:1)*ENDLESS.bossHp;
+ if(lap>0){b.final=false;b.slow=1;}
+ // shorter waves than the story (owner: ~20 min for lap 1): groups come out closer together
+ for(const w of b.waves){w[3]=+(w[3]*ENDLESS.squeeze).toFixed(1);if(w[4]!=='boss')w[2]=+(w[2]*ENDLESS.gapMul).toFixed(2);}
+ return b;}
 
 // ── Blessings (pick 1 of 3 between battles) ─────────────────────────────────────────────────────────
 const BLESSINGS=[
@@ -411,6 +442,6 @@ const MAP_ART={
  capital:{file:'art/capital.webp',rect:[-0.0083,-0.0399,1.0017,0.9707],bg:'#593c34'},
  core:{file:'art/core.webp',rect:[0.0000,0.0000,1.0000,1.0005],bg:'#262d43'}
 };
-const TDData={T,VANTAGE_TYPES,VANTAGE_ROAD,VANTAGE_HIGH,WORLD_MAP,ALTAR,legacyTotal,SOLDIER_POWER,MAP_ART,legacyScale,unitStats,RANGED_INTERVAL,RANGED_POWER,MELEE_INTERVAL,MELEE_POWER,GATE_GAP:2,seeded,LEGACIES,legacyOffer,legacyCounts,typicalLegacy,MELEE_GAP:5,SKILLS,UNITS,HERO_ORDER,SOLDIER_ORDER,RANK_COST,RANK_STAT,RANK_GUARD,REFUND,WITHDRAW_CD,DOWN_CD,ENGAGE_SLOW,MONSTERS,MODEL_TRAITS,MOVE_SPEED,ELEMENT_ICON,SCENES,MAPS,CHAPTERS,BOSSES,BLESSINGS};
+const TDData={T,ENDLESS,makeEndless,VANTAGE_TYPES,VANTAGE_ROAD,VANTAGE_HIGH,WORLD_MAP,ALTAR,legacyTotal,SOLDIER_POWER,MAP_ART,legacyScale,unitStats,RANGED_INTERVAL,RANGED_POWER,MELEE_INTERVAL,MELEE_POWER,GATE_GAP:2,seeded,LEGACIES,legacyOffer,legacyCounts,typicalLegacy,MELEE_GAP:5,SKILLS,UNITS,HERO_ORDER,SOLDIER_ORDER,RANK_COST,RANK_STAT,RANK_GUARD,REFUND,WITHDRAW_CD,DOWN_CD,ENGAGE_SLOW,MONSTERS,MODEL_TRAITS,MOVE_SPEED,ELEMENT_ICON,SCENES,MAPS,CHAPTERS,BOSSES,BLESSINGS};
 if(typeof module!=='undefined'&&module.exports)module.exports=TDData;else root.TDData=TDData;
 })(typeof window!=='undefined'?window:globalThis);
