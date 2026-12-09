@@ -130,7 +130,10 @@ def main():
     info = json.load(open(os.path.join(ROOT, 'art/guides', mid + '.json')))
     guide = Image.open(os.path.join(ROOT, 'art/guides', mid + '.png')).convert('RGB')
     art = Image.open(src).convert('RGB')
-    s, kx, ky, x0, y0 = fit(guide, art)
+    # --fit-from=<file>: take the frame from another copy of the painting (e.g. the original, when the installed copy was retouched
+    # in a way that confuses the edge match — 1.9.7 abyss: crystal moved up onto the road's end)
+    ff = [a[len('--fit-from='):] for a in sys.argv if a.startswith('--fit-from=')]
+    s, kx, ky, x0, y0 = fit(guide, Image.open(ff[0]).convert('RGB') if ff else art)
     AW, AH = art.size
     GW, GH = info['px']
     rect = [x0 / AW, y0 / AH, (x0 + GW * kx) / AW, (y0 + GH * ky) / AH]

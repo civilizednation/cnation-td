@@ -378,14 +378,14 @@ const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.e
 // open when the story's final chapter is cleared (none yet — add map ids here as they are painted)
 // info: one line per battlefield for the choice screen; added = the version a secret battlefield arrived in (newest first on the screen)
 const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도')},ruins:{blurb:T('폭포와 물길이 흐르는 정글 유적의 긴 굽잇길')},core:{blurb:T('수정 동굴 깊은 곳, 아르카 코어로 내려가는 길')},
- starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.6'},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.6'},
- desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.6'},
+ starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.7',hp:1.1},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.7',hp:1.1},
+ desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.7',hp:1.1},
  frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다')},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라')},
  skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리')},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로')},
  mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길')},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다')},
  ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다')},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의')}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
-const ENDLESS={maps:['city','ruins','core'],secret:[],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
+const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
  // gold (1.9.2, owner: late runs ended with 10,000+ unspent; cheap early ranks, steep late ones): rank-ups × rankMul[rank reached − 2]
  // (★2 .7, ★3 .8, ★4 ×2, ★5 ×3) and each hero already at ★5 makes the next ★5 r5Step (+45%) dearer; hero rank cards stop at ★cardCap (4).
@@ -401,7 +401,7 @@ function endlessBattle(ch,i){const n=i+1,lap=Math.floor(i/20),k=Math.floor((i%20
  let bosses=[k];if(lap>0){const others=[...Array(10).keys()].filter(b=>b!==k);while(bosses.length<Math.min(3,lap+1)&&others.length)bosses.push(others.splice(Math.floor(rand()*others.length),1)[0]);}
  const j=boss?def.battles-1:i===0?0:Math.max(1,Math.round((def.battles-1)*ENDLESS.oddBattle));   // wave 1 = the prologue's first battle
  const b=makeBattle(def,ci,j,rand,pool,paths,{boss,budget:boss?ENDLESS.bossBudget:ENDLESS.oddBudget,bosses});
- const grow=ENDLESS.hp*ENDLESS.stageHp[k]*(lap?Math.pow(ENDLESS.lapGrow,(i-19)/2)*1.25:1);
+ const grow=ENDLESS.hp*ENDLESS.stageHp[k]*envNum('ENDLESS_MAPHP',(ENDLESS_INFO[ch.map]||{}).hp||1)*(lap?Math.pow(ENDLESS.lapGrow,(i-19)/2)*1.25:1);
  b.tune=[+(b.tune[0]*grow).toFixed(3),+(b.tune[1]*(lap?Math.pow(1.03,(i-19)/2):1)).toFixed(3)];
  b.name=boss?bosses.map(x=>BOSSES[x].name).join(' · '):T`웨이브 ${n}`;b.wave=n;b.lap=lap;b.stage=k;b.chapter=ci;b.goldMul=GOLD_MUL[def.id]||1;b.bosses=boss?bosses:[];
  // boss HP base per boss: the story formula of its own chapter; several at once share the load
@@ -491,7 +491,10 @@ const MAP_ART={
  ruins:{file:'art/ruins.webp',rect:[0.0000,-0.0023,1.0000,0.9982],bg:'#314c24'},
  tower:{file:'art/tower.webp',rect:[-0.0042,-0.0258,0.9958,0.9747],bg:'#433334'},
  capital:{file:'art/capital.webp',rect:[-0.0083,-0.0399,1.0017,0.9707],bg:'#593c34'},
- core:{file:'art/core.webp',rect:[0.0000,0.0000,1.0000,1.0005],bg:'#262d43'}
+ core:{file:'art/core.webp',rect:[0.0000,0.0000,1.0000,1.0005],bg:'#262d43'},
+ starsea:{file:'art/starsea.webp',rect:[-0.0042,-0.0141,1.0058,0.9467],bg:'#3a315c'},
+ desk:{file:'art/desk.webp',rect:[-0.0125,-0.0141,0.9775,0.9467],bg:'#7c4923'},
+ abyss:{file:'art/abyss.webp',rect:[-0.0167,-0.0375,1.0033,0.9223],bg:'#146d8a'}
 };
 const TDData={T,ENDLESS,ENDLESS_INFO,ENDLESS_MEDALS,makeEndless,VANTAGE_TYPES,VANTAGE_ROAD,VANTAGE_HIGH,WORLD_MAP,ALTAR,legacyTotal,SOLDIER_POWER,MAP_ART,legacyScale,unitStats,RANGED_INTERVAL,RANGED_POWER,MELEE_INTERVAL,MELEE_POWER,GATE_GAP:2,seeded,LEGACIES,legacyOffer,legacyCounts,typicalLegacy,MELEE_GAP:5,SKILLS,UNITS,HERO_ORDER,SOLDIER_ORDER,RANK_COST,RANK_STAT,RANK_GUARD,REFUND,WITHDRAW_CD,DOWN_CD,ENGAGE_SLOW,MONSTERS,MODEL_TRAITS,MOVE_SPEED,ELEMENT_ICON,SCENES,MAPS,CHAPTERS,BOSSES,BLESSINGS};
 if(typeof module!=='undefined'&&module.exports)module.exports=TDData;else root.TDData=TDData;

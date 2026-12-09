@@ -317,6 +317,11 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   New-battlefield feel (owner, 1.9.6): `ENDLESS_INFO` {blurb, added} per battlefield; unseen open secret maps wear NEW (title button, card),
   a one-time 「새 전장 도착!」 window (`endlessNews`), secret maps sorted newest first; 정복 메달 per battlefield = best wave ≥ 10/20/30
   (`ENDLESS_MEDALS`, MEDAL key {map:wave}, set in `endlessAdd`). Keys: endless-seen-v1, endless-news-v1, endless-medal-v1.
+- 1.9.7: starsea · abyss · desk released (owner's paintings; abyss's crystal was painted ~1.7 tiles below the road end, so the clam was moved up
+  in the image and fitted with `fit-art.py --fit-from=<original>`, a new option that takes the frame from another copy of the painting).
+  Per-map monster HP `ENDLESS_INFO[id].hp` (env ENDLESS_MAPHP) ×1.1 for all three: expert 17.6–18.4 waves vs city 17.9 (20 runs).
+  `docs/BATTLEFIELDS.md` = every map's use, roads, gates, crystal, pedestals, terrain, painting, endless info and tile map — regenerate with
+  `node tools/map-sheet.js > docs/BATTLEFIELDS.md` after any MAPS / MAP_ART / ENDLESS change (owner: keep all battlefield details in one place).
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).
