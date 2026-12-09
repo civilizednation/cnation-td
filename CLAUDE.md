@@ -357,6 +357,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   the tile holds another character that fits the mover's tile. Screen: `relocIntro` (banner 「✦ 새 명당!」 + spotlight intro), `#relocBar`
   「⏸ 시간 정지」 in the strip, tap a character → `startMove` (tiles highlighted, swap tiles purple). The endless bot moves its best hero onto each new
   spot (`relocate` in tools/endless.js; NOMOVE=1 turns it off): expert 19.8 waves vs 17.9 without moving (20 runs, within noise), middle 12.3.
+- 1.9.9 (owner chose style 「C」 from mock-ups of 5 styles): ally bars are a 6 px gold-framed capsule (`rgba(242,207,114,.85)` 1.2 px,
+  orange blinking frame at ≤30%) with dark marks at 25/50/75% of that ally's own max HP. Length = width of 「★★★★★」 (10 px font, ≈50 px) ×
+  (1 − `ALLY_BAR_K` .3 × (1 − maxHp ÷ `ALLY_BAR_REF` 300)), capped at full: bran ★5 100%, kyle ★5 92%, kyle ★1 81%, ria ★1 77%.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).

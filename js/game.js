@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.8',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.9',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -927,7 +927,8 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
  if(su&&aiming!==su.id){groundRing('range',su.x,su.y,su.range+.35,0xffffff,.12);su.auras.forEach((au,i)=>groundRing('aura'+i,su.x,su.y,au.radius+.4,0xf2cf72,0,true));}
  // 1.9.8 (owner: in a crowd the hero's bar got lost): ally bars are worked out first, drawn LAST (over effects and numbers),
  // thicker, shown in battle from 50% HP down, and monster bars/badges right around a shown ally bar fade out.
- const allyBars=[];for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=pxU*.7,ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),low=u.hp<=u.maxHp*.3,
+ ctx.font=`400 10px ${FONT}`;const starW=ctx.measureText('★★★★★').width;
+ const allyBars=[];for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=starW*(1-ALLY_BAR_K*(1-Math.min(1,u.maxHp/ALLY_BAR_REF))),ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),low=u.hp<=u.maxHp*.3,
    show=S.phase!=='battle'||u.id===selUnit||u.hp<=u.maxHp*.5||(ob&&ob.age!=null&&ob.age<1.5)||bt.trail>bt.shown+.01;allyBars.push({u,p,w,bt,low,show});}
  const nearAlly=(x,y,w)=>allyBars.some(a=>a.show&&Math.abs(a.p.y-y)<16&&Math.abs(a.p.x-x)<(a.w+w)/2+14);
  // Monster bars and status pips (1.7.35: the boss has its overhead bar too, always shown, besides the big bar in the strip — bossHud)
@@ -1015,13 +1016,18 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
    for(let i=0;i<8;i++){const an=f.seed+i*Math.PI/4;ctx.beginPath();ctx.moveTo(p.x+Math.cos(an)*R*.35,p.y+Math.sin(an)*R*.35);ctx.lineTo(p.x+Math.cos(an)*R,p.y+Math.sin(an)*R);ctx.stroke();}
    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,pxU*.2*(1-k),0,7);ctx.fill();ctx.restore();}}
  drawAllyBars(allyBars,time);}
-function drawAllyBars(list,time){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';const H=7;
- for(const {u,p,w,bt,low,show} of list){if(u.gone)continue;const f=v=>w*Math.max(0,Math.min(1,v/u.maxHp));
-  if(show){ctx.fillStyle='rgba(0,0,0,.92)';ctx.fillRect(p.x-w/2-2,p.y-2,w+4,H+4);
-   ctx.fillStyle='#fff2c9';ctx.fillRect(p.x-w/2+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);ctx.fillStyle=low?'#ff8a1e':u.hp/u.maxHp>.55?'#7fe0a6':'#e8e25a';ctx.fillRect(p.x-w/2,p.y,f(bt.shown),H);
-   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.strokeRect(p.x-w/2-1.5,p.y-1.5,w+3,H+3);
-   if(low){ctx.strokeStyle=`rgba(255,200,120,${.55+.45*Math.sin(time*9)})`;ctx.lineWidth=2.5;ctx.strokeRect(p.x-w/2-3,p.y-3,w+6,H+6);}
-   if(bt.flash>0){ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1.5;ctx.strokeRect(p.x-w/2-2.5,p.y-2.5,w+5,H+5);}}
+// 1.9.9 (owner chose 「C」): a gold-framed capsule with marks every 25%. Length follows max HP: ALLY_BAR_REF (300, the most HP in normal
+// play = bran ★5) fills the width of 「★★★★★」, and only ALLY_BAR_K (30%) of the HP difference shows (74 HP → 77%).
+const ALLY_BAR_REF=300,ALLY_BAR_K=.3;
+function drawAllyBars(list,time){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';const H=6,rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
+ for(const {u,p,w,bt,low,show} of list){if(u.gone)continue;
+  if(show){const f=v=>w*Math.max(0,Math.min(1,v/u.maxHp)),x0=p.x-w/2,col=low?'#ff8a1e':u.hp/u.maxHp>.55?'#7fe0a6':'#e8e25a';
+   rr(x0-1.5,p.y-1.5,w+3,H+3,(H+3)/2);ctx.fillStyle='rgba(24,18,10,.88)';ctx.fill();
+   ctx.save();rr(x0,p.y,w,H,H/2);ctx.clip();ctx.fillStyle='#fff2c9';ctx.fillRect(x0+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);
+   ctx.fillStyle=col;ctx.fillRect(x0,p.y,f(bt.shown),H);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x0,p.y,f(bt.shown),H*.4);
+   ctx.fillStyle='rgba(0,0,0,.45)';for(const q of [.25,.5,.75])ctx.fillRect(x0+w*q-.5,p.y,1,H);ctx.restore();
+   rr(x0-1.5,p.y-1.5,w+3,H+3,(H+3)/2);ctx.strokeStyle=low?`rgba(255,160,70,${.55+.45*Math.sin(time*9)})`:'rgba(242,207,114,.85)';ctx.lineWidth=low?2:1.2;ctx.stroke();
+   if(bt.flash>0){rr(x0-2.5,p.y-2.5,w+5,H+5,(H+5)/2);ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1.5;ctx.stroke();}}
   ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;const s='★'.repeat(u.rank);ctx.strokeText(s,p.x,p.y-4);ctx.fillText(s,p.x,p.y-4);}}
 fxc.addEventListener('pointermove',e=>{if(!S)return;const p=localPoint(e);if(aiming)hover=unproj(p.x,p.y);else if(selCard&&!dragging)hover=tileAt(p);});
 
