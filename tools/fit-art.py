@@ -133,9 +133,13 @@ def main():
     # --fit-from=<file>: take the frame from another copy of the painting (e.g. the original, when the installed copy was retouched
     # in a way that confuses the edge match — 1.9.7 abyss: crystal moved up onto the road's end)
     ff = [a[len('--fit-from='):] for a in sys.argv if a.startswith('--fit-from=')]
-    s, kx, ky, x0, y0 = fit(guide, Image.open(ff[0]).convert('RGB') if ff else art)
     AW, AH = art.size
     GW, GH = info['px']
+    if '--full' in sys.argv:
+        # --full: the painting IS the guide frame (made from the plan or guide without cropping) — use when the edge match drifts
+        s, kx, ky, x0, y0 = 1.0, AW / GW, AH / GH, 0, 0
+    else:
+        s, kx, ky, x0, y0 = fit(guide, Image.open(ff[0]).convert('RGB') if ff else art)
     rect = [x0 / AW, y0 / AH, (x0 + GW * kx) / AW, (y0 + GH * ky) / AH]
     os.makedirs(os.path.join(ROOT, 'art/check'), exist_ok=True)
     out = os.path.join(ROOT, 'art/check', mid + '.png')

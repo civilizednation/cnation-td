@@ -257,7 +257,7 @@ RAISED PLATFORMS — exactly 6, top-face centres at: (40%, 22%), (60%, 45%), (90
 | 1 | (4,2) | (50%, 27%) | x 45–55% · y 26–31% |
 | 2 | (0,3) | (10%, 31%) | x 5–15% · y 31–35% |
 | 3 | (2,7) | (30%, 50%) | x 25–35% · y 49–53% |
-| 4 | (8,9) | (90%, 59%) | x 85–95% · y 58–63% |
+| 4 | (8,8) | (90%, 54%) | x 85–95% · y 53–58% |
 | 5 | (5,10) | (60%, 63%) | x 55–65% · y 63–67% |
 | 6 | (2,13) | (30%, 77%) | x 25–35% · y 76–81% |
 
@@ -280,7 +280,7 @@ Road 1 enters from the left edge at the gate (10%, 47%).
 The crystal is at (20%, 78%), at the end of the road; the road continues past it to the image edge.
 SLOW ROAD cells (still road) — 3, centred at: (40%, 42%), (40%, 47%), (40%, 51%).
 WATER / GAP cells — 2, centred at: (50%, 47%), (60%, 47%).
-RAISED PLATFORMS — exactly 6, top-face centres at: (50%, 27%), (10%, 31%), (30%, 50%), (90%, 59%), (60%, 63%), (30%, 77%). None anywhere else.
+RAISED PLATFORMS — exactly 6, top-face centres at: (50%, 27%), (10%, 31%), (30%, 50%), (90%, 54%), (60%, 63%), (30%, 77%). None anywhere else.
 ```
 
 ## 용의 무덤 — `dragon`
@@ -329,10 +329,10 @@ RAISED PLATFORMS — exactly 6, top-face centres at: (50%, 27%), (10%, 31%), (30
 | 2 | (8,5) | (90%, 41%) | x 85–95% · y 40–44% |
 | 3 | (4,8) | (50%, 54%) | x 45–55% · y 53–58% |
 | 4 | (0,9) | (10%, 59%) | x 5–15% · y 58–63% |
-| 5 | (2,11) | (30%, 68%) | x 25–35% · y 67–72% |
-| 6 | (5,12) | (60%, 72%) | x 55–65% · y 72–76% |
+| 5 | (5,12) | (60%, 72%) | x 55–65% · y 72–76% |
+| 6 | (2,13) | (30%, 77%) | x 25–35% · y 76–81% |
 
-서지 못하는 칸(바위·절벽·건물 자리, 발판으로 그리면 안 됨): (3,0) (4,0) (5,0) (0,4) (0,5) (1,5) (0,12) (1,12) (2,12) (0,13) (1,13) (2,13)
+서지 못하는 칸(바위·절벽·건물 자리, 발판으로 그리면 안 됨): (3,0) (4,0) (5,0) (0,4) (0,5) (1,5) (0,12) (1,12) (2,12) (0,13) (1,13)
 
 **영어 위치 블록** (테마 프롬프트 뒤에 붙여 넣기)
 ```
@@ -362,7 +362,7 @@ Road 2 enters from the top edge at the gate (80%, 19%).
 The crystal is at (50%, 78%), at the end of the road; the road continues past it to the image edge.
 WATER / GAP cells — 3, centred at: (20%, 37%), (30%, 37%), (30%, 42%).
 SLOW ROAD cells (still road) — 3, centred at: (20%, 51%), (30%, 51%), (20%, 56%).
-RAISED PLATFORMS — exactly 6, top-face centres at: (40%, 31%), (90%, 41%), (50%, 54%), (10%, 59%), (30%, 68%), (60%, 72%). None anywhere else.
+RAISED PLATFORMS — exactly 6, top-face centres at: (40%, 31%), (90%, 41%), (50%, 54%), (10%, 59%), (60%, 72%), (30%, 77%). None anywhere else.
 ```
 
 ## 유령선 — `ghostship`

@@ -251,9 +251,9 @@ const MAPS={
  clock:{name:T('멈춘 시계탑'),scene:'clock',seed:197,paths:[[[4,-1],[4,9],[7,9],[7,3],[1,3],[1,12],[7,12],[7,14]]],
   slow:[{path:0,from:26,to:28,type:'swamp'}],lakes:[[1.5,1,1],[6.5,1,1]],high:8,highAt:[[3,1],[5,6],[2,7],[8,6],[4,11],[0,11]],forest:3,cliff:3,prop:7,rock:3},
  mushroom:{name:T('반딧불 버섯숲'),scene:'shroom',seed:211,paths:[[[-1,6],[1,6],[1,1],[7,1],[7,4],[3,4],[3,8],[7,8],[7,11],[1,11],[1,14]]],
-  slow:[{path:0,from:21,to:23,type:'swamp'}],lakes:[[5,6,.9]],high:8,highAt:[[4,2],[0,3],[2,7],[8,9],[5,10],[2,13]],forest:9,cliff:2,prop:4,rock:3},
+  slow:[{path:0,from:21,to:23,type:'swamp'}],lakes:[[5,6,.9]],high:8,highAt:[[4,2],[0,3],[2,7],[8,8],[5,10],[2,13]],forest:9,cliff:2,prop:4,rock:3},
  dragon:{name:T('용의 무덤'),scene:'bone',seed:223,paths:[[[1,-1],[1,2],[4,2],[4,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]],[[7,-1],[7,2],[4,2],[4,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]]],
-  slow:[{path:0,from:19,to:21,type:'sand'}],lakes:[[1.5,4.5,.9]],high:8,highAt:[[3,3],[8,5],[4,8],[0,9],[2,11],[5,12]],forest:3,cliff:5,prop:4,rock:5},
+  slow:[{path:0,from:19,to:21,type:'sand'}],lakes:[[1.5,4.5,.9]],high:8,highAt:[[3,3],[8,5],[4,8],[0,9],[2,13],[5,12]],forest:3,cliff:5,prop:4,rock:5},
  ghostship:{name:T('유령선'),scene:'ghost',seed:229,paths:[[[2,-1],[2,12],[6,12],[6,1],[4,1],[4,10]]],
   rivers:[{col:0,from:0,to:13},{col:8,from:0,to:13}],slow:[{path:0,from:14,to:16,type:'swamp'}],high:8,highAt:[[1,3],[5,3],[3,6],[7,8],[1,10],[5,9]],forest:2,cliff:3,prop:5,rock:2},
  dune:{name:T('신기루 사막'),scene:'dune',seed:233,paths:[[[-1,1],[7,1],[7,5],[1,5],[1,9],[7,9],[7,12],[1,12],[1,14]]],
@@ -380,10 +380,10 @@ const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.e
 const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도')},ruins:{blurb:T('폭포와 물길이 흐르는 정글 유적의 긴 굽잇길')},core:{blurb:T('수정 동굴 깊은 곳, 아르카 코어로 내려가는 길')},
  starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.7',hp:1.1},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.7',hp:1.1},
  desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.7',hp:1.1},
- frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다')},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라')},
- skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리')},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로')},
- mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길')},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다')},
- ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다')},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의')}};
+ frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다'),hp:1.16},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라'),hp:0.97},
+ skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리'),hp:1.2},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로'),hp:1.34},
+ mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),hp:1.29},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),hp:0.96},
+ ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),hp:1.3},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),hp:1.07}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
 const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
@@ -494,7 +494,15 @@ const MAP_ART={
  core:{file:'art/core.webp',rect:[0.0000,0.0000,1.0000,1.0005],bg:'#262d43'},
  starsea:{file:'art/starsea.webp',rect:[-0.0042,-0.0141,1.0058,0.9467],bg:'#3a315c'},
  desk:{file:'art/desk.webp',rect:[-0.0125,-0.0141,0.9775,0.9467],bg:'#7c4923'},
- abyss:{file:'art/abyss.webp',rect:[-0.0167,-0.0375,1.0033,0.9223],bg:'#146d8a'}
+ abyss:{file:'art/abyss.webp',rect:[-0.0167,-0.0375,1.0033,0.9223],bg:'#146d8a'},
+ inferno:{file:'art/inferno.webp',rect:[-0.0042,-0.0305,0.9858,1.0104],bg:'#422120'},
+ frost:{file:'art/frost.webp',rect:[0.0208,0.0235,1.0000,0.9563],bg:'#87a7db'},
+ ghostship:{file:'art/ghostship.webp',rect:[0.0000,0.0000,1.0000,1.0000],bg:'#263231'},
+ clock:{file:'art/clock.webp',rect:[0.0000,0.0000,1.0000,1.0000],bg:'#61351f'},
+ dragon:{file:'art/dragon.webp',rect:[0.0000,0.0000,1.0000,1.0000],bg:'#504d4b'},
+ skyisle:{file:'art/skyisle.webp',rect:[0.0000,0.0000,1.0000,1.0000],bg:'#a1c3a2'},
+ dune:{file:'art/dune.webp',rect:[0.0000,0.0000,1.0000,1.0000],bg:'#e3a455'},
+ mushroom:{file:'art/mushroom.webp',rect:[0.0000,0.0000,1.0000,1.0000],bg:'#0c4048'}
 };
 const TDData={T,ENDLESS,ENDLESS_INFO,ENDLESS_MEDALS,makeEndless,VANTAGE_TYPES,VANTAGE_ROAD,VANTAGE_HIGH,WORLD_MAP,ALTAR,legacyTotal,SOLDIER_POWER,MAP_ART,legacyScale,unitStats,RANGED_INTERVAL,RANGED_POWER,MELEE_INTERVAL,MELEE_POWER,GATE_GAP:2,seeded,LEGACIES,legacyOffer,legacyCounts,typicalLegacy,MELEE_GAP:5,SKILLS,UNITS,HERO_ORDER,SOLDIER_ORDER,RANK_COST,RANK_STAT,RANK_GUARD,REFUND,WITHDRAW_CD,DOWN_CD,ENGAGE_SLOW,MONSTERS,MODEL_TRAITS,MOVE_SPEED,ELEMENT_ICON,SCENES,MAPS,CHAPTERS,BOSSES,BLESSINGS};
 if(typeof module!=='undefined'&&module.exports)module.exports=TDData;else root.TDData=TDData;

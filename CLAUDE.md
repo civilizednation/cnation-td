@@ -334,6 +334,13 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
 - `docs/SECRET-LAYOUTS.md` (owner: keep road/pedestal positions written down): every unreleased secret map's road segments, gate, crystal,
   water/slow cells and pedestals as cells and image % of the guide frame, plus an English position block for prompts. Regenerate with
   `python3 tools/layout-text.py --pending > docs/SECRET-LAYOUTS.md` after moving anything (after make-guides).
+- All eight remaining secret maps are STAGED (owner sent the paintings; release one at a time on request): art/<id>.webp + MAP_ART installed
+  (frost/inferno auto frame, the rest `fit-art.py --full` = whole image), originals in art/pending, pedestals moved to the paintings
+  (dragon (2,11)→(2,13), mushroom (8,9)→(8,8), skyisle earlier), `ENDLESS_INFO[id].hp` tuned with the expert bot against city (17.9–18.4
+  waves): frost 1.16, inferno .97, skyisle 1.2, clock 1.34, mushroom 1.29, dragon .96, ghostship 1.3, dune 1.07 (±1.5 waves noise).
+  `preloadArt` skips paintings of maps in no chapter / ENDLESS.maps / ENDLESS.secret. RELEASE = `python3 tools/release-secret.py <id>…`
+  (secret list, `added`, version bump everywhere, both revisions files, fonts, BATTLEFIELDS.md, SECRET-LAYOUTS.md, i18n check), then a
+  CLAUDE.md line, commit, merge. `window.TD.startEndless(null,id)` starts a run on any map for browser checks (?dev).
 - Self-crossing roads (clock): monsters follow `e.dist` along the waypoints, so crossings never confuse their route. Each road tile keeps
   `pd[p]` (first pass, used by screen/bot placement) and `pds[p]` = every distance at which path p passes it; melee holding (`inZone`),
   암습 (`behind`, nearest pass) and `roadGap` use `pds`, so a melee hero on clock's crossing (4,3) holds monsters on both passes (before

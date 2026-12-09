@@ -57,7 +57,7 @@ function artDone(){loading.end('boot');artOK=true;app.classList.remove('artwait'
 function waitArt(src){const token=++artToken;artOK=false;app.classList.add('artwait');loading.begin('art');const done=()=>{if(token!==artToken)return;loading.end('art');artDone();};
  artImg.onload=()=>{(artImg.decode?artImg.decode():Promise.resolve()).catch(()=>{}).then(done);};artImg.onerror=done;artImg.src=src;}
 // Once the first painting is up, fetch the others quietly so later maps, the world map and the altar open at once.
-let preloaded=false;function preloadArt(){if(preloaded)return;preloaded=true;setTimeout(()=>{const files=[...Object.values(D.MAP_ART).map(a=>a.file),D.WORLD_MAP.file,D.ALTAR&&D.ALTAR.file].filter(Boolean);
+let preloaded=false;function preloadArt(){if(preloaded)return;preloaded=true;setTimeout(()=>{const live=new Set([...D.CHAPTERS.map(c=>c.map),...D.ENDLESS.maps,...D.ENDLESS.secret]),files=[...Object.entries(D.MAP_ART).filter(([id])=>live.has(id)).map(([,a])=>a.file),D.WORLD_MAP.file,D.ALTAR&&D.ALTAR.file].filter(Boolean);
  files.forEach((f,i)=>setTimeout(()=>{loadImg(f+'?v='+GAME_VERSION);},i*250));},1200);}
 function placeArt(){if(!art||!S)return;const {fw,fh}=artFrame(S.map),[u0,v0,u1,v1]=art.rect||[0,0,1,1],w=fw*pxU/(u1-u0),h=fh*pxU/(v1-v0);
  Object.assign(artImg.style,{width:w+'px',height:h+'px',left:(vw/2-fw*pxU/2-u0*w)+'px',top:(vh/2-fh*pxU/2-v0*h)+'px'});}
@@ -1304,5 +1304,5 @@ function showRevisions(){if($('#revisionsView'))return;const view=document.creat
  const close=()=>{view.remove();window.removeEventListener('message',onMessage);document.removeEventListener('keydown',onKey);},onKey=e=>{if(e.key==='Escape')close();},
   onMessage=e=>{if(e.origin===location.origin&&e.data==='td:close-revisions')close();};
  document.addEventListener('keydown',onKey);window.addEventListener('message',onMessage);$('#closeRevisions').onclick=close;}
-window.TD={bgm,closeModal,showCard,guardianCheck,get sim(){return S;},get objs(){return objs;},startChapter,renderGuide,version:GAME_VERSION,proj:(x,y,h)=>proj(x,y,h)};
+window.TD={bgm,closeModal,showCard,guardianCheck,startEndless,get sim(){return S;},get objs(){return objs;},startChapter,renderGuide,version:GAME_VERSION,proj:(x,y,h)=>proj(x,y,h)};
 })();
