@@ -199,7 +199,11 @@ const SCENES={
  crystal:{land:0x829a94,alt:0x748d88,high:0xb4c8c0,road:0xb9c7bb,tree:[0x4f8f8a,0x86d6cc],water:0x1c6470,sky:0xc0d9d2,rock:0x9db5ad,cliff:0x64817f,accent:0x8be3dd,prop:'crystal',slow:0x5f8580},
  tower:{land:0x6d7180,alt:0x626676,high:0x9a9eae,road:0xa7a5ab,tree:[0x474d66,0x6a7092],water:0x23365f,sky:0xb6bacc,rock:0x8a8e9e,cliff:0x4f5367,accent:0xb698df,prop:'spire',slow:0x56596b},
  wall:{land:0xa4a19a,alt:0x97948d,high:0xcdcac0,road:0xddd0b1,tree:[0x6f7d6c,0x8fa08a],water:0x2a5a6e,sky:0xd5d3ca,rock:0xb8b5ac,cliff:0x7c7f7d,accent:0xe5c391,prop:'house',slow:0x8f8c84},
- core:{land:0x698e8d,alt:0x5c8281,high:0xa2c2bc,road:0xa9c4bd,tree:[0x3f8f96,0x8ff0e0],water:0x135a66,sky:0xb4dad5,rock:0x8fb3ae,cliff:0x456b75,accent:0xb3f3df,prop:'crystal',slow:0x4d7a7c}
+ core:{land:0x698e8d,alt:0x5c8281,high:0xa2c2bc,road:0xa9c4bd,tree:[0x3f8f96,0x8ff0e0],water:0x135a66,sky:0xb4dad5,rock:0x8fb3ae,cliff:0x456b75,accent:0xb3f3df,prop:'crystal',slow:0x4d7a7c},
+ // 무한 모드 시크릿 전장 (1.9.6~): procedural fallback colours only — each is meant to be shown with its painting
+ space:{land:0x3b3f6b,alt:0x34385f,high:0x8d93c9,road:0xb9b3d8,tree:[0x5a4f9a,0x9f8ff0],water:0x0b0d22,sky:0x2a2d52,rock:0x6d70a0,cliff:0x45487a,accent:0xd9c8ff,prop:'crystal',slow:0x6f5fb0},
+ sea:{land:0x4f8f93,alt:0x46858a,high:0xa8d0c8,road:0xd9cfae,tree:[0x2f7a6a,0xe08a8a],water:0x0f3b5c,sky:0x7fc0c8,rock:0x7fa8a6,cliff:0x3d6f78,accent:0x9ff0e0,prop:'ruin',slow:0x3f7a5a},
+ desk:{land:0xa77b52,alt:0x9c7149,high:0xe8dcc0,road:0xf0e6cf,tree:[0x6f8a4f,0xc0a060],water:0x1d2440,sky:0xd8c0a0,rock:0xb89670,cliff:0x7a5636,accent:0xffd77a,prop:'house',slow:0xd99a3a}
 };
 const MAPS={
  prologue:{scene:'ruin',seed:11,w:9,h:9,paths:[[[1,-1],[1,1],[7,1],[7,4],[1,4],[1,7],[5,7],[5,9]]],
@@ -221,7 +225,14 @@ const MAPS={
  capital:{scene:'wall',seed:97,paths:[[[0,-1],[0,3],[3,3],[3,6],[6,6],[6,9],[2,9],[2,12],[6,12],[6,14]],[[8,-1],[8,3],[6,3],[6,6],[6,9],[2,9],[2,12],[6,12],[6,14]]],
   rivers:[{row:10,from:4,to:8}],noHigh:[[7,5],[2,4]],high:8,highAt:[[6,1],[1,2],[7,6],[2,7],[6,11],[1,12]],forest:4,cliff:3,prop:7,rock:3},
  core:{scene:'core',seed:101,paths:[[[4,-1],[4,1],[1,1],[1,3],[7,3],[7,6],[1,6],[1,9],[7,9],[7,12],[4,12],[4,14]]],
-  slow:[{path:0,from:16,to:19,type:'swamp'}],lakes:[[4,7.6,1.1],[8,0,1.2]],noHigh:[[6,11],[2,7]],high:8,highAt:[[2,2],[8,2],[5,5],[0,7],[8,9],[4,11]],forest:7,cliff:3,prop:7,rock:3}
+  slow:[{path:0,from:16,to:19,type:'swamp'}],lakes:[[4,7.6,1.1],[8,0,1.2]],noHigh:[[6,11],[2,7]],high:8,highAt:[[2,2],[8,2],[5,5],[0,7],[8,9],[4,11]],forest:7,cliff:3,prop:7,rock:3},
+ // 무한 모드 시크릿 전장 (1.9.6~, docs/ENDLESS-MAPS.md). Not in ENDLESS.secret until its painting is in.
+ starsea:{name:T('별바다 회랑'),scene:'space',seed:131,paths:[[[-1,1],[4,1],[4,3],[7,3],[7,6],[1,6],[1,9],[7,9],[7,12],[1,12],[1,14]],[[9,1],[4,1],[4,3],[7,3],[7,6],[1,6],[1,9],[7,9],[7,12],[1,12],[1,14]]],
+  slow:[{path:0,from:21,to:24,type:'swamp'}],lakes:[[1.5,3.5,1.1],[6.5,13.3,1]],high:8,highAt:[[6,2],[4,4],[0,8],[6,8],[3,11],[8,11]],forest:5,cliff:3,prop:5,rock:4},
+ abyss:{name:T('가라앉은 신전'),scene:'sea',seed:149,paths:[[[2,-1],[2,1],[7,1],[7,4],[1,4],[1,7],[7,7],[7,10],[1,10],[1,13],[4,13],[4,14]]],
+  rivers:[{col:4,from:0,to:11}],slow:[{path:0,from:21,to:23,type:'swamp'}],high:8,highAt:[[2,2],[6,3],[2,6],[6,8],[2,11],[6,11]],forest:7,cliff:3,prop:5,rock:4},
+ desk:{name:T('거인의 책상'),scene:'desk',seed:163,paths:[[[8,-1],[8,1],[1,1],[1,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]],[[-1,2],[1,2],[1,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]]],
+  slow:[{path:0,from:30,to:32,type:'sand'}],lakes:[[4,2.5,1]],high:8,highAt:[[6,2],[2,3],[4,5],[0,8],[7,8],[5,12]],forest:4,cliff:3,prop:7,rock:3}
 };
 
 // ── Bosses (battle 10 of each chapter) ──────────────────────────────────────────────────────────────
@@ -340,6 +351,11 @@ const CHAPTERS=CHAPTER_DEFS.map(buildChapter);
 const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.env[k]:undefined;return v!=null&&v!==''?+v:d;};
 // maps: always open (1.9.5, owner: endless is open from the start, the player picks the battlefield); secret: endless-only battlefields that
 // open when the story's final chapter is cleared (none yet — add map ids here as they are painted)
+// info: one line per battlefield for the choice screen; added = the version a secret battlefield arrived in (newest first on the screen)
+const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도')},ruins:{blurb:T('폭포와 물길이 흐르는 정글 유적의 긴 굽잇길')},core:{blurb:T('수정 동굴 깊은 곳, 아르카 코어로 내려가는 길')},
+ starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.6'},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.6'},
+ desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.6'}};
+const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
 const ENDLESS={maps:['city','ruins','core'],secret:[],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
  // gold (1.9.2, owner: late runs ended with 10,000+ unspent; cheap early ranks, steep late ones): rank-ups × rankMul[rank reached − 2]
@@ -448,6 +464,6 @@ const MAP_ART={
  capital:{file:'art/capital.webp',rect:[-0.0083,-0.0399,1.0017,0.9707],bg:'#593c34'},
  core:{file:'art/core.webp',rect:[0.0000,0.0000,1.0000,1.0005],bg:'#262d43'}
 };
-const TDData={T,ENDLESS,makeEndless,VANTAGE_TYPES,VANTAGE_ROAD,VANTAGE_HIGH,WORLD_MAP,ALTAR,legacyTotal,SOLDIER_POWER,MAP_ART,legacyScale,unitStats,RANGED_INTERVAL,RANGED_POWER,MELEE_INTERVAL,MELEE_POWER,GATE_GAP:2,seeded,LEGACIES,legacyOffer,legacyCounts,typicalLegacy,MELEE_GAP:5,SKILLS,UNITS,HERO_ORDER,SOLDIER_ORDER,RANK_COST,RANK_STAT,RANK_GUARD,REFUND,WITHDRAW_CD,DOWN_CD,ENGAGE_SLOW,MONSTERS,MODEL_TRAITS,MOVE_SPEED,ELEMENT_ICON,SCENES,MAPS,CHAPTERS,BOSSES,BLESSINGS};
+const TDData={T,ENDLESS,ENDLESS_INFO,ENDLESS_MEDALS,makeEndless,VANTAGE_TYPES,VANTAGE_ROAD,VANTAGE_HIGH,WORLD_MAP,ALTAR,legacyTotal,SOLDIER_POWER,MAP_ART,legacyScale,unitStats,RANGED_INTERVAL,RANGED_POWER,MELEE_INTERVAL,MELEE_POWER,GATE_GAP:2,seeded,LEGACIES,legacyOffer,legacyCounts,typicalLegacy,MELEE_GAP:5,SKILLS,UNITS,HERO_ORDER,SOLDIER_ORDER,RANK_COST,RANK_STAT,RANK_GUARD,REFUND,WITHDRAW_CD,DOWN_CD,ENGAGE_SLOW,MONSTERS,MODEL_TRAITS,MOVE_SPEED,ELEMENT_ICON,SCENES,MAPS,CHAPTERS,BOSSES,BLESSINGS};
 if(typeof module!=='undefined'&&module.exports)module.exports=TDData;else root.TDData=TDData;
 })(typeof window!=='undefined'?window:globalThis);

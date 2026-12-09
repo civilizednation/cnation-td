@@ -305,7 +305,14 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   painted map art) → `endlessMapView(map)` (that map's TOP 5, continue / new run / 출발; one run at a time — starting elsewhere confirms ending the
   current run with a record). Base maps `ENDLESS.maps` (city, ruins, core) are always open; `ENDLESS.secret` (endless-only battlefields, none yet)
   open when the story FINAL is cleared (`secretOpen()`, or ?dev) and show a locked card until then. TOP 5 per map in `cnation-td-endless-top-v2`
-  = {map:[records]}, migrated once from the 1.9.0 list `cnation-td-endless-top-v1`. Next: the owner picks new battlefield ideas to paint.
+  = {map:[records]}, migrated once from the 1.9.0 list `cnation-td-endless-top-v1`.
+- Secret battlefields (1.9.6, docs/ENDLESS-MAPS.md = layouts, painting prompts, how to add one): first three `starsea` (우주), `abyss` (해저),
+  `desk` (거인의 책상) are in `MAPS` + `SCENES.space/sea/desk` with guides in art/guides; each goes into `ENDLESS.secret` only when its painting
+  is in. Owner: the road from gate to crystal must be long (≥35 tiles, whole 9×14 field) — short roads make mid/late waves dull. The other
+  eight ideas (설원, 지옥, 하늘섬, 시계탑, 사막, 버섯숲, 용의 무덤, 유령선) come later. `renderGuide` takes a map id for endless-only maps.
+  New-battlefield feel (owner, 1.9.6): `ENDLESS_INFO` {blurb, added} per battlefield; unseen open secret maps wear NEW (title button, card),
+  a one-time 「새 전장 도착!」 window (`endlessNews`), secret maps sorted newest first; 정복 메달 per battlefield = best wave ≥ 10/20/30
+  (`ENDLESS_MEDALS`, MEDAL key {map:wave}, set in `endlessAdd`). Keys: endless-seen-v1, endless-news-v1, endless-medal-v1.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
 - Developer mode: since 1.7.57 (end of the FINAL BALANCE PASS) hidden from the title; it shows only with `?dev` in the URL — start any chapter, instant win and +500 gold from the in-game menu.
 - Final balance (1.7.57, from docs/PLAYTEST-FINAL.md + docs/survey-1.7.57.txt): `FINAL_HP` .44 (last battle −20%), FINAL boss diff −10% more; boss HP −20% 서장, −10% 2–3장, −5% 1장 (1.7.58, owner: −10% made 1장 expert ★3 90% vs 67% when the owner called it 딱 좋음; −5% measured 73%) (offsets the 1.7.53 escort the owner had not met); 4–8장 unchanged. Clear page 결산 shows 「🛡 든든한 방패」 (`tankLine`: top 2 melee heroes by `S.stats.taken`, with `S.stats.held` engagements).

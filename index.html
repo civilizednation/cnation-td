@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="cnation TD">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=64") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:118%}
-@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=64") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:104%}
+@font-face{font-family:"Stylish";src:url("fonts/stylish.woff2?v=65") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:118%}
+@font-face{font-family:"Gowun Dodum";src:url("fonts/gowun-dodum.woff2?v=65") format("woff2");font-weight:400;font-style:normal;font-display:swap;size-adjust:104%}
 :root{--font-display:"Stylish",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-body:"Gowun Dodum",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--bg:#16282d;--panel:#1f373d;--panel2:#284850;--line:#3c636b;--ink:#eef4ea;--dim:#a9c0bb;--gold:#f2cf72;--good:#8fe5b4;--bad:#f08f7c;--accent:#8be1bf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--ink);font-family:var(--font-display);overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -197,13 +197,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 .etop li.me{background:rgba(164,140,255,.18);border-radius:6px}
 .etop-none{color:var(--dim);font-size:13px}
 /* 무한 모드 battlefield choice (1.9.5): painted cards, two per row; the run in progress glows; secret cards are locked until the final chapter */
-.emaps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
-.emap{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;min-height:128px;margin:0;padding:10px;border-radius:14px;border:1px solid rgba(190,170,255,.55);background-size:cover;background-position:center 40%;color:#fff;text-align:left;font:inherit;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.emaps{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:12px 0 12px}
+.emap{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;min-height:128px;margin:0;overflow:visible;padding:10px;border-radius:14px;border:1px solid rgba(190,170,255,.55);background-size:cover;background-position:center 40%;color:#fff;text-align:left;font:inherit;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .emap b{font-size:17px;font-weight:400;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8)}
 .emap small{font-family:var(--font-body);font-size:12px;color:#e6e0ff;text-shadow:0 1px 2px #000}
 .emap.here{border:2px solid #ffd77a;box-shadow:0 0 14px rgba(255,210,110,.5),0 4px 12px rgba(0,0,0,.35)}.emap.here small{color:#ffe3a0}
 .emap.lock{justify-content:center;align-items:center;text-align:center;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,rgba(255,255,255,.08) 10px 20px),#1a1d2b;border-style:dashed;border-color:rgba(200,200,220,.35);color:rgba(230,232,240,.75)}
 .emap.lock small{color:rgba(220,224,235,.6)}
+/* 1.9.6: NEW ribbon on new battlefields and the title button, medal row (🥉 10 · 🥈 20 · 🥇 30 웨이브; dim until earned) */
+.enew{position:absolute;top:-9px;right:8px;z-index:1;font-style:normal;font-family:var(--font-body);font-size:11px;font-weight:700;letter-spacing:.06em;color:#2a1600;background:linear-gradient(#ffe9a6,#ffb84a);border-radius:999px;padding:2px 8px;box-shadow:0 0 10px rgba(255,190,80,.75);animation:enewPulse 1.6s ease-in-out infinite}
+@keyframes enewPulse{50%{box-shadow:0 0 18px rgba(255,200,90,1);transform:scale(1.06)}}
+.tbtn.endless{position:relative}.tbtn.endless .enew{top:-9px;right:10px}
+.emap.new{border:2px solid #ffcf6a;box-shadow:0 0 16px rgba(255,200,100,.55),0 4px 12px rgba(0,0,0,.35)}
+.emed{display:flex;gap:2px;font-size:13px;line-height:1}.emed i{font-style:normal;filter:grayscale(1) brightness(.55);opacity:.55}.emed i.on{filter:none;opacity:1}
+.emedal{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim)}
+#modal.news h2{color:#ffd77a}
 #modal.endless .escore{margin:2px 0 6px;font-size:34px;color:#e7dcff;text-shadow:0 0 12px rgba(160,130,255,.5)}#modal.endless .escore small{font-size:15px;margin-left:3px}
 #modal.endless .ename{display:block;margin-top:12px;font-size:15px}#modal.endless .ename input{display:block;width:100%;box-sizing:border-box;height:52px;margin-top:6px;padding:0 12px;border-radius:12px;border:2px solid #a48cff;background:var(--panel2);color:var(--ink);font-family:var(--font-body);font-size:19px;text-align:center;outline:none}
 #modal.cards .sheet{border-color:#8fd8ff}#modal.cards.t-high .sheet{border-color:#c6a8ff}#modal.cards.t-rare .sheet{border-color:var(--gold);box-shadow:0 0 24px rgba(255,205,110,.35)}
@@ -418,11 +426,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/lang-en.js?v=1.9.5"></script>
-<script src="js/data.js?v=1.9.5"></script>
-<script src="js/sim.js?v=1.9.5"></script>
-<script src="js/models.js?v=1.9.5"></script>
-<script src="js/game.js?v=1.9.5"></script>
+<script src="js/lang-en.js?v=1.9.6"></script>
+<script src="js/data.js?v=1.9.6"></script>
+<script src="js/sim.js?v=1.9.6"></script>
+<script src="js/models.js?v=1.9.6"></script>
+<script src="js/game.js?v=1.9.6"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

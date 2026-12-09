@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.5',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.6',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -151,7 +151,7 @@ function buildTerrain(noArt){disposeGroup(terrainGroup);animated=[];const map=S.
  water=M.makeWaterSurface(waterPlaces);if(water)terrainGroup.add(water);}
 // Guide picture for painting a background (tools/make-guides.js): the map's 3D terrain without characters or markers,
 // seen from the game camera over the artFrame, 1080×1920.
-function renderGuide(index){S=createSim({chapter:index,seed:1});clearObjects();buildTerrain(true);const {fw,fh}=artFrame(S.map),W=1080,H=1920;
+function renderGuide(index){S=typeof index==='string'?createSim({endless:{seed:1,map:index},seed:1}):createSim({chapter:index,seed:1});clearObjects();buildTerrain(true);const {fw,fh}=artFrame(S.map),W=1080,H=1920;
  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.outputColorSpace=THREE.SRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.setPixelRatio(1);r.setSize(W,H,false);
  const cam=new THREE.OrthographicCamera(-fw/2,fw/2,fh/2,-fh/2,.1,200);cam.position.set(0,60*SIN,tz+60*COS);cam.lookAt(0,0,tz);cam.updateProjectionMatrix();
  unitGroup.visible=false;for(const f of animated)f(0);r.render(scene,cam);unitGroup.visible=true;const url=r.domElement.toDataURL('image/png');r.dispose();
@@ -705,7 +705,7 @@ function showTitle(){closeWorld();closeAltar();demo.stop();S=null;clearObjects()
   <div class="tmenu">${(()=>{const fresh=!save&&!stars&&!Object.keys(legacyPicks()).length,map=T`🗺 모험 지도<small>${next?T`다음 · ${next.label} ${next.name}`:T('모든 장 클리어')}${stars?` · ★ ${stars}/${D.CHAPTERS.length*3}`:''}</small>`;
      return save?T`<button class="tbtn main" data-a="continue">▶ 전투 계속하기<small>${D.CHAPTERS[save.chapter].label} ${D.CHAPTERS[save.chapter].name} · 전투 ${save.battle+1}/${D.CHAPTERS[save.chapter].battles.length}부터</small></button><button class="tbtn alt" data-a="start">${map}</button>`
       :fresh?T`<button class="tbtn main" data-a="first">⚔ 모험 시작<small>PROLOGUE · ${D.CHAPTERS[0].name}</small></button>`:`<button class="tbtn main" data-a="start">${map}</button>`;})()}
-   ${(()=>{const es=endlessSave(),best=endlessBest();return `<button class="tbtn endless" data-a="endless">${T('♾ 무한 모드')}<small>${es?T`웨이브 ${es.battle+1} 진행 중 · ${endlessMapName(es.endless.map)}`:best?T`최고 ${fmtN(best.score)}점 · 웨이브 ${best.wave}`:T('끝없는 아르카')}</small></button>`;})()}
+   ${(()=>{const es=endlessSave(),best=endlessBest();const nu=endlessMaps().some(endlessNew);return `<button class="tbtn endless" data-a="endless">${T('♾ 무한 모드')}${nu?T('<em class="enew">NEW 전장</em>'):''}<small>${es?T`웨이브 ${es.battle+1} 진행 중 · ${endlessMapName(es.endless.map)}`:best?T`최고 ${fmtN(best.score)}점 · 웨이브 ${best.wave}`:T('끝없는 아르카')}</small></button>`;})()}
    <div class="trow"><button data-a="load" ${any?'':'disabled'}>${icon('load')}<span>저장 슬롯</span></button><button data-a="sound">${icon('sound')}<span>소리</span></button><button data-a="help">${icon('help')}<span>게임 방법</span></button></div>
    <div class="tfoot">${/[?&]dev\b/.test(location.search)?T('<button class="dev" data-a="dev">개발자 모드</button>'):''}<span class="verbar">ver.${GAME_VERSION} (<a href="revisions.html">rev. history</a>)</span></div></div>`,'title');langSwitch(m);const rv=m.querySelector('.verbar a');if(rv)rv.onclick=e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();sfx('ui_tap');showRevisions();};
  const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=()=>{sfx('ui_tap');f();};};
@@ -726,7 +726,17 @@ function startChapter(index,snapshot){demo.stop();eraOK=!devMode&&eraFor(index);
 const ENDLESS_KEY='cnation-td-endless-v1',ENDLESS_TOP_KEY='cnation-td-endless-top-v2',ENDLESS_TOP_OLD='cnation-td-endless-top-v1',ENDLESS_NAME_KEY='cnation-td-endless-name-v1',ENDLESS_TOPN=5;
 const fmtN=n=>Math.round(n||0).toLocaleString('en-US');
 const secretOpen=()=>!!cleared().final||/[?&]dev\b/.test(location.search);
-const endlessMaps=()=>D.ENDLESS.maps.concat(secretOpen()?D.ENDLESS.secret:[]);
+const endlessMaps=()=>D.ENDLESS.maps.concat(secretOpen()?D.ENDLESS.secret.slice().sort((a,b)=>verNum((D.ENDLESS_INFO[b]||{}).added)-verNum((D.ENDLESS_INFO[a]||{}).added)):[]);
+// New battlefields (1.9.6): a secret battlefield the player has not opened yet wears NEW (title button, card); the first visit after new ones
+// arrive shows 「새 전장 도착」 once (NEWS key). Medals per battlefield = best wave reached (MEDAL key {map:wave}), kept apart from the TOP 5.
+const ENDLESS_SEEN_KEY='cnation-td-endless-seen-v1',ENDLESS_NEWS_KEY='cnation-td-endless-news-v1',ENDLESS_MEDAL_KEY='cnation-td-endless-medal-v1';
+const verNum=v=>(v||'0').split('.').reduce((a,n)=>a*1000+(+n||0),0);
+const endlessNew=id=>D.ENDLESS.secret.includes(id)&&secretOpen()&&!loadJSON(ENDLESS_SEEN_KEY,[]).includes(id);
+const endlessSeen=id=>{const a=loadJSON(ENDLESS_SEEN_KEY,[]);if(!a.includes(id)){a.push(id);saveJSON(ENDLESS_SEEN_KEY,a);}};
+function endlessMedalWaves(){let m=loadJSON(ENDLESS_MEDAL_KEY,null);if(!m){m={};for(const [k,top] of Object.entries(endlessTops()))m[k]=Math.max(0,...top.map(r=>r.wave||0));saveJSON(ENDLESS_MEDAL_KEY,m);}return m;}
+const medalCount=wave=>D.ENDLESS_MEDALS.filter(w=>wave>=w).length;
+const MEDAL_ICON=['🥉','🥈','🥇'];
+const medalRow=id=>{const n=medalCount(endlessMedalWaves()[id]||0);return `<span class="emed">${MEDAL_ICON.map((m,i)=>`<i class="${i<n?'on':''}">${m}</i>`).join('')}</span>`;};
 const endlessSave=()=>{const s=loadJSON(ENDLESS_KEY,null);return s&&s.v===2&&s.endless?s:null;};
 const byScore=(a,b)=>b.score-a.score||b.wave-a.wave;
 function endlessTops(){let t=loadJSON(ENDLESS_TOP_KEY,null);
@@ -741,20 +751,23 @@ function endlessTopHTML(top,mark){if(!top.length)return T('<p class="etop-none">
 function endlessRecord(src){const st=src.stats||{},dealt=st.dealt||{},mvp=Object.entries(dealt).filter(([k])=>D.UNITS[k]&&D.UNITS[k].kind==='hero').sort((a,b)=>b[1]-a[1])[0];
  return {score:Math.round(src.score||0),wave:(src.battle||0)+1,lap:Math.floor((src.battle||0)/20)+1,kills:src.kills||0,time:Math.round(st.time||0),date:new Date().toISOString().slice(0,10),
   map:typeof src.endless==='object'?src.endless.map:src.chapter.map,mvp:mvp?mvp[0]:null,units:(src.units||[]).map(u=>[u.def,u.rank]),legacy:{...(src.legacy||{})},picks:(src.picks||[]).length,name:loadJSON(ENDLESS_NAME_KEY,'')||loadJSON(GUARD_KEY,{}).name||''};}
-function endlessAdd(rec){const t=endlessTops(),top=(t[rec.map]=t[rec.map]||[]);top.push(rec);top.sort(byScore);const rank=top.indexOf(rec)+1;t[rec.map]=top.slice(0,ENDLESS_TOPN);saveJSON(ENDLESS_TOP_KEY,t);return rank<=ENDLESS_TOPN?rank:0;}
+function endlessAdd(rec){const mw=endlessMedalWaves();if((rec.wave||0)>(mw[rec.map]||0)){mw[rec.map]=rec.wave;saveJSON(ENDLESS_MEDAL_KEY,mw);}const t=endlessTops(),top=(t[rec.map]=t[rec.map]||[]);top.push(rec);top.sort(byScore);const rank=top.indexOf(rec)+1;t[rec.map]=top.slice(0,ENDLESS_TOPN);saveJSON(ENDLESS_TOP_KEY,t);return rank<=ENDLESS_TOPN?rank:0;}
 const endlessEnd=es=>{endlessAdd(endlessRecord(es));try{localStorage.removeItem(ENDLESS_KEY);}catch(e){}};
 // Battlefield choice: one painted card per battlefield (best record, run in progress), locked secret cards until the final chapter.
 function endlessHome(){const es=endlessSave(),open=secretOpen();
- const card=id=>{const art=D.MAP_ART[id],best=endlessTop(id)[0],here=es&&es.endless.map===id;
-  return `<button class="emap${here?' here':''}" data-map="${id}" style="${art?`background-image:linear-gradient(rgba(8,10,20,.15),rgba(8,10,20,.78)),url(${art.file});background-color:${art.bg}`:''}"><b>${endlessMapName(id)}</b>`
-   +`<small>${here?T`▶ 진행 중 · 웨이브 ${es.battle+1}`:best?T`최고 ${fmtN(best.score)}점 · 웨이브 ${best.wave}`:T('기록 없음')}</small></button>`;};
- const secret=!open?T`<div class="emap lock"><b>🔒 시크릿 전장</b><small>스토리 최종장을 클리어하면 열립니다</small></div>`:!D.ENDLESS.secret.length?T`<div class="emap lock"><b>✦ 시크릿 전장</b><small>새 전장을 준비하고 있습니다</small></div>`:'';
+ // 「새 전장 도착」: once for each batch of secret battlefields the player has not been told about
+ if(open){const told=loadJSON(ENDLESS_NEWS_KEY,[]),fresh=D.ENDLESS.secret.filter(id=>!told.includes(id)&&endlessNew(id));if(fresh.length){saveJSON(ENDLESS_NEWS_KEY,told.concat(fresh));endlessNews(fresh);return;}}
+ const card=id=>{const art=D.MAP_ART[id],best=endlessTop(id)[0],here=es&&es.endless.map===id,nu=endlessNew(id);
+  return `<button class="emap${here?' here':''}${nu?' new':''}" data-map="${id}" style="${art?`background-image:linear-gradient(rgba(8,10,20,.15),rgba(8,10,20,.78)),url(${art.file});background-color:${art.bg}`:''}"><b>${endlessMapName(id)}</b>`
+   +`<small>${here?T`▶ 진행 중 · 웨이브 ${es.battle+1}`:best?T`최고 ${fmtN(best.score)}점 · 웨이브 ${best.wave}`:nu?T('첫 기록에 도전하세요'):T('기록 없음')}</small>${medalRow(id)}${nu?'<em class="enew">NEW</em>':''}</button>`;};
+ const secret=!open?(D.ENDLESS.secret.length?T`<div class="emap lock"><b>🔒 시크릿 전장 ${D.ENDLESS.secret.length}곳</b><small>스토리 최종장을 클리어하면 열립니다</small></div>`:T`<div class="emap lock"><b>🔒 시크릿 전장</b><small>스토리 최종장을 클리어하면 열립니다</small></div>`):!D.ENDLESS.secret.length?T`<div class="emap lock"><b>✦ 시크릿 전장</b><small>새 전장을 준비하고 있습니다</small></div>`:'';
  const m=modal(T`<p class="sub">ENDLESS</p><h2>♾ 무한 모드</h2><p class="scope">끝없는 아르카 · 카일과 리아로 출발해 웨이브마다 카드 한 장으로 부대를 키웁니다. 2웨이브마다 보스, 20웨이브에서 첫 바퀴의 마지막 보스.</p><p class="sub etop-h">전장 선택 · 전장마다 TOP 5</p>`
   +`<div class="emaps">${endlessMaps().map(card).join('')}${secret}</div>`+T`<button data-a="back">돌아가기</button>`,'endless');
  m.querySelector('[data-a=back]').onclick=()=>{sfx('ui_tap');showTitle();};
  m.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{sfx('ui_tap');endlessMapView(b.dataset.map);});}
-function endlessMapView(map){const es=endlessSave(),here=es&&es.endless.map===map,other=es&&!here;
- const m=modal(T`<p class="sub">ENDLESS</p><h2>♾ ${endlessMapName(map)}</h2><p class="sub etop-h">TOP 5 · 이 기기</p>`+endlessTopHTML(endlessTop(map))
+function endlessMapView(map){const es=endlessSave(),here=es&&es.endless.map===map,other=es&&!here,nu=endlessNew(map),info=D.ENDLESS_INFO[map]||{},mw=endlessMedalWaves()[map]||0,nextM=D.ENDLESS_MEDALS.find(w=>mw<w);endlessSeen(map);
+ const m=modal(T`<p class="sub">${nu?'NEW · ':''}ENDLESS</p><h2>♾ ${endlessMapName(map)}</h2>`+(info.blurb?`<p class="scope">${info.blurb}</p>`:'')
+  +`<p class="emedal">${medalRow(map)} ${nextM?T`다음 메달 · 웨이브 ${nextM}`:T('전장 정복 완료!')}${mw?T` · 최고 웨이브 ${mw}`:''}</p>`+T`<p class="sub etop-h">TOP 5 · 이 기기</p>`+endlessTopHTML(endlessTop(map))
   +(here?T`<button class="primary" data-a="cont">▶ 이어하기<small>웨이브 ${es.battle+1} · ♥${es.life} · ${fmtN(es.score)}점</small></button><button data-a="new">⟲ 새로 시작</button>`
    :T`<button class="primary" data-a="new">♾ 출발</button>`)+T`<button data-a="back">전장 선택</button>`,'endless');
  const on=(a,f)=>{const b=m.querySelector(`[data-a=${a}]`);if(b)b.onclick=()=>{sfx('ui_tap');f();};};
@@ -762,6 +775,11 @@ function endlessMapView(map){const es=endlessSave(),here=es&&es.endless.map===ma
  on('new',()=>{if(!es){closeModal();startEndless(null,map);return;}
   const c=modal(T`<p class="sub">ENDLESS</p><h2>새로 시작할까요?</h2><p>${other?T`${endlessMapName(es.endless.map)}에서 진행 중인 판`:T('진행 중인 판')}(웨이브 ${es.battle+1}, 점수 ${fmtN(es.score)})을 끝내고 기록으로 남깁니다.</p><button class="primary" data-a="ok">기록 남기고 새로 시작</button><button data-a="no">취소</button>`,'endless');
   c.querySelector('[data-a=ok]').onclick=()=>{sfx('ui_tap');endlessEnd(es);closeModal();startEndless(null,map);};c.querySelector('[data-a=no]').onclick=()=>endlessMapView(map);});}
+function endlessNews(ids){const m=modal(T`<p class="sub">ENDLESS · NEW</p><h2>✦ 새 전장 도착!</h2><p class="scope">무한 모드에 새 전장이 열렸습니다. 첫 기록과 정복 메달에 도전해 보세요.</p>`
+  +`<div class="emaps">${ids.map(id=>{const art=D.MAP_ART[id];return `<button class="emap new" data-map="${id}" style="${art?`background-image:linear-gradient(rgba(8,10,20,.1),rgba(8,10,20,.8)),url(${art.file});background-color:${art.bg}`:''}"><b>${endlessMapName(id)}</b><small>${(D.ENDLESS_INFO[id]||{}).blurb||''}</small><em class="enew">NEW</em></button>`;}).join('')}</div>`
+  +T`<button class="primary" data-a="go">바로 도전</button><button data-a="all">전장 선택</button>`,'endless news');
+ m.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{sfx('ui_tap');endlessMapView(b.dataset.map);});
+ m.querySelector('[data-a=go]').onclick=()=>{sfx('ui_tap');endlessMapView(ids[0]);};m.querySelector('[data-a=all]').onclick=()=>{sfx('ui_tap');endlessHome();};}
 function startEndless(snapshot,map){demo.stop();eraOK=false;devMode=false;clearObjects();closePanel();closeWorld();app.classList.remove('title');selCard=null;validTiles=null;
  const seed=snapshot?snapshot.endless.seed:(Date.now()&0xffffff);S=createSim({endless:snapshot?snapshot.endless:{seed,map:map||D.ENDLESS.maps[seed%D.ENDLESS.maps.length]},snapshot,seed});ultSeen=new Set();speed=1;paused=false;hudKey='';
  resize();buildTerrain();buildDock();showPreview();saveGame();if(bgm.unlocked)loading.wait('music',bgm.load(battleTrack()),8000);bgm.play(battleTrack());
@@ -793,10 +811,11 @@ function endlessMenu(){const lg=Object.entries(S.legacy||{}).filter(([,n])=>n>0)
  on('help',()=>{const h=modal(HELP+helpTips()+T`<button class="primary">닫기</button>`,'help');h.querySelector('button').onclick=gameMenu;});on('title',()=>{closeModal();showTitle();});
  on('quit',()=>{const c=modal(T`<h2>포기할까요?</h2><p>지금 점수(${fmtN(S.score)}, 웨이브 ${S.battle+1})로 기록을 남기고 이 판을 끝냅니다.</p><button class="primary" data-a="ok">포기하고 기록 남기기</button><button data-a="no">취소</button>`);
   c.querySelector('[data-a=ok]').onclick=()=>{bgm.stop(1);endlessResult(true);enterModal();};c.querySelector('[data-a=no]').onclick=gameMenu;});}
-function endlessResult(gaveUp){const rec=endlessRecord(S);try{localStorage.removeItem(ENDLESS_KEY);}catch(e){}const prevBest=(endlessTop(rec.map)[0]||{}).score||0,rank=endlessAdd(rec),best=rec.score>prevBest;S.phase='lost';
+function endlessResult(gaveUp){const rec=endlessRecord(S);try{localStorage.removeItem(ENDLESS_KEY);}catch(e){}const prevBest=(endlessTop(rec.map)[0]||{}).score||0,prevMedal=medalCount(endlessMedalWaves()[rec.map]||0),rank=endlessAdd(rec),gotMedal=medalCount(rec.wave)>prevMedal?medalCount(rec.wave):0,best=rec.score>prevBest;S.phase='lost';
  const heroes=rec.units.filter(([d])=>D.UNITS[d].kind==='hero').map(([d,r])=>`${D.UNITS[d].name} ★${r}`).join(' · '),lg=Object.entries(rec.legacy).filter(([,n])=>n>0).map(([id,n])=>{const l=legacyInfo(id);return l?l.emoji+(n>1?'×'+n:''):'';}).join(' ');
  const m=modal(T`<p class="sub">${gaveUp?T('ENDLESS · 포기'):'GAME OVER'}</p><h2>웨이브 ${rec.wave}${rec.lap>1?T` · ${rec.lap}바퀴째`:''}</h2><p class="escore">${fmtN(rec.score)}<small>점</small></p>`
   +(best?T`<p class="scope keep">🏆 ${endlessMapName(rec.map)} 최고 기록 갱신!</p>`:rank?T`<p class="scope keep">🏆 ${endlessMapName(rec.map)} TOP 5 · ${rank}위</p>`:'')
+  +(gotMedal?T`<p class="scope keep">${MEDAL_ICON[gotMedal-1]} ${endlessMapName(rec.map)} 정복 메달 획득! (웨이브 ${D.ENDLESS_MEDALS[gotMedal-1]})</p>`:'')
   +T`<p>처치 ${fmtN(rec.kills)} · 전투 시간 ${fmtTime(rec.time)} · ${endlessMapName(rec.map)}</p>`+(rec.mvp?T`<p>MVP ${D.UNITS[rec.mvp].name}</p>`:'')+(heroes?`<p class="scope">${heroes}</p>`:'')+(lg?T`<p class="scope keep">♾ 모은 유산 ${lg}</p>`:'')
   +(rank?T`<label class="ename">기록 이름 <input maxlength="10" value="${rec.name.replace(/"/g,'')}" placeholder="이름"></label>`:'')
   +T`<button class="primary" data-a="again">다시 도전</button><button data-a="rank">순위 보기</button><button data-a="title">타이틀로</button>`,'endless');
