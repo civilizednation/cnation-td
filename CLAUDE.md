@@ -357,6 +357,11 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   the tile holds another character that fits the mover's tile. Screen: `relocIntro` (banner 「✦ 새 명당!」 + spotlight intro), `#relocBar`
   「⏸ 시간 정지」 in the strip, tap a character → `startMove` (tiles highlighted, swap tiles purple). The endless bot moves its best hero onto each new
   spot (`relocate` in tools/endless.js; NOMOVE=1 turns it off): expert 19.8 waves vs 17.9 without moving (20 runs, within noise), middle 12.3.
+- 1.9.13 (owner): heroes are always drawn on top of monsters (`renderField`: ally toon meshes on layer 1; scene drawn without them,
+  depth cleared, allies drawn again; lights and the sun's shadow camera see every layer). Field ally bars are always shown in battle at any
+  HP, always blue `ALLY_BAR_COLOR` #4fc3ff (monsters red), danger (≤30%) = white blinking frame; ★ stays above the bar (owner: rank must read
+  at a glance). Unit panel buttons are two lines (`b2(name,number)`: small name over a 14 px number; 34 px one-line while choosing the ★3
+  imprint) and the skill list has its own 「기술: …」 line.
 - 1.9.12 (owner: moving the 명당 mid-run broke focus): endless 명당 is drawn once and kept for the whole run, like a story chapter. The
   1.9.8 relocation (`vantageEvery`, `S.relocate`, `S.move`/`canMove`/`endRelocate`, `relocIntro`, `#relocBar`, `startMove`, the bot's
   `relocate`) was removed; `placeErr` (split out of canDeploy) stays.

@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.12',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.13',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -304,16 +304,18 @@ const ELF=e=>e==='ice'?'water':e,STRONG_VS={fire:T('바람 적에게 강함'),wa
 function matchup(att,tgt){const a=ELF(att),b=ELF(tgt);if(!a||!b)return 1;if((a==='light'&&b==='dark')||(a==='dark'&&b==='light'))return 1.25;const adv={fire:'wind',wind:'water',water:'fire'};return !adv[a]||!adv[b]?1:adv[a]===b?1.25:adv[b]===a?.75:1;}
 // The elements a character attacks with: basic attack, skills and 필살기.
 function unitElements(u){const d=S.defOf(u),set=new Set();if(d.element)set.add(d.element);for(const s of u.skills){const e=D.SKILLS[s.id].element;if(e)set.add(e);}if(u.ult&&D.SKILLS[u.ult].element)set.add(D.SKILLS[u.ult].element);return [...set];}
+// Panel buttons (1.9.13): a small name over a big number, so long names and costs never spill out of a button.
+const b2=(lb,vl)=>`<span class="lb">${lb}</span><span class="vl">${vl}</span>`;
 function refreshPanel(force){const u=S.units.find(v=>v.id===selUnit);if(!u){closePanel();return;}const d=S.defOf(u),cost=S.rankCost(u),choice=S.needsChoice(u),ultReady=u.ult&&u.ultCd<=0;
  const key=[u.id,u.rank,cost,S.gold>=cost,Math.round(u.hp),Math.ceil(u.ultCd),aiming,choice,S.potions,u.vantage,u.shardT>0,Object.keys(u.st).join()].join('|');if(!force&&key===panelKey)return;panelKey=key;
  const kit=u.skills.map(s=>D.SKILLS[s.id].name).join(', '),bad=Object.keys(u.st).map(k=>ST_NAME[k]).join('·');
  let btns='';
  let chRow='';if(choice&&cost!=null){const ch=d.ranks[u.rank].choice;chRow=`<div class="btns choices">${Object.keys(ch).map(k=>`<button class="primary" data-act="rank" data-choice="${k}" ${S.gold<cost?'disabled':''}>${ch[k].label} ${cost}💰<small>${STRONG_VS[k]||''}</small></button>`).join('')}</div>`;}
- else if(cost!=null)btns+=T`<button class="primary" data-act="rank" ${S.gold<cost?'disabled':''}>랭크업 ${cost}💰</button>`;
- if(u.ult)btns+=`<button class="ult" data-act="ult" ${ultReady&&S.phase==='battle'?'':'disabled'}>${aiming===u.id?T('위치 지정'):ultReady?D.SKILLS[u.ult].name+' '+S.ultElements(u).map(k=>D.ELEMENT_ICON[k]||'').join(''):D.SKILLS[u.ult].name+' '+T`${Math.ceil(u.ultCd)}초`}</button>`;
- if(S.phase==='battle')btns+=T`<button data-act="potion" ${S.potions>0?'':'disabled'}>${POTION_SVG} 물약 ${S.potions}</button>`;btns+=T`<button data-act="withdraw">철수 +${S.refundOf(u)}</button><button class="x" data-act="close">×</button>`;
+ else if(cost!=null)btns+=`<button class="primary" data-act="rank" ${S.gold<cost?'disabled':''}>${b2(T('랭크업'),cost+'💰')}</button>`;
+ if(u.ult)btns+=`<button class="ult" data-act="ult" ${ultReady&&S.phase==='battle'?'':'disabled'}>${b2(D.SKILLS[u.ult].name,aiming===u.id?T('위치 지정'):ultReady?S.ultElements(u).map(k=>D.ELEMENT_ICON[k]||'').join('')||T('준비'):T`${Math.ceil(u.ultCd)}초`)}</button>`;
+ if(S.phase==='battle')btns+=`<button data-act="potion" ${S.potions>0?'':'disabled'}>${b2(T('물약'),POTION_SVG+' '+S.potions)}</button>`;btns+=`<button data-act="withdraw">${b2(T('철수'),'+'+S.refundOf(u))}</button><button class="x" data-act="close">×</button>`;
  const line2=choice?T('★3 각인 · 기술 하나를 그 속성으로 배우거나 강화합니다'):nextRankText(u);
- $('#panel').innerHTML=T`<img alt="" src="${portraits[u.def]}"><div class="info"><h3>${d.name} <span>${'★'.repeat(u.rank)}${'☆'.repeat(d.maxRank-u.rank)}</span> HP ${Math.max(0,Math.round(u.hp))}/${u.maxHp}${bad?` <em>${bad}</em>`:''}</h3><p>${u.vtype?`<b class="vt">${D.VANTAGE_TYPES[u.vtype].icon}${D.VANTAGE_TYPES[u.vtype].name}</b> `:''}${u.shardT>0?'<b class="sh">💎×2</b> ':''}공격 ${Math.round((d.magic?u.mag:u.atk)*u.buff)} · 사거리 ${u.range}${u.block?T(' · 붙잡기 ')+u.block:''}${u.ult?T(' · 필살기 충전 ')+T`${Math.round(S.ultTime(u)/(u.vtype?D.VANTAGE_TYPES[u.vtype].rate||1:1))}초`:''}${kit?' · '+kit:''}</p><p class="next">${line2}</p>${chRow}<div class="btns">${btns}</div></div>`;$('#panel').classList.toggle('choosing',!!chRow);}
+ $('#panel').innerHTML=T`<img alt="" src="${portraits[u.def]}"><div class="info"><h3>${d.name} <span>${'★'.repeat(u.rank)}${'☆'.repeat(d.maxRank-u.rank)}</span> HP ${Math.max(0,Math.round(u.hp))}/${u.maxHp}${bad?` <em>${bad}</em>`:''}</h3><p>${u.vtype?`<b class="vt">${D.VANTAGE_TYPES[u.vtype].icon}${D.VANTAGE_TYPES[u.vtype].name}</b> `:''}${u.shardT>0?'<b class="sh">💎×2</b> ':''}공격 ${Math.round((d.magic?u.mag:u.atk)*u.buff)} · 사거리 ${u.range}${u.block?T(' · 붙잡기 ')+u.block:''}${u.ult?T(' · 필살기 ')+T`${Math.round(S.ultTime(u)/(u.vtype?D.VANTAGE_TYPES[u.vtype].rate||1:1))}초`:''}</p>${kit?`<p>${T('기술')}: ${kit}</p>`:''}<p class="next">${line2}</p>${chRow}<div class="btns">${btns}</div></div>`;$('#panel').classList.toggle('choosing',!!chRow);}
 function openPanel(id){selUnit=id;selCard=null;aiming=null;validTiles=null;app.classList.add('unit-open');panelKey='';refreshPanel(true);}
 function closePanel(){selUnit=null;aiming=null;$('#aimHint').style.display='none';app.classList.remove('unit-open');}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const act=b.dataset.act,u=S.units.find(v=>v.id===selUnit);if(!u)return closePanel();
@@ -924,7 +926,7 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
  // thicker, shown in battle from 50% HP down, and monster bars/badges right around a shown ally bar fade out.
  ctx.font=`400 10px ${FONT}`;const starW=ctx.measureText('★★★★★').width;
  const allyBars=[];for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=starW*(1-ALLY_BAR_K*(1-Math.min(1,u.maxHp/ALLY_BAR_REF))),ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),low=u.hp<=u.maxHp*.3,
-   show=S.phase!=='battle'||u.id===selUnit||u.hp<=u.maxHp*.5;allyBars.push({u,p,w,bt,low,show});}
+   show=true;allyBars.push({u,p,w,bt,low,show});}
  const nearAlly=(x,y,w)=>allyBars.some(a=>a.show&&Math.abs(a.p.y-y)<16&&Math.abs(a.p.x-x)<(a.w+w)/2+14);
  // Monster bars and status pips (1.7.35: the boss has its overhead bar too, always shown, besides the big bar in the strip — bossHud)
  let bossShown=null;
@@ -1015,13 +1017,13 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
 // marks every 25%, thin orange blinking frame at ≤30%; shown in battle from 50% HP down (always while preparing or selected).
 // Length follows max HP: ALLY_BAR_REF (300, the most HP in normal play = bran ★5) fills the width of 「★★★★★」, and only ALLY_BAR_K (30%)
 // of the HP difference shows (74 HP → 77%).
-const ALLY_BAR_REF=300,ALLY_BAR_K=.3;
+const ALLY_BAR_REF=300,ALLY_BAR_K=.3,ALLY_BAR_COLOR='#4fc3ff';   // 1.9.13: allies always blue (monsters red), shown at any HP
 function drawAllyBars(list,time){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';const H=4;
  for(const {u,p,w,bt,low,show} of list){if(u.gone)continue;
-  if(show){const f=v=>w*Math.max(0,Math.min(1,v/u.maxHp)),x0=p.x-w/2,col=low?'#ff8a1e':u.hp/u.maxHp>.55?'#7fe0a6':'#e8e25a';
-   ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x0-1,p.y-1,w+2,H+2);ctx.fillStyle='#fff2c9';ctx.fillRect(x0+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);
+  if(show){const f=v=>w*Math.max(0,Math.min(1,v/u.maxHp)),x0=p.x-w/2,col=ALLY_BAR_COLOR;
+   ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x0-1,p.y-1,w+2,H+2);ctx.fillStyle='#e6f6ff';ctx.fillRect(x0+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);
    ctx.fillStyle=col;ctx.fillRect(x0,p.y,f(bt.shown),H);ctx.fillStyle='rgba(0,0,0,.5)';for(const q of [.25,.5,.75])ctx.fillRect(x0+w*q-.5,p.y,1,H);
-   if(low){ctx.strokeStyle=`rgba(255,160,70,${.55+.45*Math.sin(time*9)})`;ctx.lineWidth=1.2;ctx.strokeRect(x0-1.5,p.y-1.5,w+3,H+3);}
+   if(low){ctx.strokeStyle=`rgba(255,255,255,${.5+.5*Math.sin(time*9)})`;ctx.lineWidth=1.4;ctx.strokeRect(x0-2.5,p.y-2.5,w+5,H+5);}
    if(bt.flash>0){ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1;ctx.strokeRect(x0-1.5,p.y-1.5,w+3,H+3);}}
   ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;const s='★'.repeat(u.rank);ctx.strokeText(s,p.x,p.y-3);ctx.fillText(s,p.x,p.y-3);}}
 fxc.addEventListener('pointermove',e=>{if(!S)return;const p=localPoint(e);if(aiming)hover=unproj(p.x,p.y);else if(selCard&&!dragging)hover=tileAt(p);});
@@ -1305,13 +1307,21 @@ function drawShardFall(){if(!shardUi||shardUi.phase!=='fall')return;const t=shar
  if(k>.85){const q=(k-.85)/.15;ctx.globalAlpha=1-q;ctx.fillStyle='rgba(220,255,255,.5)';ctx.fillRect(0,0,vw,vh);}ctx.restore();ctx.globalAlpha=1;}
 
 let lastTime=0;
+// 1.9.13 (owner): allies are always drawn on top of monsters. Their bodies (toon meshes) live on layer 1; the scene is drawn without
+// them, the depth buffer is cleared and they are drawn again on their own, so a monster standing in front never hides a hero.
+let allyLayerReady=false;
+function renderField(){if(!allyLayerReady){allyLayerReady=true;scene.traverse(o=>{if(o.isLight)o.layers.enableAll();});sun.shadow.camera.layers.enableAll();}
+ let any=false;for(const [k,o] of objs){if(k[0]!=='u')continue;any=true;if(o.layered!==o.g){o.layered=o.g;o.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.type==='MeshToonMaterial')m.layers.set(1);});}}
+ if(!any){renderer.render(scene,camera);return;}
+ camera.layers.set(0);renderer.render(scene,camera);renderer.autoClear=false;const su=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
+ renderer.clearDepth();camera.layers.set(1);renderer.render(scene,camera);renderer.autoClear=true;renderer.shadowMap.autoUpdate=su;camera.layers.set(0);}
 function frame(now){requestAnimationFrame(frame);const real=Math.min(.05,(now-lastTime)/1000||0);lastTime=now;if(!S){bgm.setDuck(1);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,fxc.width,fxc.height);renderer.render(scene,camera);return;}
  if(hitStop>0)hitStop=Math.max(0,hitStop-real);const busy=S.phase==='battle'&&(selCard||selUnit||aiming||pickEl!=null||(shardUi&&shardUi.phase!=='fly')||potionPick),scale=demo.on?(hitStop>0?.12:1):paused||modalOpen?0:speed*(busy?.25:1)*(hitStop>0?.12:1);if(demo.on)demo.tick(real);if(!S)return;
  bgm.setDuck(!demo.on&&(S.phase==='prep'||S.phase==='battle'||S.phase==='bless')&&(paused||modalOpen)?.4:1);
  if(scale>0)S.step(real*scale);handleEvents();if(!S)return;shardTick(real,paused||modalOpen);chainTick();cancelTick();if(potionPick&&S.phase!=='battle'){potionPick=false;hudKey='';}if(pickEl!=null&&!ultReady(S.units.find(v=>v.id===pickEl)))closeElPick();
  const t=now/1000;syncObjects(real*(scale>0?Math.max(1,scale):1),t);syncDecals(t);if(water)water.material.uniforms.uTime.value=t;for(const f of animated)f(t);
  if(shakeT>0){shakeT=Math.max(0,shakeT-real);const m=shakeT*14;viewport.style.transform=`translate(${(Math.random()-.5)*m}px,${(Math.random()-.5)*m}px)`;}else if(viewport.style.transform)viewport.style.transform='';
- renderer.render(scene,camera);drawOverlay(real*(scale>0?Math.max(.5,scale):.5),t,real);if(!demo.on)drawShardFall();pruneRings();updateHud();}
+ renderField();drawOverlay(real*(scale>0?Math.max(.5,scale):.5),t,real);if(!demo.on)drawShardFall();pruneRings();updateHud();}
 
 makePortraits();resize();showTitle();requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load){document.fonts.load('16px "Stylish"');document.fonts.load('16px "Gowun Dodum"');}

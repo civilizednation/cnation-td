@@ -157,6 +157,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 #panel button.ult{background:#b4533a;border-color:#e48a6a}
 #panel button:disabled{opacity:.45}
 #panel button.x{flex:none;width:34px}
+#panel .btns:not(.choices) button{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05}   /* 1.9.13: name over number */
+#panel button .lb{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;opacity:.8}#panel button .vl{max-width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:2px;font-size:14px}
+#panel.choosing .btns:not(.choices) button{height:34px;flex-direction:row;gap:4px}#panel.choosing button .vl{font-size:12.5px}
 #modal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,16,19,.72)}
 #modal[hidden]{display:none}
 .sheet p.tanks{margin:6px 0 8px;font-size:13px;color:#9fd8ff;text-align:center}
@@ -430,11 +433,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/lang-en.js?v=1.9.12"></script>
-<script src="js/data.js?v=1.9.12"></script>
-<script src="js/sim.js?v=1.9.12"></script>
-<script src="js/models.js?v=1.9.12"></script>
-<script src="js/game.js?v=1.9.12"></script>
+<script src="js/lang-en.js?v=1.9.13"></script>
+<script src="js/data.js?v=1.9.13"></script>
+<script src="js/sim.js?v=1.9.13"></script>
+<script src="js/models.js?v=1.9.13"></script>
+<script src="js/game.js?v=1.9.13"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
