@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.9',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.10',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -242,7 +242,7 @@ const battleTrack=()=>S.battleAt(S.battle)?.boss?7:[4,5,6][((S.endless?S.battleA
 let toastTimer=0;function toast(text){if(demo.on)return;const t=$('#toast');t.textContent=text;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),Math.min(8000,Math.max(2000,String(text).length*85)));}   // 1.7.55: long hints stay up long enough to read
 let bannerTimer=0;function banner(small,strong){if(demo.on)return;const b=$('#banner');b.children[0].textContent=small;b.children[1].textContent=strong;b.classList.add('on');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('on'),1700);}
 let hudKey='';
-function updateHud(){const key=[S.potions,potionPick,S.units.map(u=>u.ult?Math.ceil(u.ultCd)+(ultReady(u)?'!':'')+(u.shardT>0?'s':'')+(u.vantage?'v':''):'').join(),S.life,S.gold,S.units.length,S.battle,S.phase,Math.ceil(S.prep),S.enemies.length+S.queue.length,speed,paused,S.score].join('|');if(key===hudKey)return;hudKey=key;
+function updateHud(){const key=[S.potions,potionPick,S.units.map(u=>Math.round(50*u.hp/u.maxHp)+':'+(u.ult?Math.ceil(u.ultCd)+(ultReady(u)?'!':'')+(u.shardT>0?'s':'')+(u.vantage?'v':''):'')).join(),S.life,S.gold,S.units.length,S.battle,S.phase,Math.ceil(S.prep),S.enemies.length+S.queue.length,speed,paused,S.score].join('|');if(key===hudKey)return;hudKey=key;
  $('#hudGold').textContent=S.gold;const heroes=Object.keys(S.hero).length;$('#hudHeroes').textContent=`${S.units.length-S.soldierCount()}/${heroes}`;$('#hudSoldiers').textContent=`${S.soldierCount()}/${S.soldierCap}`;
  const b=S.battleAt(S.battle);if(S.endless)$('#hudBattle').innerHTML=T`<b><span class="hch">(♾)</span> 웨이브 ${S.battle+1}</b><small>${fmtN(S.score)}점</small>`;else $('#hudBattle').innerHTML=T`<b><span class="hch">(${S.chapterIndex===0?T('서장'):S.chapterIndex===D.CHAPTERS.length-1?T('종장'):T`${S.chapterIndex}장`})</span> 전투 ${S.battle+1}/${S.chapter.battles.length}</b><small>${b?b.name:''}</small>`;
  $('#speedBtn').textContent='×'+speed;$('#pauseBtn').textContent=paused?'▶':'⏸';
@@ -263,7 +263,7 @@ const chipText=p=>`${p.boss?'👑 ':''}${p.name} ×${p.count}${p.element?' '+D.E
 function showPreview(){const chips=$('#chips');chips.innerHTML=T`<span class="chip info">ⓘ 적 정보</span>`+S.preview().map(p=>`<span class="chip${p.elite?' elite':''}${p.boss?' boss':''}">${chipText(p)}</span>`).join('');chips.scrollLeft=0;}
 $('#chips').addEventListener('click',()=>{if(!S||modalOpen||S.phase!=='prep')return;sfx('ui_tap');const m=modal(T`<p class="sub">전투 ${S.battle+1} · ${S.battleAt(S.battle).name}</p><h2>이번에 오는 적</h2><ul class="foes">`+S.preview().map(p=>`<li><b>${chipText(p)}</b><br>${p.note}</li>`).join('')+T`</ul><button class="primary">닫기</button>`);m.querySelector('button').onclick=closeModal;});
 function buildDock(){const dock=$('#dock');dock.innerHTML='';const rows=[D.HERO_ORDER,D.SOLDIER_ORDER].map(order=>order.filter(id=>S.chapter.roster.includes(id)));
- for(const ids of rows){const row=document.createElement('div');row.className='row';for(const id of ids){const d=D.UNITS[id],el=document.createElement('div');el.className='card';el.dataset.id=id;
+ for(const [ri,ids] of rows.entries()){const row=document.createElement('div');row.className='row '+(ri?'soldiers':'heroes');for(const id of ids){const d=D.UNITS[id],el=document.createElement('div');el.className='card';el.dataset.id=id;
    el.innerHTML=`<img alt="" src="${portraits[id]}"><div class="nm">${d.name}</div><div class="ct"></div>`;el.addEventListener('pointerdown',e=>cardDown(e,id));row.appendChild(el);}dock.appendChild(row);}refreshDock();}
 // raised pedestals (ranged spots) nobody stands on
 // 체력 물약 icon (1.7.21): a heart-shaped red bottle with a cork and a shine, drawn in SVG so it looks the same on every phone
@@ -271,7 +271,10 @@ const POTION_SVG='<svg class="potico" viewBox="0 0 24 26" aria-hidden="true"><re
 const freePedestals=()=>S.map.tiles.filter(t=>t.terrain==='high'&&!S.units.some(u=>u.c===t.c&&u.r===t.r)).length;
 function refreshDock(){for(const el of document.querySelectorAll('#dock .card')){const id=el.dataset.id,d=D.UNITS[id],hero=S.hero[id],unit=d.kind==='hero'&&S.units.find(u=>u.def===id),out=!!unit,cost=S.deployCost(id),cd=hero?Math.ceil(hero.cd):0,ready=out&&ultReady(unit);
   const off=!out&&(S.gold<cost||!S.slotFree(id)||cd>0);const noSlot=d.kind==='soldier'&&!S.slotFree(id),noPed=!d.melee&&!out&&freePedestals()===0,full=!out&&(noSlot||noPed);el.className='card'+(d.kind==='hero'?' hero':'')+(selCard===id?' sel':'')+(off?' off':'')+(full?' full':'')+(out?' out':'')+(ready?' ult':'')+(out&&unit.shardT>0?' shard':'')+(out&&unit.ult&&shardUi&&shardUi.phase!=='fall'?' take':'');
-  let ub=el.querySelector('.ub');if(out&&unit.ult){if(!ub){ub=document.createElement('div');ub.className='ub';ub.innerHTML='<i></i>';el.appendChild(ub);}ub.firstChild.style.width=Math.round(100*(1-Math.min(1,unit.ultCd/S.ultTime(unit))))+'%';}else if(ub)ub.remove();
+  // 1.9.10 (owner): a hero's card shows its HP (square bar across the whole card, marks every 25%); the 필살기 wait is the 「N초」 text alone.
+  let hb=el.querySelector('.hb');if(out){if(!hb){hb=document.createElement('div');hb.className='hb';hb.innerHTML='<i></i>';el.appendChild(hb);}const r=Math.max(0,unit.hp/unit.maxHp);
+   hb.firstChild.style.width=(100*r).toFixed(1)+'%';hb.firstChild.style.background=r<=.3?'#ff8a1e':r>.55?'#7fe0a6':'#e8e25a';}else if(hb)hb.remove();
+  el.classList.toggle('lowhp',out&&S.phase==='battle'&&unit.hp<=unit.maxHp*.3);
   el.querySelector('.ct').textContent=full?(noSlot?T('자리 없음'):T('발판 없음')):ready?T('⚡ 필살기'):out&&unit.ult&&S.phase==='battle'?T`${Math.ceil(unit.ultCd)}초`:out?T('출전 중'):hero&&hero.keep&&!cd?T('복귀'):hero&&hero.free?T('무료'):cost+'💰';
   let cool=el.querySelector('.cool');if(cd>0){if(!cool){cool=document.createElement('div');cool.className='cool';el.appendChild(cool);}cool.textContent=cd;}else if(cool)cool.remove();}}
 function nextRankText(u){const d=S.defOf(u),k=d.ranks[u.rank];if(!k)return T('최대 랭크입니다.');const bits=[T('능력치↑')];if(k.skills)bits.push(k.skills.map(s=>D.SKILLS[s].name).join(', '));if(k.choice)bits.push(T('각인 선택'));if(k.desc)bits.push(k.desc);if(k.ult)bits.push(T('필살기 ')+D.SKILLS[k.ult].name);return T`다음 ★${u.rank+1}: `+bits.join(' · ');}
@@ -929,7 +932,7 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
  // thicker, shown in battle from 50% HP down, and monster bars/badges right around a shown ally bar fade out.
  ctx.font=`400 10px ${FONT}`;const starW=ctx.measureText('★★★★★').width;
  const allyBars=[];for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=starW*(1-ALLY_BAR_K*(1-Math.min(1,u.maxHp/ALLY_BAR_REF))),ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),low=u.hp<=u.maxHp*.3,
-   show=S.phase!=='battle'||u.id===selUnit||u.hp<=u.maxHp*.5||(ob&&ob.age!=null&&ob.age<1.5)||bt.trail>bt.shown+.01;allyBars.push({u,p,w,bt,low,show});}
+   show=S.phase!=='battle'||u.id===selUnit||u.hp<=u.maxHp*.5;allyBars.push({u,p,w,bt,low,show});}
  const nearAlly=(x,y,w)=>allyBars.some(a=>a.show&&Math.abs(a.p.y-y)<16&&Math.abs(a.p.x-x)<(a.w+w)/2+14);
  // Monster bars and status pips (1.7.35: the boss has its overhead bar too, always shown, besides the big bar in the strip — bossHud)
  let bossShown=null;
@@ -1016,19 +1019,19 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
    for(let i=0;i<8;i++){const an=f.seed+i*Math.PI/4;ctx.beginPath();ctx.moveTo(p.x+Math.cos(an)*R*.35,p.y+Math.sin(an)*R*.35);ctx.lineTo(p.x+Math.cos(an)*R,p.y+Math.sin(an)*R);ctx.stroke();}
    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,pxU*.2*(1-k),0,7);ctx.fill();ctx.restore();}}
  drawAllyBars(allyBars,time);}
-// 1.9.9 (owner chose 「C」): a gold-framed capsule with marks every 25%. Length follows max HP: ALLY_BAR_REF (300, the most HP in normal
-// play = bran ★5) fills the width of 「★★★★★」, and only ALLY_BAR_K (30%) of the HP difference shows (74 HP → 77%).
+// 1.9.9/1.9.10 (owner): the field bar is only a 「danger here」 mark now that the hero cards carry HP — 4 px square bar, thin black frame,
+// marks every 25%, thin orange blinking frame at ≤30%; shown in battle from 50% HP down (always while preparing or selected).
+// Length follows max HP: ALLY_BAR_REF (300, the most HP in normal play = bran ★5) fills the width of 「★★★★★」, and only ALLY_BAR_K (30%)
+// of the HP difference shows (74 HP → 77%).
 const ALLY_BAR_REF=300,ALLY_BAR_K=.3;
-function drawAllyBars(list,time){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';const H=6,rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
+function drawAllyBars(list,time){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';const H=4;
  for(const {u,p,w,bt,low,show} of list){if(u.gone)continue;
   if(show){const f=v=>w*Math.max(0,Math.min(1,v/u.maxHp)),x0=p.x-w/2,col=low?'#ff8a1e':u.hp/u.maxHp>.55?'#7fe0a6':'#e8e25a';
-   rr(x0-1.5,p.y-1.5,w+3,H+3,(H+3)/2);ctx.fillStyle='rgba(24,18,10,.88)';ctx.fill();
-   ctx.save();rr(x0,p.y,w,H,H/2);ctx.clip();ctx.fillStyle='#fff2c9';ctx.fillRect(x0+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);
-   ctx.fillStyle=col;ctx.fillRect(x0,p.y,f(bt.shown),H);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x0,p.y,f(bt.shown),H*.4);
-   ctx.fillStyle='rgba(0,0,0,.45)';for(const q of [.25,.5,.75])ctx.fillRect(x0+w*q-.5,p.y,1,H);ctx.restore();
-   rr(x0-1.5,p.y-1.5,w+3,H+3,(H+3)/2);ctx.strokeStyle=low?`rgba(255,160,70,${.55+.45*Math.sin(time*9)})`:'rgba(242,207,114,.85)';ctx.lineWidth=low?2:1.2;ctx.stroke();
-   if(bt.flash>0){rr(x0-2.5,p.y-2.5,w+5,H+5,(H+5)/2);ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1.5;ctx.stroke();}}
-  ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;const s='★'.repeat(u.rank);ctx.strokeText(s,p.x,p.y-4);ctx.fillText(s,p.x,p.y-4);}}
+   ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x0-1,p.y-1,w+2,H+2);ctx.fillStyle='#fff2c9';ctx.fillRect(x0+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);
+   ctx.fillStyle=col;ctx.fillRect(x0,p.y,f(bt.shown),H);ctx.fillStyle='rgba(0,0,0,.5)';for(const q of [.25,.5,.75])ctx.fillRect(x0+w*q-.5,p.y,1,H);
+   if(low){ctx.strokeStyle=`rgba(255,160,70,${.55+.45*Math.sin(time*9)})`;ctx.lineWidth=1.2;ctx.strokeRect(x0-1.5,p.y-1.5,w+3,H+3);}
+   if(bt.flash>0){ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1;ctx.strokeRect(x0-1.5,p.y-1.5,w+3,H+3);}}
+  ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;const s='★'.repeat(u.rank);ctx.strokeText(s,p.x,p.y-3);ctx.fillText(s,p.x,p.y-3);}}
 fxc.addEventListener('pointermove',e=>{if(!S)return;const p=localPoint(e);if(aiming)hover=unproj(p.x,p.y);else if(selCard&&!dragging)hover=tileAt(p);});
 
 // ── 3D objects follow the simulation ──
