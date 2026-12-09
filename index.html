@@ -65,9 +65,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 #cancelBar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 6px;border:1px solid #c8584a;border-radius:10px;background:#3a1916;color:#ffe6e0;font:inherit;text-align:left;animation:cancelIn .14s ease-out}
 #cancelBar[hidden]{display:none}#cancelBar b{flex:none;padding:5px 10px;border-radius:7px;background:#d2493a;color:#fff;font-weight:400;font-size:15px}
 #cancelBar span{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cancelBar i{flex:none;font-style:normal;font-size:11px;color:#ffc9a8}#cancelBar i[hidden]{display:none}
-#relocBar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 6px;border:1px solid #d6b35a;border-radius:10px;background:#2e2610;color:#fff3cf;animation:cancelIn .14s ease-out}
-#relocBar[hidden]{display:none}#relocBar b{flex:none;padding:5px 8px;border-radius:7px;background:#c99a2e;color:#1d1606;font-weight:400;font-size:13px}#relocBar span{flex:1;min-width:0;font-size:12px;line-height:1.25;overflow:hidden}
-#strip.reloc #chips,#strip.reloc #bossBar{display:none!important}
 #strip.selecting #chips,#strip.selecting #bossBar,#strip.selecting #potionBtn,#strip.selecting #startBtn{display:none!important}
 @keyframes cancelIn{from{transform:translateY(6px);opacity:0}}
 #aimHint{display:none!important}
@@ -433,11 +430,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/lang-en.js?v=1.9.11"></script>
-<script src="js/data.js?v=1.9.11"></script>
-<script src="js/sim.js?v=1.9.11"></script>
-<script src="js/models.js?v=1.9.11"></script>
-<script src="js/game.js?v=1.9.11"></script>
+<script src="js/lang-en.js?v=1.9.12"></script>
+<script src="js/data.js?v=1.9.12"></script>
+<script src="js/sim.js?v=1.9.12"></script>
+<script src="js/models.js?v=1.9.12"></script>
+<script src="js/game.js?v=1.9.12"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

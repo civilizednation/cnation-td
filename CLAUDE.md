@@ -357,6 +357,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   the tile holds another character that fits the mover's tile. Screen: `relocIntro` (banner 「✦ 새 명당!」 + spotlight intro), `#relocBar`
   「⏸ 시간 정지」 in the strip, tap a character → `startMove` (tiles highlighted, swap tiles purple). The endless bot moves its best hero onto each new
   spot (`relocate` in tools/endless.js; NOMOVE=1 turns it off): expert 19.8 waves vs 17.9 without moving (20 runs, within noise), middle 12.3.
+- 1.9.12 (owner: moving the 명당 mid-run broke focus): endless 명당 is drawn once and kept for the whole run, like a story chapter. The
+  1.9.8 relocation (`vantageEvery`, `S.relocate`, `S.move`/`canMove`/`endRelocate`, `relocIntro`, `#relocBar`, `startMove`, the bot's
+  `relocate`) was removed; `placeErr` (split out of canDeploy) stays.
 - 1.9.9 (owner chose style 「C」 from mock-ups of 5 styles): ally bars are a 6 px gold-framed capsule (`rgba(242,207,114,.85)` 1.2 px,
   orange blinking frame at ≤30%) with dark marks at 25/50/75% of that ally's own max HP. Length = width of 「★★★★★」 (10 px font, ≈50 px) ×
   (1 − `ALLY_BAR_K` .3 × (1 − maxHp ÷ `ALLY_BAR_REF` 300)), capped at full: bran ★5 100%, kyle ★5 92%, kyle ★1 81%, ria ★1 77%.
