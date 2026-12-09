@@ -91,12 +91,24 @@ def plan(mid):
             if is_road(*n) or (not (0 <= n[0] < W and 0 <= n[1] < H) and (r == 0 or r == H - 1) and dc == 0):
                 continue
             dr.line([to(c + a[0], r + a[1]), to(c + b[0], r + b[1])], fill=ROAD_EDGE, width=lw * 2)
-    for g in info['gates']:  # road above the gate, out of the field
-        c, r = g['x'], g['y']
-        for rr in range(r - 6, r):
-            dr.polygon(quad(c, rr, 0), fill=ROAD)
-            dr.line([to(c - .5, rr - .5), to(c - .5, rr + .5)], fill=ROAD_EDGE, width=lw * 2)
-            dr.line([to(c + .5, rr - .5), to(c + .5, rr + .5)], fill=ROAD_EDGE, width=lw * 2)
+    import subprocess
+    js = "const D=require('./js/data.js');console.log(JSON.stringify(D.MAPS[process.argv[1]].paths))"
+    paths = json.loads(subprocess.check_output(['node', '-e', js, mid], cwd=ROOT))
+    for path in paths:  # road from the gate out of the field, in the direction the path comes from (top or side edge)
+        (x0, y0), (x1, y1) = path[0], path[1]
+        gx, gy = min(max(x0, 0), W - 1), min(max(y0, 0), H - 1)
+        dx = (x0 > gx) - (x0 < gx) or 0; dy = (y0 > gy) - (y0 < gy) or 0
+        if not dx and not dy:
+            continue
+        for k in range(1, 7):
+            c, r = gx + dx * k, gy + dy * k
+            dr.polygon(quad(c, r, 0), fill=ROAD)
+            if dx:
+                dr.line([to(c - .5, r - .5), to(c + .5, r - .5)], fill=ROAD_EDGE, width=lw * 2)
+                dr.line([to(c - .5, r + .5), to(c + .5, r + .5)], fill=ROAD_EDGE, width=lw * 2)
+            else:
+                dr.line([to(c - .5, r - .5), to(c - .5, r + .5)], fill=ROAD_EDGE, width=lw * 2)
+                dr.line([to(c + .5, r - .5), to(c + .5, r + .5)], fill=ROAD_EDGE, width=lw * 2)
     cx, cy = info['crystal']
     for rr in range(min(cy, H - 1) + 1, H + 6):
         if is_road(cx, H - 1):
@@ -138,9 +150,6 @@ def plan(mid):
         x, y = to(-0.85, r)
         kd.text((x, y), str(r), font=fs, fill=(30, 30, 30), anchor='mm')
     # path arrows (waypoints from js/data.js)
-    import subprocess
-    js = "const D=require('./js/data.js');console.log(JSON.stringify(D.MAPS[process.argv[1]].paths))"
-    paths = json.loads(subprocess.check_output(['node', '-e', js, mid], cwd=ROOT))
     RED = (220, 30, 60)
     for pi, path in enumerate(paths):
         pts = [(min(max(x, -0.6), W - .4), min(max(y, -0.6), H - .4)) for x, y in path]

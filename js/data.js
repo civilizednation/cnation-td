@@ -257,7 +257,7 @@ const MAPS={
  ghostship:{name:T('유령선'),scene:'ghost',seed:229,paths:[[[2,-1],[2,12],[6,12],[6,1],[4,1],[4,10]]],
   rivers:[{col:0,from:0,to:13},{col:8,from:0,to:13}],slow:[{path:0,from:14,to:16,type:'swamp'}],high:8,highAt:[[1,3],[5,3],[3,6],[7,8],[1,10],[5,9]],forest:2,cliff:3,prop:5,rock:2},
  dune:{name:T('신기루 사막'),scene:'dune',seed:233,paths:[[[-1,1],[7,1],[7,5],[1,5],[1,9],[7,9],[7,12],[1,12],[1,14]]],
-  slow:[{path:0,from:23,to:25,type:'sand'}],lakes:[[4,3,1.1],[4,7,1.1]],high:8,highAt:[[1,2],[8,3],[2,7],[6,8],[4,11],[8,11]],forest:4,cliff:3,prop:5,rock:5}
+  slow:[{path:0,from:23,to:25,type:'sand'}],lakes:[[4,3,1.1],[4,7,1.1]],high:8,highAt:[[5,2],[8,3],[2,7],[6,8],[4,11],[8,11]],forest:4,cliff:3,prop:5,rock:5}
 };
 
 // ── Bosses (battle 10 of each chapter) ──────────────────────────────────────────────────────────────
