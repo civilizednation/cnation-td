@@ -247,7 +247,7 @@ const MAPS={
  inferno:{name:T('지옥의 나선'),scene:'hell',seed:181,paths:[[[4,-1],[4,1],[1,1],[1,12],[7,12],[7,4],[4,4],[4,9]]],
   slow:[{path:0,from:17,to:20,type:'swamp'}],lakes:[[6.5,1.5,1.3]],high:8,highAt:[[3,2],[0,5],[5,6],[2,9],[6,10],[8,7]],forest:4,cliff:4,prop:4,rock:4},
  skyisle:{name:T('떠도는 하늘섬'),scene:'sky',seed:191,paths:[[[1,-1],[1,11],[3,11],[3,1],[5,1],[5,11],[7,11],[7,14]]],
-  rivers:[{row:4,from:0,to:8},{row:8,from:0,to:8}],slow:[{path:0,from:18,to:20,type:'swamp'}],high:8,highAt:[[2,2],[6,2],[0,6],[4,6],[6,10],[2,12]],forest:5,cliff:2,prop:4,rock:3},
+  rivers:[{row:4,from:0,to:8},{row:8,from:0,to:8}],slow:[{path:0,from:18,to:20,type:'swamp'}],high:8,highAt:[[2,1],[6,3],[0,6],[4,6],[6,10],[2,12]],forest:5,cliff:2,prop:4,rock:3},
  clock:{name:T('멈춘 시계탑'),scene:'clock',seed:197,paths:[[[4,-1],[4,9],[7,9],[7,3],[1,3],[1,12],[7,12],[7,14]]],
   slow:[{path:0,from:26,to:28,type:'swamp'}],lakes:[[1.5,1,1],[6.5,1,1]],high:8,highAt:[[3,1],[5,6],[2,7],[8,6],[4,11],[0,11]],forest:3,cliff:3,prop:7,rock:3},
  mushroom:{name:T('반딧불 버섯숲'),scene:'shroom',seed:211,paths:[[[-1,6],[1,6],[1,1],[7,1],[7,4],[3,4],[3,8],[7,8],[7,11],[1,11],[1,14]]],

@@ -418,6 +418,10 @@ STYLE:
 - No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
 ```
 
+**완성 그림 (1.9.7 이후, 출시 대기)** — 두 번째 시도(엄격한 프롬프트)로 길 · 하늘 틈 · 다리 6 · 구름 길 · 문 · 수정 · 발판 6개가 모두 맞았다.
+위쪽 발판 둘만 반 칸씩 어긋나 그려져 그림에 맞게 게임 쪽을 옮겼다: `highAt` (2,2)→(2,1), (6,2)→(6,3) (나머지 칸은 그대로).
+원본은 `art/pending/skyisle.png`; 넣을 때는 그림 전체를 틀로 쓴다(rect [0,0,1,1] — 자동 맞춤은 살짝 오른쪽으로 밀린다).
+
 **길을 계속 잘못 그릴 때 — 엄격한 프롬프트 (1.9.7, `art/guides/skyisle-plan.png` 를 첨부)**
 
 첫 시도에서 GPT가 아래쪽 하늘 틈을 약 3칸 아래(이미지 높이 70~78%)로 옮기고, 아래쪽 꺾임·다리 한 개·발판 한 개를 더 그렸다.
