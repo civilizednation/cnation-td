@@ -385,7 +385,7 @@ const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지�
  mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),hp:1.29},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),hp:0.96},
  ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),hp:1.3},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),hp:1.07}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
-const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
+const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,vantageEvery:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
  // gold (1.9.2, owner: late runs ended with 10,000+ unspent; cheap early ranks, steep late ones): rank-ups × rankMul[rank reached − 2]
  // (★2 .7, ★3 .8, ★4 ×2, ★5 ×3) and each hero already at ★5 makes the next ★5 r5Step (+45%) dearer; hero rank cards stop at ★cardCap (4).

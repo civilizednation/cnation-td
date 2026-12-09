@@ -8,6 +8,10 @@ const ORDER=['kyle','hunter','ria','bran','sera','luna','militia','nero','appren
 // Strategy knobs for experiments (tools/strategy.js): STRAT='{"meleeFrac":.45,"heroFrac":null,"soldierFrac":null,"ranged":"cover","ult":"smart","upgrade":"balanced","soldiers":true}'
 const ST=Object.assign({meleeFrac:.45,heroFrac:null,soldierFrac:null,ranged:'cover',ult:'smart',upgrade:'balanced',soldiers:true,vantage:true,element:'best',shard:'smart'},process.env.STRAT?JSON.parse(process.env.STRAT):{});
 const CHOICE={kyle:'wind',ria:'fire',bran:'wind',sera:'fire',luna:'fire',nero:'wind'};
+// 1.9.8: after a new 명당 the bot moves its highest-rank fitting hero onto each spot (free move, swaps allowed).
+function relocate(S){for(const v of S.vantage||[]){if(S.units.some(u=>u.c===v.c&&u.r===v.r&&u.vantage&&D.UNITS[u.def].kind==='hero'))continue;
+ const c=S.units.filter(u=>D.UNITS[u.def].melee===(v.kind==='melee')).sort((a,b)=>(D.UNITS[b.def].kind==='hero')-(D.UNITS[a.def].kind==='hero')||b.rank-a.rank);
+ for(const u of c)if(!S.move(u.id,v.c,v.r))break;}S.endRelocate();}
 function bestTile(S,def){const d=D.UNITS[def],map=S.map,roads=map.tiles.filter(t=>t.road);let best=null;
  for(const t of map.tiles){const err=S.canDeploy(def,t.c,t.r);if(err)continue;let score=0;
   if(d.melee){if(!t.road)continue;const at=Object.values(t.pd)[0],total=map.paths[Object.keys(t.pd)[0]].total,frac=at/total;
@@ -49,7 +53,7 @@ function play(seed,verbose,map){
   if(S.phase==='card'){const i=pickCard(S);const c=S.offer[i];if(c.kind==='join'){const k=plan.findIndex(id=>D.UNITS[id].kind!=='hero');plan.splice(k<0?plan.length:k,0,c.hero);}log.cards=(log.cards||[]);log.cards.push(S.battle+':'+c.kind+(c.hero||c.id||(c.def?'-'+c.def+c.to:'')));S.chooseCard(i);continue;}
   if(S.phase==='bless'){if(ST.bless){S.offer=[ST.bless];}S.chooseBlessing(S.offer[0]);continue;}   // STRAT bless:id forces that blessing (reward survey)
   if((think-=1)<=0){think=30;spend();}       // looks at the field about once a second
-  if(S.phase==='prep'){spend();if(S.battle!==last){last=S.battle;log.push({b:S.battle+1,gold0:S.gold,life0:S.life,units:S.units.map(u=>u.def.slice(0,2)+u.rank).join(' ')});}S.startBattle();}
+  if(S.phase==='prep'){if(S.relocate&&!process.env.NOMOVE)relocate(S);spend();if(S.battle!==last){last=S.battle;log.push({b:S.battle+1,gold0:S.gold,life0:S.life,units:S.units.map(u=>u.def.slice(0,2)+u.rank).join(' ')});}S.startBattle();}
   if(S.phase==='battle'&&think===15&&ST.ult!=='never'){const bossOn=S.enemies.some(e=>e.boss);for(const u of S.units)if(u.ult&&u.ultCd<=0&&(ST.ult!=='boss'||bossOn||false)){const s=D.SKILLS[u.ult];let go=false,x,y;
     if(s.aim){const t=S.enemies.slice().sort((a,b)=>b.dist-a.dist)[Math.min(2,S.enemies.length-1)];if(t&&S.enemies.length>=4){go=true;x=t.x;y=t.y;}}
     else if(s.type==='fortress')go=S.units.some(a=>a.hp<a.maxHp*.5);else if(s.type==='heal')go=S.units.filter(a=>a.hp<a.maxHp*.6).length>=2;

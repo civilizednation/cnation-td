@@ -53,7 +53,7 @@ function createSim(opts){
  // Arca legacies: permanent bonuses earned by clearing chapters ({id: times taken}).
  // 무한 모드: story legacies do not apply; legacies won by cards live in this run only (kept in the snapshot)
  const legacy=endless?{...(snap&&snap.legacy||{})}:opts.legacy||{},L=k=>legacy[k]||0,freshLife=chapter.life+2*L('life');
- const S={chapter,chapterIndex:opts.chapter||0,map,time:0,phase:'prep',prep:0,battle:snap?snap.battle:0,gold:snap?snap.gold:chapter.startGold+60*L('startGold'),life:snap?snap.life:freshLife,maxLife:snap?snap.maxLife:freshLife,legacy,soldierCap:chapter.soldiers+L('command')+(snap&&snap.slots||0),extraSlots:snap&&snap.slots||0,endless:!!endless,score:snap&&snap.score||0,shield:snap&&snap.shield||0,picks:snap&&snap.picks?snap.picks.slice():[],
+ const S={chapter,chapterIndex:opts.chapter||0,map,time:0,phase:'prep',prep:0,relocate:!!(snap&&snap.relocate),battle:snap?snap.battle:0,gold:snap?snap.gold:chapter.startGold+60*L('startGold'),life:snap?snap.life:freshLife,maxLife:snap?snap.maxLife:freshLife,legacy,soldierCap:chapter.soldiers+L('command')+(snap&&snap.slots||0),extraSlots:snap&&snap.slots||0,endless:!!endless,score:snap&&snap.score||0,shield:snap&&snap.shield||0,picks:snap&&snap.picks?snap.picks.slice():[],
   units:[],enemies:[],queue:[],events:[],mods:{burn:0,soldierCost:.1*L('command'),heroBlock:0,bounty:0,haste:0,range:0,cdr:0,rankCost:0,armor:0,grip:0},blessings:snap?snap.blessings.slice():[],offer:null,fortress:0,
   hero:{},nextId:1,leaks:0,leaksTotal:snap?snap.leaksTotal:0,kills:snap?snap.kills||0:0,rand:seeded((opts.seed??20261117)+(snap?snap.battle*7919:0)),acc:0,pending:[],potions:snap&&snap.potions!=null?snap.potions:endless?EN.potions:POTIONS+L('life'),starterUsed:!!(snap&&snap.starterUsed),lastUlt:-99,chain:0,vantage:[],shard:null,shardIn:SHARD_FIRST,stats:snap&&snap.stats?JSON.parse(JSON.stringify(snap.stats)):{dealt:{},healed:0,healedBy:{},ults:0,goldEarned:0,goldSpent:0,time:0}};
  // Chapter record for the clear summary (kept in the snapshot so a resumed chapter keeps it).
@@ -89,8 +89,15 @@ function createSim(opts){
  const slotFree=def=>D.UNITS[def]?.kind!=='soldier'||soldierCount()<S.soldierCap;
  function canDeploy(def,c,r){const d=D.UNITS[def],t=map.tile(c,r);if(!d||!t)return T('배치할 수 없는 곳입니다');
   if(S.phase!=='prep'&&S.phase!=='battle')return T('지금은 배치할 수 없습니다');
+  const pe=placeErr(def,c,r);if(pe)return pe;
+  if(d.kind==='hero'){if(S.units.some(u=>u.def===def))return T`${d.name}은(는) 이미 전장에 있습니다`;if(S.hero[def].cd>0)return T`${d.name} 재배치 대기 중`;}
+  if(!slotFree(def))return T`병사 자리(${S.soldierCap}칸)가 모두 찼습니다`;
+  if(S.gold<deployCost(def))return T('골드가 부족합니다');
+  return null;}
+ // Where a character may stand, ignoring the units in `skip` (1.9.8: also used by the free move after a new 명당).
+ function placeErr(def,c,r,skip){const d=D.UNITS[def],t=map.tile(c,r),others=skip?S.units.filter(u=>!skip.includes(u)):S.units;
   if(BLOCKED[t.terrain])return T`${TERRAIN_NAME[t.terrain]}에는 배치할 수 없습니다`;
-  if(S.units.some(u=>u.c===c&&u.r===r))return T('이미 다른 동료가 있습니다');
+  if(others.some(u=>u.c===c&&u.r===r))return T('이미 다른 동료가 있습니다');
   if(!d.melee&&t.terrain!=='high')return T('원거리 캐릭터는 올라온 발판(고지대)에만 설 수 있습니다');
   if(t.terrain==='high'&&d.melee)return T('고지대에는 원거리 캐릭터만 설 수 있습니다');
   if(d.melee&&!t.road)return T('근접 캐릭터는 길 위에만 설 수 있습니다');   // 1.7.38: off the road a melee unit held nothing and dodged the spacing rules
@@ -98,12 +105,18 @@ function createSim(opts){
   if(d.melee&&t.road&&map.gates.some(g=>Math.hypot(g.x-c,g.y-r)<D.GATE_GAP))return T`적 출현 문 ${D.GATE_GAP}칸 안에는 근접 캐릭터를 세울 수 없습니다`;
   // Melee characters on the road must keep their distance, so monsters cannot be held in one spot by a crowd.
   // Counted ALONG the road (1.7.5), not in a straight line: two bends of the road side by side do not block each other.
-  if(d.melee&&t.road&&S.units.some(u=>defOf(u).melee&&map.tile(u.c,u.r).road&&roadGap(map.tile(u.c,u.r),t)<D.MELEE_GAP))return T`길 위의 근접 캐릭터끼리는 길을 따라 ${D.MELEE_GAP}칸 이상 떨어져야 합니다`;
+  if(d.melee&&t.road&&others.some(u=>defOf(u).melee&&map.tile(u.c,u.r).road&&roadGap(map.tile(u.c,u.r),t)<D.MELEE_GAP))return T`길 위의 근접 캐릭터끼리는 길을 따라 ${D.MELEE_GAP}칸 이상 떨어져야 합니다`;
   if(t.road)for(const p in t.pd){const first=map.paths[p].wp[0],inside=first[0]>=0&&first[1]>=0&&first[0]<map.w&&first[1]<map.h;if(t.pd[p]<(inside?1:2)||t.pd[p]>map.paths[p].total-1)return T('적 출현 문과 수정 바로 앞은 비워 둬야 합니다');}
-  if(d.kind==='hero'){if(S.units.some(u=>u.def===def))return T`${d.name}은(는) 이미 전장에 있습니다`;if(S.hero[def].cd>0)return T`${d.name} 재배치 대기 중`;}
-  if(!slotFree(def))return T`병사 자리(${S.soldierCap}칸)가 모두 찼습니다`;
-  if(S.gold<deployCost(def))return T('골드가 부족합니다');
   return null;}
+ // 1.9.8 무한 모드: when the 명당 moves (every 10 waves) the prep pauses (S.relocate) and any character may move for free, keeping rank,
+ // imprint and 필살기 charge. Moving onto another character swaps the two when both fit.
+ function canMove(id,c,r){const u=S.units.find(v=>v.id===id);if(!u)return T('없는 캐릭터입니다');if(!S.relocate||S.phase!=='prep')return T('지금은 옮길 수 없습니다');
+  const t=map.tile(c,r);if(!t)return T('배치할 수 없는 곳입니다');if(u.c===c&&u.r===r)return T('이미 그 자리에 있습니다');
+  const v=S.units.find(w=>w!==u&&w.c===c&&w.r===r);if(!v)return placeErr(u.def,c,r,[u]);
+  const e1=placeErr(u.def,c,r,[u,v]);if(e1)return e1;const oc=u.c,or=u.r;u.c=c;u.r=r;const e2=placeErr(v.def,oc,or,[v]);u.c=oc;u.r=or;return e2?T`${defOf(v).name}와(과) 자리를 바꿀 수 없습니다`:null;}
+ function move(id,c,r){const err=canMove(id,c,r);if(err)return err;const u=S.units.find(v=>v.id===id),v=S.units.find(w=>w!==u&&w.c===c&&w.r===r);
+  if(v){v.c=v.x=u.c;v.r=v.y=u.r;release(v);refresh(v);}u.c=u.x=c;u.r=u.y=r;release(u);refresh(u);u.hp=u.maxHp;if(v)v.hp=v.maxHp;emit({t:'move',id:u.id,swap:v?v.id:null});return null;}
+ function endRelocate(){if(!S.relocate)return;S.relocate=false;emit({t:'relocateEnd'});}
  function makeUnit(def,c,r,keep,cost){const u={id:S.nextId++,def,c,r,x:c,y:r,rank:keep?keep.rank:1,choice:keep?keep.choice:null,invested:keep?keep.invested:cost,cd:.4,ultCd:0,engaged:[],hp:0,maxHp:0,buff:1,defBuff:1,hasteBuff:1,st:{},taunt:0,calm:0,face:{dx:0,dy:1},faceT:-9};refresh(u);if(u.ult)u.ultCd=keep&&keep.ultCd!=null?Math.min(keep.ultCd,ultTime(u)):ultTime(u);u.hp=u.maxHp;S.units.push(u);return u;}
  // Full charge time of a unit's 필살기 (seconds of battle).
  function ultTime(u){return u.ult?D.SKILLS[u.ult].cd*(1-.15*L('ultCdr'))*(u.ultBoost?.85:1):0;}
@@ -229,10 +242,10 @@ function createSim(opts){
  function preview(i=S.battle){const b=B(i);if(!b)return [];const out=[];for(const [kind,count,,,flags] of b.waves){const boss=flags==='boss'?(endless?D.BOSSES[kind]:chapter.boss):null,m=D.MONSTERS[boss?boss.base:kind],trait=D.MODEL_TRAITS[m.model]||{};
    const same=out.find(o=>!boss&&o.kind===kind&&o.elite===(flags==='elite'));if(same){same.count+=count;continue;}
    out.push({kind,name:boss?boss.name:(flags==='elite'?T('정예 '):'')+m.name,count,element:(boss&&boss.element)||m.element||null,flying:boss?!!boss.fly:!!trait.flying,immunity:boss?boss.immunity||null:m.immunity||null,elite:flags==='elite',boss:!!boss,note:boss?boss.hint:trait.note||''});}return out;}
- function startBattle(){if(S.phase!=='prep')return;const bonus=S.battle>0?Math.floor(S.prep):0;if(bonus>0){S.gold+=bonus;S.stats.goldEarned+=bonus;emit({t:'bonus',gold:bonus,why:T('조기 출발')});}S.phase='battle';loadBattle();emit({t:'battleStart',battle:S.battle});}
+ function startBattle(){if(S.phase!=='prep')return;S.relocate=false;const bonus=S.battle>0?Math.floor(S.prep):0;if(bonus>0){S.gold+=bonus;S.stats.goldEarned+=bonus;emit({t:'bonus',gold:bonus,why:T('조기 출발')});}S.phase='battle';loadBattle();emit({t:'battleStart',battle:S.battle});}
  function enterPrep(){S.pending=[];S.phase='prep';S.prep=chapter.prep||PREP_TIME;S.shard=null;for(const u of S.units){u.hp=u.maxHp;u.st={};release(u);}emit({t:'prep',battle:S.battle});}  // 명당 stays for the whole chapter (1.7.20)
  function finishBattle(){const n=S.battle+1,clean=S.leaks===0,bonus=Math.round((30+n*8)*(clean?1.5:1)*(B(S.battle).goldMul||chapter.goldMul||1)*(endless?endlessGold():1));S.gold+=bonus;S.stats.goldEarned+=bonus;S.leaksTotal+=S.leaks;if(endless)S.score+=Math.round(n*100*(clean?1.5:1));emit({t:'cleared',battle:S.battle,gold:bonus,clean});
-  if(endless){S.battle=n;if(n%20===0)pickVantage();offerCards(n);return;}
+  if(endless){S.battle=n;if(n%D.ENDLESS.vantageEvery===0){pickVantage();S.relocate=true;}offerCards(n);return;}
   if(n>=chapter.battles.length){S.phase='won';emit({t:'won'});return;}
   S.battle=n;
   if(chapter.bless.includes(n)){const pool=D.BLESSINGS.filter(b=>!S.blessings.includes(b.id)),pick=[];while(pick.length<3+L('blessChoices')&&pool.length)pick.push(pool.splice(Math.floor(S.rand()*pool.length),1)[0].id);S.offer=pick;S.phase='bless';emit({t:'bless',offer:pick});}
@@ -299,7 +312,7 @@ function createSim(opts){
  function later(delay,fn){if(delay<=0)fn();else S.pending.push({t:S.time+delay,fn});}
  function tick(dt){S.time+=dt;if(S.pending.length){const due=S.pending.filter(p=>p.t<=S.time);if(due.length){S.pending=S.pending.filter(p=>p.t>S.time);for(const p of due)p.fn();}}if(S.phase==='battle')S.stats.time+=dt;
   for(const id in S.hero)if(S.hero[id].cd>0)S.hero[id].cd=Math.max(0,S.hero[id].cd-dt);
-  if(S.phase==='prep'){if(S.battle>0){S.prep-=dt;if(S.prep<=0){S.prep=0;startBattle();}}return;}
+  if(S.phase==='prep'){if(S.battle>0&&!S.relocate){S.prep-=dt;if(S.prep<=0){S.prep=0;startBattle();}}return;}
   if(S.phase!=='battle')return;
   if(S.fortress>0)S.fortress=Math.max(0,S.fortress-dt);
   if(S.shard){S.shard.wait-=dt;if(S.shard.wait<=0)giveShard(null);}else if((S.shardIn-=dt)<=0){S.shardIn=SHARD_EVERY;if(S.units.some(v=>v.ult)){S.shard={wait:SHARD_WAIT};emit({t:'shard'});}}
@@ -351,14 +364,14 @@ function createSim(opts){
   if(!S.queue.length&&!S.enemies.length&&!S.pending.length&&S.phase==='battle')finishBattle();}
  function step(dt){S.acc+=dt;let n=0;while(S.acc>=STEP&&n<12){tick(STEP);S.acc-=STEP;n++;}if(n>=12)S.acc=0;}
 
- function snapshot(){return {v:2,...(endless?{endless:{map:chapter.map,seed:chapter.seed},legacy:{...legacy},roster:chapter.roster.slice(),slots:S.extraSlots,score:S.score,shield:S.shield,picks:S.picks.slice()}:{}),potions:S.potions,starterUsed:S.starterUsed,vantage:(S.vantage||[]).map(v=>({...v})),chapter:S.chapterIndex,battle:S.battle,gold:S.gold,life:S.life,maxLife:S.maxLife,blessings:S.blessings.slice(),leaksTotal:S.leaksTotal,kills:S.kills,stats:JSON.parse(JSON.stringify(S.stats)),
+ function snapshot(){return {v:2,...(endless?{endless:{map:chapter.map,seed:chapter.seed},legacy:{...legacy},roster:chapter.roster.slice(),slots:S.extraSlots,score:S.score,shield:S.shield,picks:S.picks.slice(),relocate:!!S.relocate}:{}),potions:S.potions,starterUsed:S.starterUsed,vantage:(S.vantage||[]).map(v=>({...v})),chapter:S.chapterIndex,battle:S.battle,gold:S.gold,life:S.life,maxLife:S.maxLife,blessings:S.blessings.slice(),leaksTotal:S.leaksTotal,kills:S.kills,stats:JSON.parse(JSON.stringify(S.stats)),
   units:S.units.map(u=>({def:u.def,c:u.c,r:u.r,rank:u.rank,choice:u.choice,invested:u.invested,ultCd:u.ultCd})),hero:Object.fromEntries(Object.entries(S.hero).map(([k,v])=>[k,{keep:v.keep,bonus:v.bonus||0,free:!!v.free}]))};}
  if(snap){for(const s of snap.units)if(D.UNITS[s.def]&&map.tile(s.c,s.r))makeUnit(s.def,s.c,s.r,{rank:s.rank,choice:s.choice,invested:s.invested,ultCd:s.ultCd},0);
   for(const k in snap.hero||{})if(S.hero[k]){S.hero[k].keep=snap.hero[k].keep;S.hero[k].bonus=snap.hero[k].bonus||0;S.hero[k].free=!!snap.hero[k].free;}}
  S.prep=PREP_TIME;
  // a resumed battle keeps the 명당 it was saved with (1.7.9); a fresh chapter or an old save picks them
  if(snap&&snap.vantage&&snap.vantage.length&&snap.vantage.every(v=>map.tile(v.c,v.r))){S.vantage=snap.vantage.map(v=>({...v,type:v.type||'fire'}));for(const u of S.units)refresh(u);}else pickVantage();S.events.length=0;
- return Object.assign(S,{chooseCard,battleAt:B,cardsLeft:()=>S.offer,usePotion,POTION_CD,affinity,ultElements,ultTime,giveShard,pickVantage,step,tick,deploy,canDeploy,slotFree,soldierCount,deployCost,rankUp,rankCost,needsChoice,withdraw,ult,startBattle,chooseBlessing,preview,snapshot,defOf,
+ return Object.assign(S,{canMove,move,endRelocate,chooseCard,battleAt:B,cardsLeft:()=>S.offer,usePotion,POTION_CD,affinity,ultElements,ultTime,giveShard,pickVantage,step,tick,deploy,canDeploy,slotFree,soldierCount,deployCost,rankUp,rankCost,needsChoice,withdraw,ult,startBattle,chooseBlessing,preview,snapshot,defOf,
   refundOf:u=>Math.round(u.invested*D.REFUND),drain(){const e=S.events;S.events=[];return e;}});
 }
 const TDSim={createSim,affinity,buildMap,STEP,TERRAIN_NAME,BLOCKED};

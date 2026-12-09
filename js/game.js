@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.7',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.8',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -11,7 +11,7 @@ const EL_NAME={fire:T('불'),water:T('물'),ice:T('얼음'),wind:T('바람'),thu
 const ST_NAME={burn:T('화상'),freeze:T('빙결'),slow:T('둔화'),stun:T('기절'),defdown:T('방어↓'),poison:T('독'),sleep:T('수면'),silence:T('침묵'),root:T('속박')};
 const FONT='"Stylish",system-ui,sans-serif';
 
-let potionPick=false,pickEl=null,aimEl,shardUi=null,shakeT=0,hitStop=0,ultImpact=0,spacedTiles=[],ultSeen=new Set(),S=null,speed=1,paused=false,selCard=null,selUnit=null,aiming=null,hover=null,dragging=false,validTiles=null,modalOpen=false,devMode=false,lastSnap=null;
+let moving=null,moveTiles=null,potionPick=false,pickEl=null,aimEl,shardUi=null,shakeT=0,hitStop=0,ultImpact=0,spacedTiles=[],ultSeen=new Set(),S=null,speed=1,paused=false,selCard=null,selUnit=null,aiming=null,hover=null,dragging=false,validTiles=null,modalOpen=false,devMode=false,lastSnap=null;
 let vw=1,vh=1,pxU=40,tz=.25,dpr=1;
 const objs=new Map(),dying=[],fx=[],warns=new Map();
 const loadJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d;}catch(e){return d;}},saveJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
@@ -312,7 +312,10 @@ function refreshPanel(force){const u=S.units.find(v=>v.id===selUnit);if(!u){clos
  const line2=choice?T('★3 각인 · 기술 하나를 그 속성으로 배우거나 강화합니다'):nextRankText(u);
  $('#panel').innerHTML=T`<img alt="" src="${portraits[u.def]}"><div class="info"><h3>${d.name} <span>${'★'.repeat(u.rank)}${'☆'.repeat(d.maxRank-u.rank)}</span> HP ${Math.max(0,Math.round(u.hp))}/${u.maxHp}${bad?` <em>${bad}</em>`:''}</h3><p>${u.vtype?`<b class="vt">${D.VANTAGE_TYPES[u.vtype].icon}${D.VANTAGE_TYPES[u.vtype].name}</b> `:''}${u.shardT>0?'<b class="sh">💎×2</b> ':''}공격 ${Math.round((d.magic?u.mag:u.atk)*u.buff)} · 사거리 ${u.range}${u.block?T(' · 붙잡기 ')+u.block:''}${u.ult?T(' · 필살기 충전 ')+T`${Math.round(S.ultTime(u)/(u.vtype?D.VANTAGE_TYPES[u.vtype].rate||1:1))}초`:''}${kit?' · '+kit:''}</p><p class="next">${line2}</p>${chRow}<div class="btns">${btns}</div></div>`;$('#panel').classList.toggle('choosing',!!chRow);}
 function openPanel(id){selUnit=id;selCard=null;aiming=null;validTiles=null;app.classList.add('unit-open');panelKey='';refreshPanel(true);}
-function closePanel(){selUnit=null;aiming=null;$('#aimHint').style.display='none';app.classList.remove('unit-open');}
+function closePanel(){moving=null;moveTiles=null;selUnit=null;aiming=null;$('#aimHint').style.display='none';app.classList.remove('unit-open');}
+// 1.9.8 무한 모드: after a new 명당 (S.relocate) tapping a character picks it up; a highlighted tile (or another character, to swap) puts it down — free, rank kept.
+const relocating=()=>!!(S&&S.endless&&S.relocate&&S.phase==='prep');
+function startMove(id){moving=id;moveTiles=S.map.tiles.filter(t=>!S.canMove(id,t.c,t.r));}
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const act=b.dataset.act,u=S.units.find(v=>v.id===selUnit);if(!u)return closePanel();
  if(act==='close'){sfx('ui_tap');closePanel();}
  else if(act==='rank'){const err=S.rankUp(u.id,b.dataset.choice);if(err){toast(err);sfx('ui_error');}else{sfx('rank_up');refreshPanel(true);}}
@@ -336,7 +339,7 @@ function openElPick(u,els){sfx('ui_tap');closePanel();clearCard();pickEl=u.id;co
  elPickEl.hidden=false;}
 function closeElPick(){pickEl=null;elPickEl.hidden=true;}
 elPickEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const u=S&&S.units.find(v=>v.id===pickEl);if(b.dataset.el==='x'||!u||!ultReady(u)){sfx('ui_tap');closeElPick();return;}fireUlt(u,b.dataset.el||null);});
-function selectCard(id){const out=D.UNITS[id].kind==='hero'&&S.units.find(u=>u.def===id);if(out){if(ultReady(out))castUlt(out);else openPanel(out.id);return;}
+function selectCard(id){const out=D.UNITS[id].kind==='hero'&&S.units.find(u=>u.def===id);if(out){if(ultReady(out))castUlt(out);else{openPanel(out.id);if(relocating())startMove(out.id);}return;}
  // 1.7.15: a full card says why instead of opening an empty placement
  if(D.UNITS[id].kind==='soldier'&&!S.slotFree(id)){toast(T`병사 자리(${S.soldierCap}칸)가 모두 찼습니다 · 병사를 철수하면 자리가 생깁니다`);sfx('ui_error');return;}
  if(!D.UNITS[id].melee&&freePedestals()===0){toast(T('원거리 발판이 모두 찼습니다 · 원거리 병사를 철수하면 자리가 생깁니다'));sfx('ui_error');return;}closePanel();selCard=id;
@@ -359,9 +362,11 @@ fxc.addEventListener('pointerdown',e=>{if(modalOpen||!S)return;const p=localPoin
  if(potionPick){const u=allyAt(e.clientX,e.clientY);if(u)givePotion(u.id);else cancelSelection();return;}
  if(aiming){const w=unproj(p.x,p.y),err=S.ult(aiming,w.x,w.y,aimEl);if(err){toast(err);sfx('ui_error');}aiming=null;$('#aimHint').style.display='none';closePanel();return;}
  if(selCard){const t=tileAt(p);if(t)tryDeploy(t.c,t.r);else clearCard();return;}
+ if(moving!=null){const t=tileAt(p);if(!t){cancelSelection();return;}const err=S.move(moving,t.c,t.r);if(!err){sfx('place_unit');closePanel();hudKey='';return;}
+  if(!S.units.some(v=>v.c===t.c&&v.r===t.r)){toast(err);sfx('ui_error');return;}}
  // Tap a character: test the bodies first (they stand taller than their tile). Otherwise a monster, otherwise the tile.
  let best=null;for(const u of S.units){const s=proj(u.x,u.y,groundY(u.x,u.y)+.5),d=Math.hypot(s.x-p.x,s.y-p.y);if(d<pxU*.55&&(!best||d<best.d))best={u,d};}
- if(best){sfx('ui_tap');openPanel(best.u.id);return;}closePanel();
+ if(best){sfx('ui_tap');openPanel(best.u.id);if(relocating())startMove(best.u.id);return;}closePanel();
  let foe=null;for(const en of S.enemies){const s=proj(en.x,en.y,.4*(en.scale||1)),d=Math.hypot(s.x-p.x,s.y-p.y);if(d<pxU*.5*(en.scale||1)&&(!foe||d<foe.d))foe={e:en,d};}
  if(foe){const en=foe.e,m=D.MONSTERS[en.kind],note=en.boss?(en.cfg||S.chapter.boss).hint:(D.MODEL_TRAITS[en.model]||{}).note||'';toast(`${en.name} HP ${Math.ceil(en.hp)}/${Math.round(en.maxHp)}${en.element?' '+D.ELEMENT_ICON[en.element]:''} · ${note}`);return;}
  const t=tileAt(p),tt=t&&S.map.tile(t.c,t.r),vs=t&&(S.vantage||[]).find(v=>v.c===t.c&&v.r===t.r);if(vs){const VT=D.VANTAGE_TYPES[vs.type];toast(`${VT.icon} ${VT.name} (${vs.kind==='ranged'?T('원거리 발판'):T('근접 · 길')}) — ${VT.desc}`);return;}if(tt&&tt.terrain!=='grass'&&tt.terrain!=='road')toast({high:T('고지대: 원거리 사거리 +0.5칸'),forest:T('수풀: 사거리 −0.5칸, 적의 화살을 잘 피함'),swamp:T('늪: 지나는 몬스터가 30% 느려짐'),sand:T('모래: 지나는 몬스터가 18% 느려짐'),bridge:T('다리: 근접 캐릭터가 설 수 있는 길목'),water:T('물: 배치 불가'),cliff:T('절벽: 배치 불가'),prop:T('구조물: 배치 불가'),rock:T('바위: 배치 불가')}[tt.terrain]||TERRAIN_NAME[tt.terrain]);});
@@ -378,11 +383,13 @@ function enterModal(){const m=$('#modal');m.classList.remove('enter');void m.off
 // 1.7.48: 명당 kinds — explained in a window at chapter start (and listed in the ☰ menu); tapping a spot repeats it
 const vantageLine=()=>(S.vantage||[]).map(v=>{const VT=D.VANTAGE_TYPES[v.type];return `${VT.icon}${VT.name}(${v.kind==='ranged'?T('발판'):T('길')})`;}).join(' · ');
 // 1.7.53 (owner's choice B): no window — the field stays visible, dimmed except two spotlights on the 명당, each with a callout bubble
+// 1.9.8: a new 명당 in endless — banner, then the spotlight intro; the prep clock waits (S.relocate) until 「전투 시작」.
+function relocIntro(){const s0=S,go=()=>{if(S!==s0||!relocating())return;if(modalOpen){setTimeout(go,400);return;}sfx('blessing');banner(T('✦ 새 명당!'),T('시간 정지 · 동료를 무료로 옮기세요'));setTimeout(()=>{if(S===s0&&relocating()&&!modalOpen)vantageIntro();},1400);};setTimeout(go,300);}
 function vantageIntro(){if(!S.vantage||!S.vantage.length){toast(T('동료를 배치하고 「전투 시작」을 누르세요'));return;}
  const old=$('#vintro');if(old)old.remove();const el=document.createElement('div');el.id='vintro';viewport.appendChild(el);
  const spots=S.vantage.map(v=>{const t=S.map.tile(v.c,v.r),p=proj(v.c,v.r,t?tileTop(t):0);return {v,x:p.x,y:p.y};}),R=Math.max(30,pxU*.85);
  const mask=spots.map(s=>`radial-gradient(circle at ${s.x}px ${s.y}px,transparent ${R}px,#000 ${R+14}px)`).join(',');
- el.innerHTML=T`<div class="vdim" style="-webkit-mask-image:${mask};mask-image:${mask}"></div><p class="vhead">${S.endless?T`✦ 이번 판의 명당 ${S.vantage.length}곳`:T`✦ 이번 장의 명당 ${S.vantage.length}곳`}</p>`+(()=>{const ord=spots.slice().sort((a,b)=>a.y-b.y);let svg=`<svg class="vlines" width="${vw}" height="${vh}">`,html='';
+ el.innerHTML=T`<div class="vdim" style="-webkit-mask-image:${mask};mask-image:${mask}"></div><p class="vhead">${S.endless?(S.relocate?T`✦ 새 명당 ${S.vantage.length}곳`:T`✦ 이번 판의 명당 ${S.vantage.length}곳`):T`✦ 이번 장의 명당 ${S.vantage.length}곳`}</p>`+(()=>{const ord=spots.slice().sort((a,b)=>a.y-b.y);let svg=`<svg class="vlines" width="${vw}" height="${vh}">`,html='';
   const placed=[],BH=window.TD_LANG==='en'?112:90,bw=Math.min(window.TD_LANG==='en'?240:228,vw-24),hitsSpot=(x,y)=>spots.some(q=>q.x+R+6>x&&q.x-R-6<x+bw&&q.y+R+6>y&&q.y-R-6<y+BH),hitsBub=(x,y)=>placed.some(b=>x<b.x+bw+6&&x+bw+6>b.x&&y<b.y+BH+6&&y+BH+6>b.y);
   ord.forEach((s,i)=>{const VT=D.VANTAGE_TYPES[s.v.type];
    // 1.7.56: try every band × horizontal slot and keep the nearest one that covers neither 명당 nor the other bubble
@@ -392,8 +399,8 @@ function vantageIntro(){if(!S.vantage||!S.vantage.length){toast(T('동료를 배
    svg+=`<line x1="${ax}" y1="${ay}" x2="${ex}" y2="${ey}" stroke="${VT.css}" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="${ax}" cy="${ay}" r="3.5" fill="${VT.css}"/>`;
    html+=`<div class="vring" style="left:${s.x}px;top:${s.y}px;width:${R*2}px;height:${R*2}px;--vc:${VT.css}"></div><div class="vbub" style="--vc:${VT.css};left:${bx}px;width:${bw}px;${pos}"><b>${VT.icon} ${VT.name}</b><span>${s.v.kind==='ranged'?T('원거리 발판'):T('근접 · 길')}</span><p>${VT.desc}</p><small>${VT.tip}</small></div>`;});
   return svg+'</svg>'+html;})()+
-  T`<div class="vfoot"><small>${S.endless?T('20웨이브마다 새 자리로 바뀝니다'):T('이 장이 끝날 때까지 같은 자리 · 다시 도전하면 새로 정해집니다')}</small><button class="primary">배치하러 가기</button></div>`;
- sfx('ui_tap');const done=()=>{el.remove();toast(T('동료를 배치하고 「전투 시작」을 누르세요'));};el.querySelector('button').onclick=e=>{e.stopPropagation();done();};}
+  T`<div class="vfoot"><small>${S.endless?T('10웨이브마다 새 자리로 바뀝니다'):T('이 장이 끝날 때까지 같은 자리 · 다시 도전하면 새로 정해집니다')}</small><button class="primary">배치하러 가기</button></div>`;
+ sfx('ui_tap');const done=()=>{el.remove();toast(relocating()?T('동료를 눌러 새 명당으로 옮기세요 · 「전투 시작」까지 시간 정지'):T('동료를 배치하고 「전투 시작」을 누르세요'));};el.querySelector('button').onclick=e=>{e.stopPropagation();done();};}
 // 1.7.51: the battle's leaks are added to leaksTotal when it ends, but S.leaks keeps its value until the next battle starts —
 // count it only while a battle is running, or the label showed every leak twice between battles
 const leakCount=()=>S.leaksTotal+(S.phase==='battle'?S.leaks:0);
@@ -597,7 +604,7 @@ ${sec(T('♾ 무한 모드'),T`<p>처음부터 열려 있습니다. 전장을 �
 <p><b>2웨이브 = 1스테이지</b> · 홀수 웨이브는 몬스터, 짝수 웨이브는 보스. 웨이브 2의 서장 보스부터 웨이브 20의 아르카 코어까지가 첫 바퀴이고, 그 뒤로는 보스가 2명, 3명씩 함께 나오며 끝없이 강해집니다.</p>
 <p><b>보상 카드</b> · 웨이브를 넘길 때마다 3장 중 1장(고르는 동안 시간 정지). 웨이브 1~4는 영웅 합류 카드가 많이 나오니 누구를 먼저 데려올지 고르세요(합류한 영웅은 첫 배치 무료). 보스 웨이브 뒤에는 고급 카드(유산 · 병사 자리 · 생명), 보스 3명마다 희귀 카드(강한 유산 · 각성 · 수정 보호막).</p>
 <p><b>골드</b> · 랭크업은 ★2·★3이 스토리보다 싸고 ★4는 2배, ★5는 3배입니다. 게다가 ★5 영웅이 하나 늘 때마다 다음 ★5는 45%씩 더 비싸지니, 누구를 먼저 ★5로 올릴지 고르세요. 단련 카드는 영웅을 ★4까지만 올려 줍니다.</p>
-<p><b>생명</b> · 보스가 수정에 닿으면 −3(수정 보호막이 있으면 −1). 명당은 20웨이브마다 새로 정해집니다.</p>
+<p><b>생명</b> · 보스가 수정에 닿으면 −3(수정 보호막이 있으면 −1). 명당은 10웨이브마다 새로 정해지고, 그때 시간이 멈춘 채 모든 동료를 골드 없이 옮길 수 있습니다(랭크 그대로).</p>
 <p><b>점수</b> · 처치(일반 10 · 정예 40 · 보스 500) × (1 + 웨이브 × 0.1) + 웨이브 돌파(웨이브 × 100, 놓친 적이 없으면 × 1.5). 전장마다 이 기기에 TOP 5가 남습니다. 웨이브가 시작될 때마다 자동 저장되어 앱을 꺼도 이어할 수 있습니다.</p>`)}
 ${sec(T('🐉 장별 보스'),D.CHAPTERS.map(c=>{const b=c.boss;return `<p><b>${c.label} · ${b.name}</b>${b.element?' '+D.ELEMENT_ICON[b.element]:''}${b.immunity==='magic'?T(' · 마법↓'):b.immunity==='physical'?T(' · 물리↓'):''}${b.fly?T(' · 비행'):''}<br><small>${b.hint}${b.wave?T` 주기적으로 「${b.wave.name}」: 주변 ${b.wave.radius}칸 동료를 공격하고 ${ST_NAME[b.wave.status]} 상태로 만듭니다.`:''}${b.summon?T(' 부하를 불러냅니다.'):''}</small></p>`;}).join('')+T`<p><small>보스는 전투 마지막에 호위 몬스터 뒤로 나오고, 수정에 닿으면 생명 −5입니다. 필살기는 보스가 나올 때까지 아껴 두세요.</small></p>`)}
 ${sec(T('💰 골드와 진행'),T`<ul><li>처치 골드는 몬스터 체력에 비례합니다. 정예는 4배, 보스는 큰 보너스를 줍니다.</li><li>전투 승리 보너스: 30 + 전투 번호 × 8. 한 마리도 놓치지 않으면 1.5배. 4장부터는 시작 골드와 처치 골드 · 승리 보너스가 장마다 더 커져 영웅을 ★4~5까지 키울 수 있습니다.</li><li><b>조기 출발</b>: 준비 시간이 남았을 때 「전투 시작」을 누르면 남은 초만큼 골드를 받습니다.</li><li>네로가 마무리하면 골드 +30%. 네로를 적이 많이 지나가는 길목 뒤쪽에 세우세요.</li><li>몇 전투마다 <b>에테르 축복</b> 3개 중 하나를 고릅니다. <b>이번 장에서만</b> 효력이 있고 장이 끝나면 사라집니다: ${D.BLESSINGS.map(b=>`${b.name}(${b.desc})`).join(', ')}.</li><li>장을 클리어하면 <b>아르카의 유산</b> 3개 중 하나를 고릅니다. 유산은 <b>영구 효과</b>로 다음 장부터 계속 쌓입니다(아래 「아르카의 유산」 참고).</li><li>별 평가: 클리어 ★ · 생명 75% 이상 ★★ · 한 마리도 놓치지 않으면 ★★★. 뒤 장의 유산 없이(그 장 당시의 전력으로) ★★★을 따면 반짝이는 <b>빛나는 ★3</b>이 됩니다. 모든 장을 ★3으로 깨면 「아르카의 수호자」, 모두 빛나는 ★3으로 깨면 「빛의 수호자」 칭호와 카드를 받습니다(타이틀의 칭호를 누르면 다시 볼 수 있음).</li></ul>`)}
@@ -888,7 +895,7 @@ function handleEvents(){deaths=[];for(const e of S.drain()){if(demo.on&&DEMO_SKI
  else if(e.t==='cards')afterBattle(1000,()=>{cardModal();enterModal();});
  else if(e.t==='card'){if(e.card.kind==='join'){buildDock();toast(T`👑 ${D.UNITS[e.card.hero].name} 합류! 첫 배치는 무료`);}hudKey='';refreshDock&&refreshDock();}
  else if(e.t==='shieldUsed')toast(T('🛡 수정 보호막이 보스를 막았습니다 · 생명 −1'));
- else if(e.t==='prep'){saveGame();showPreview();}
+ else if(e.t==='prep'){saveGame();showPreview();if(S.endless&&S.relocate)relocIntro();}
  else if(e.t==='bless')afterBattle(1200,()=>{blessingModal();enterModal();});
  else if(e.t==='won'){bgm.play(D.CHAPTERS[S.chapterIndex+1]?10:12,!D.CHAPTERS[S.chapterIndex+1]);const index=S.chapterIndex;banner('CLEAR',S.chapter.name);afterBattle(2200,()=>{clearFlow(index);enterModal();});}
  else if(e.t==='lost'){bgm.stop(1.5);sfx('defeat');afterBattle(1600,()=>{if(S.endless)endlessResult(false);else resultModal(false);enterModal();});}
@@ -914,9 +921,15 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
   // (1.7.5) the spacing runs along the road, so only the crossed-out road tiles show it — no circle
   for(const t of spacedTiles){tileQuad(t.c,t.r,tileTop(t));ctx.fillStyle='rgba(225,60,45,.42)';ctx.fill();const m=proj(t.c,t.r,tileTop(t)),q=pxU*.16;ctx.strokeStyle='rgba(255,235,230,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(m.x-q,m.y-q*SIN);ctx.lineTo(m.x+q,m.y+q*SIN);ctx.moveTo(m.x+q,m.y-q*SIN);ctx.lineTo(m.x-q,m.y+q*SIN);ctx.stroke();}
   if(spacedTiles.length){const u=S.units.find(v=>S.defOf(v).melee&&S.map.tile(v.c,v.r).road);if(u){const g=proj(u.x,u.y,2.1);pill(g.x,g.y,T`근접 배치 금지 ${D.MELEE_GAP}칸`,'rgba(170,40,30,.9)','#fff');}}}
+ if(moving!=null&&moveTiles){for(const t of moveTiles){const occ=S.units.some(v=>v.c===t.c&&v.r===t.r);tileQuad(t.c,t.r,tileTop(t));ctx.fillStyle=occ?'rgba(200,140,255,.45)':t.road?'rgba(255,190,70,.5)':'rgba(90,215,255,.5)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.stroke();}}
  const su=selUnit&&S.units.find(u=>u.id===selUnit);
  // While aiming a 필살기 (meteor), no range circles: it can land anywhere, and a circle would suggest otherwise.
  if(su&&aiming!==su.id){groundRing('range',su.x,su.y,su.range+.35,0xffffff,.12);su.auras.forEach((au,i)=>groundRing('aura'+i,su.x,su.y,au.radius+.4,0xf2cf72,0,true));}
+ // 1.9.8 (owner: in a crowd the hero's bar got lost): ally bars are worked out first, drawn LAST (over effects and numbers),
+ // thicker, shown in battle from 50% HP down, and monster bars/badges right around a shown ally bar fade out.
+ const allyBars=[];for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=pxU*.7,ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),low=u.hp<=u.maxHp*.3,
+   show=S.phase!=='battle'||u.id===selUnit||u.hp<=u.maxHp*.5||(ob&&ob.age!=null&&ob.age<1.5)||bt.trail>bt.shown+.01;allyBars.push({u,p,w,bt,low,show});}
+ const nearAlly=(x,y,w)=>allyBars.some(a=>a.show&&Math.abs(a.p.y-y)<16&&Math.abs(a.p.x-x)<(a.w+w)/2+14);
  // Monster bars and status pips (1.7.35: the boss has its overhead bar too, always shown, besides the big bar in the strip — bossHud)
  let bossShown=null;
  for(const e of S.enemies){const sc=e.scale||1,p=proj(e.x,e.y,(e.flying?1.95:1.25)*Math.max(1,sc*.92)),w=pxU*.72*hpBarScale(e);
@@ -924,6 +937,7 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
   // A 필살기 holds the bar until its impact lands (meteor falls first). The bar flashes white on a hit.
   const ob=objs.get('e'+e.id),{shown,trail,flash}=barTrail(ob,e.hp,realDt);
   // Element badge left of the bar (TACTICS style). With a character selected: monsters it is strong against glow, weak ones dim.
+  const dimE=!e.boss&&nearAlly(p.x,p.y,w);if(dimE)ctx.globalAlpha=.3;
   if(e.element){const r=e.boss?8:6.5,bx=p.x-w/2-r-2,by=p.y+3;let m=1;if(selUnit){const su=S.units.find(v=>v.id===selUnit);if(su){const ms=unitElements(su).map(x=>matchup(x,e.element));m=ms.length?Math.max(...ms):1;}}
    ctx.save();if(selUnit&&m<1)ctx.globalAlpha=.4;if(selUnit&&m>1){ctx.shadowColor=EL_COLOR[e.element]||'#fff';ctx.shadowBlur=10+4*Math.sin(time*6);}
    ctx.fillStyle='rgba(12,22,26,.85)';ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=EL_COLOR[e.element]||'#fff';ctx.stroke();ctx.shadowBlur=0;
@@ -940,22 +954,15 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
    if(flash>0){ctx.strokeStyle=`rgba(255,255,255,${flash/.18})`;ctx.lineWidth=1.5;ctx.strokeRect(p.x-w/2-1.5,p.y-1.5,w+3,bh+3);}}
   let i=0;for(const k in e.st){ctx.fillStyle=ST_COLOR[k]||'#fff';ctx.beginPath();ctx.arc(p.x-w/2+4+i*8,p.y-6,3,0,7);ctx.fill();i++;}
   if(e.engagedBy){ctx.fillStyle='#fff';ctx.font=`400 10px ${FONT}`;ctx.fillText('⛓',p.x+w/2+5,p.y+5);}
-  if(e.shielded)shieldBadge(p.x+w/2+(e.engagedBy?16:7),p.y+3);}
+  if(e.shielded)shieldBadge(p.x+w/2+(e.engagedBy?16:7),p.y+3);ctx.globalAlpha=1;}
  // Character bars, rank, ultimate glow
  bossHud(bossShown);
  for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=pxU*.7,calm=S.phase!=='battle'||u.id===selUnit;
-  // 1.7.16: an ally's bar shows while preparing/selected, for 1.5 s after a hit, and ALWAYS at 30% HP or less (red, pulsing frame)
-  {const ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),f=v=>w*Math.max(0,Math.min(1,v/u.maxHp)),low=u.hp<=u.maxHp*.3,recent=ob&&ob.age!=null&&ob.age<1.5;
-   if(calm||low||recent||bt.trail>bt.shown+.01){ctx.fillStyle='rgba(12,22,26,.75)';ctx.fillRect(p.x-w/2-1,p.y-1,w+2,7);
-   ctx.fillStyle='#fff2c9';ctx.fillRect(p.x-w/2+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),5);ctx.fillStyle=low?'#ff8a1e':u.hp/u.maxHp>.55?'#7fe0a6':'#e8e25a';ctx.fillRect(p.x-w/2,p.y,f(bt.shown),5);
-   if(low){ctx.strokeStyle=`rgba(255,200,120,${.55+.45*Math.sin(time*9)})`;ctx.lineWidth=2;ctx.strokeRect(p.x-w/2-2,p.y-2,w+4,9);}
-   if(bt.flash>0){ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1.5;ctx.strokeRect(p.x-w/2-1.5,p.y-1.5,w+3,8);}}}
-  {ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;const s='★'.repeat(u.rank);ctx.strokeText(s,p.x,p.y-3);ctx.fillText(s,p.x,p.y-3);}
   if(ultReady(u)){drawReady(u,gy,time);if(!ultSeen.has(u.id)){ultSeen.add(u.id);sfx('ult_ready');addFx({k:'readyburst',real:true,x:u.x,y:u.y,h:gy,color:heroColor(u),dur:.9});}}else ultSeen.delete(u.id);
   if(u.shardT>0){const g=proj(u.x,u.y,gy),rot=time*2.4;ctx.save();for(let j=0;j<4;j++){const ph=(time*.9+j/4)%1,an=rot+j*1.57,q=proj(u.x+Math.cos(an)*.5,u.y+Math.sin(an)*.5,gy+ph*1.6);ctx.globalAlpha=1-ph;ctx.fillStyle='#bdf8ff';ctx.beginPath();ctx.arc(q.x,q.y,2.6,0,7);ctx.fill();}ctx.restore();
 }
   if(S.fortress>0)groundRing('fort'+u.id,u.x,u.y,.55,0xfff3b0,0);
-  let i=0;for(const k in u.st){ctx.fillStyle=ST_COLOR[k]||'#fff';ctx.beginPath();ctx.arc(p.x-w/2+4+i*8,p.y+11,3.5,0,7);ctx.fill();i++;}
+  let i=0;for(const k in u.st){ctx.fillStyle=ST_COLOR[k]||'#fff';ctx.beginPath();ctx.arc(p.x-w/2+4+i*8,p.y+14,3.5,0,7);ctx.fill();i++;}
   if(u.buff>1||u.defBuff>1||u.hasteBuff>1){const g=proj(u.x,u.y,gy+1.78);ctx.font=`400 11px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.fillText((u.buff>1?'⚔':'')+(u.defBuff>1?'🛡':'')+(u.hasteBuff>1?'»':''),g.x,g.y);}
   const wn=warns.get(u.id);if(wn){wn.t-=dt;const g=proj(u.x,u.y,gy+.3),boss=S.enemies.find(en=>en.id===wn.boss);groundRing('warn'+u.id,u.x,u.y,.6,0xff503c,.12+.12*Math.sin(time*16));ctx.strokeStyle=`rgba(255,80,60,${.5+.5*Math.sin(time*16)})`;ctx.lineWidth=3;if(boss){const b=proj(boss.x,boss.y,1.2);ctx.setLineDash([5,6]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(g.x,g.y);ctx.stroke();ctx.setLineDash([]);}// 1.7.39: big aim mark over the target's head with a countdown, so the one-shot beam can be seen coming
    if(wn.t>0){const h=proj(u.x,u.y,gy+2.15),R=15+3*Math.sin(time*12),k=Math.max(0,Math.min(1,wn.t/(wn.full||2.5)));ctx.save();ctx.translate(h.x,h.y);
@@ -1006,7 +1013,16 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
   // A monster struck by a 필살기: rays and sparks bursting from it.
   else if(f.k==='burst'){const p=proj(f.x,f.y,.6),R=pxU*(f.big?.95:.7)*(.35+.65*(1-Math.pow(1-k,3)));ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=f.color;ctx.lineWidth=f.big?4:3;ctx.lineCap='round';
    for(let i=0;i<8;i++){const an=f.seed+i*Math.PI/4;ctx.beginPath();ctx.moveTo(p.x+Math.cos(an)*R*.35,p.y+Math.sin(an)*R*.35);ctx.lineTo(p.x+Math.cos(an)*R,p.y+Math.sin(an)*R);ctx.stroke();}
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,pxU*.2*(1-k),0,7);ctx.fill();ctx.restore();}}}
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,pxU*.2*(1-k),0,7);ctx.fill();ctx.restore();}}
+ drawAllyBars(allyBars,time);}
+function drawAllyBars(list,time){ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';const H=7;
+ for(const {u,p,w,bt,low,show} of list){if(u.gone)continue;const f=v=>w*Math.max(0,Math.min(1,v/u.maxHp));
+  if(show){ctx.fillStyle='rgba(0,0,0,.92)';ctx.fillRect(p.x-w/2-2,p.y-2,w+4,H+4);
+   ctx.fillStyle='#fff2c9';ctx.fillRect(p.x-w/2+f(bt.shown),p.y,f(bt.trail)-f(bt.shown),H);ctx.fillStyle=low?'#ff8a1e':u.hp/u.maxHp>.55?'#7fe0a6':'#e8e25a';ctx.fillRect(p.x-w/2,p.y,f(bt.shown),H);
+   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.strokeRect(p.x-w/2-1.5,p.y-1.5,w+3,H+3);
+   if(low){ctx.strokeStyle=`rgba(255,200,120,${.55+.45*Math.sin(time*9)})`;ctx.lineWidth=2.5;ctx.strokeRect(p.x-w/2-3,p.y-3,w+6,H+6);}
+   if(bt.flash>0){ctx.strokeStyle=`rgba(255,255,255,${bt.flash/.15})`;ctx.lineWidth=1.5;ctx.strokeRect(p.x-w/2-2.5,p.y-2.5,w+5,H+5);}}
+  ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#f2cf72';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;const s='★'.repeat(u.rank);ctx.strokeText(s,p.x,p.y-4);ctx.fillText(s,p.x,p.y-4);}}
 fxc.addEventListener('pointermove',e=>{if(!S)return;const p=localPoint(e);if(aiming)hover=unproj(p.x,p.y);else if(selCard&&!dragging)hover=tileAt(p);});
 
 // ── 3D objects follow the simulation ──
@@ -1089,7 +1105,7 @@ function allyAt(cx,cy){const r=viewport.getBoundingClientRect(),x=cx-r.left,y=cy
 // is being chosen (and that time runs slow). Tapping it, an empty spot, or the same card again cancels. cancelSelection() clears every state.
 const cancelEl=(()=>{const el=document.createElement('button');el.id='cancelBar';el.hidden=true;el.innerHTML=T('<b>✕ 취소</b><span></span><i>⏱ 느리게</i>');$('#strip').insertBefore(el,$('#chips'));
  el.addEventListener('click',()=>cancelSelection());return el;})();
-function cancelSelection(silent){if(!silent)sfx('ui_tap');if(aiming){aiming=null;$('#aimHint').style.display='none';}closeElPick();potionPick=false;
+function cancelSelection(silent){if(!silent)sfx('ui_tap');moving=null;moveTiles=null;if(aiming){aiming=null;$('#aimHint').style.display='none';}closeElPick();potionPick=false;
  if(typeof shardEl!=='undefined')shardEl.classList.remove('picking');clearCard();closePanel();hudKey='';}
 function selectionLabel(){const un=id=>S.units.find(v=>v.id===id);
  if(aiming){const u=un(aiming);return T`☄ ${u?D.SKILLS[u.ult].name:T('필살기')} · 떨어뜨릴 곳 터치`;}
@@ -1097,11 +1113,13 @@ function selectionLabel(){const un=id=>S.units.find(v=>v.id===id);
  if(potionPick)return T('❤ 물약 · 줄 동료 터치');
  if(typeof shardEl!=='undefined'&&shardEl.classList.contains('picking'))return T('💎 수정 조각 · 줄 영웅 터치');
  if(selCard)return T`${D.UNITS[selCard].name} · 놓을 칸 터치`;
+ if(moving!=null){const u=un(moving);if(u)return T`↔ ${S.defOf(u).name} · 옮길 칸 터치 (무료)`;}
  if(selUnit){const u=un(selUnit);return u?T`${S.defOf(u).name} 선택 중`:null;}
  return null;}
 let cancelKey='';
-function cancelTick(){const label=!demo.on&&S&&(S.phase==='battle'||S.phase==='prep')?selectionLabel():null,slow=label&&S.phase==='battle',key=label?label+slow:'';
- if(key===cancelKey)return;cancelKey=key;cancelEl.hidden=!label;$('#strip').classList.toggle('selecting',!!label);
+const relocEl=(()=>{const el=document.createElement('div');el.id='relocBar';el.hidden=true;el.innerHTML=T('<b>⏸ 시간 정지</b><span>✦ 새 명당 · 동료 눌러 무료 이동</span>');$('#strip').insertBefore(el,$('#chips'));return el;})();
+function cancelTick(){const label=!demo.on&&S&&(S.phase==='battle'||S.phase==='prep')?selectionLabel():null,slow=label&&S.phase==='battle',reloc=!demo.on&&!label&&relocating(),key=label?label+slow:reloc?'reloc':'';
+ if(key===cancelKey)return;cancelKey=key;relocEl.hidden=!reloc;$('#strip').classList.toggle('reloc',reloc);cancelEl.hidden=!label;$('#strip').classList.toggle('selecting',!!label);
  if(label){cancelEl.querySelector('span').textContent=label;cancelEl.querySelector('i').hidden=!slow;}}
 
 // ── 수호자 카드 (1.7.27): every chapter at ★3 → 「아르카의 수호자」, every chapter at 빛나는 ★3 → 「빛의 수호자」. The card flips in with a
