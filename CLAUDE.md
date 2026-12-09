@@ -329,6 +329,10 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   `ENDLESS_INFO[id].added` = that version, then fit its `hp` with the bot against city, run map-sheet, and do the usual release.
 - Staged paintings live in `art/pending/<id>.png` (original, not shipped by the game) until release. skyisle is painted (owner's 2nd try); its
   `highAt` was moved to match the painting ((2,2)→(2,1), (6,2)→(6,3)); install it with the whole image as the frame (rect [0,0,1,1]).
+- Self-crossing roads (clock): monsters follow `e.dist` along the waypoints, so crossings never confuse their route. Each road tile keeps
+  `pd[p]` (first pass, used by screen/bot placement) and `pds[p]` = every distance at which path p passes it; melee holding (`inZone`),
+  암습 (`behind`, nearest pass) and `roadGap` use `pds`, so a melee hero on clock's crossing (4,3) holds monsters on both passes (before
+  only the first). No other map has a tile a path visits twice; bot results on other maps are identical.
 - Flat layout plans (after 1.9.7, owner: GPT kept misreading skyisle's road from the 3D guide): `python3 tools/plan-guide.py <id>…` writes
   `art/guides/<id>-plan.png` (colour-coded, same frame/cells as the guide — attach this to the image tool) and `<id>-plan-key.png` (with
   path arrows ①②… and row/column numbers, for reading). docs/ENDLESS-MAPS.md has the section and, for skyisle, a strict prompt that pins

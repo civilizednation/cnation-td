@@ -13,7 +13,7 @@ function bestTile(S,def){const d=D.UNITS[def],map=S.map,roads=map.tiles.filter(t
   if(d.melee){if(!t.road)continue;const at=Object.values(t.pd)[0],total=map.paths[Object.keys(t.pd)[0]].total,frac=at/total;
    for(const u of S.units)if(!D.UNITS[u.def].melee&&Math.hypot(u.x-t.c,u.y-t.r)<=u.range+.3)score+=2;
    for(const q of roads)if(q.terrain==='swamp'||q.terrain==='sand'){const qd=Object.values(q.pd)[0];if(qd<at&&at-qd<=2)score+=1.5;}
-   score+=Object.keys(t.pd).length>1?3:0;const want=(d.kind==='hero'?ST.heroFrac:ST.soldierFrac)??ST.meleeFrac;score-=Math.abs(frac-want)*4;for(const u of S.units)if(D.UNITS[u.def].melee&&Math.hypot(u.x-t.c,u.y-t.r)<2.5)score-=3;}
+   score+=Object.keys(t.pd).length>1||Object.values(t.pds||{}).some(a=>a.length>1)?3:0;const want=(d.kind==='hero'?ST.heroFrac:ST.soldierFrac)??ST.meleeFrac;score-=Math.abs(frac-want)*4;for(const u of S.units)if(D.UNITS[u.def].melee&&Math.hypot(u.x-t.c,u.y-t.r)<2.5)score-=3;}
   else if(def==='luna'||def==='acolyte'){for(const u of S.units)if(D.UNITS[u.def].melee&&Math.hypot(u.x-t.c,u.y-t.r)<=d.range+.3)score+=3;for(const u of S.units)if(Math.hypot(u.x-t.c,u.y-t.r)<=2)score+=.5;}
   else if(ST.ranged==='random'){score=Math.random();}
   else if(ST.ranged==='entrance'||ST.ranged==='exit'){let near=99,at=0;for(const q of roads){const dd=Math.hypot(q.c-t.c,q.r-t.r);if(dd<near){near=dd;at=Object.values(q.pd)[0]/map.paths[Object.keys(q.pd)[0]].total;}}score=(ST.ranged==='entrance'?1-at:at)*10-near;}

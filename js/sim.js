@@ -15,11 +15,11 @@ function affinity(attack,target){const a=elementFamily(attack),b=elementFamily(t
 // Lays the roads, then grows rivers, lakes, high ground, cliffs, buildings and woods around them from the map's seed.
 function buildMap(id){
  const spec=D.MAPS[id],rand=seeded(spec.seed*7919),tiles=[],W=spec.w||9,H=spec.h||14;
- for(let r=0;r<H;r++)for(let c=0;c<W;c++)tiles.push({c,r,terrain:'grass',road:false,pd:{},h:0,alt:false});
+ for(let r=0;r<H;r++)for(let c=0;c<W;c++)tiles.push({c,r,terrain:'grass',road:false,pd:{},pds:{},h:0,alt:false});
  const tile=(c,r)=>c<0||r<0||c>=W||r>=H?null:tiles[r*W+c];
  const paths=spec.paths.map((wp,p)=>{const segs=[];let total=0;
   for(let i=0;i<wp.length-1;i++){const [ax,ay]=wp[i],[bx,by]=wp[i+1],len=Math.abs(bx-ax)+Math.abs(by-ay),dx=Math.sign(bx-ax),dy=Math.sign(by-ay);segs.push({ax,ay,dx,dy,len,start:total});
-   for(let k=0;k<=len;k++){const t=tile(ax+dx*k,ay+dy*k);if(t){t.road=true;t.terrain='road';if(t.pd[p]==null)t.pd[p]=total+k;}}total+=len;}
+   for(let k=0;k<=len;k++){const t=tile(ax+dx*k,ay+dy*k);if(t){t.road=true;t.terrain='road';if(t.pd[p]==null)t.pd[p]=total+k;const ds=t.pds[p]||(t.pds[p]=[]);if(!ds.includes(total+k))ds.push(total+k);}}total+=len;}
   return {wp,segs,total};});
  function posAt(p,dist,lane=0){const path=paths[p],d=Math.max(0,Math.min(path.total,dist));let s=path.segs[path.segs.length-1];for(const g of path.segs)if(d<=g.start+g.len){s=g;break;}const k=d-s.start;return {x:s.ax+s.dx*k-s.dy*lane,y:s.ay+s.dy*k+s.dx*lane,dx:s.dx,dy:s.dy};}
  const wet=t=>{if(!t)return;if(t.road)t.terrain='bridge';else t.terrain='water';};
@@ -77,7 +77,7 @@ function createSim(opts){
   u.interval=(1.6-def.spd*.03)*(def.melee?D.MELEE_INTERVAL:D.RANGED_INTERVAL)/(1+S.mods.haste+kit.haste);u.block=t.road?kit.block+(def.kind==='hero'&&def.melee?S.mods.heroBlock:0):0;u.splash=kit.splash;u.auras=kit.auras;u.ult=kit.ult;u.ultBoost=kit.ultBoost;u.eva=kit.eva;u.counter=kit.counter;
   u.onHigh=t.terrain==='high';const vs=S.vantage&&S.vantage.find(v=>v.c===u.c&&v.r===u.r);u.vantage=!!vs;u.vtype=vs?vs.type||'fire':null;const VT=u.vtype?D.VANTAGE_TYPES[u.vtype]:null;u.range=def.range+(def.melee?0:(u.onHigh?.5:0)-(t.terrain==='forest'?.5:0)+S.mods.range+(VT&&VT.range||0));if(VT&&VT.block&&def.melee&&u.block)u.block+=VT.block;
   const old=u.skills||[];u.skills=kit.list.map(id=>old.find(s=>s.id===id)||{id,cd:1.5});}
- function roadGap(a,b){if(a===b)return 0;let best=Infinity;for(const p in a.pd)if(b.pd[p]!=null)best=Math.min(best,Math.abs(a.pd[p]-b.pd[p]));if(best<Infinity)return best;
+ function roadGap(a,b){if(a===b)return 0;let best=Infinity;for(const p in a.pds)if(b.pds[p])for(const x of a.pds[p])for(const y of b.pds[p])best=Math.min(best,Math.abs(x-y));if(best<Infinity)return best;
   const seen=new Map([[a,0]]),q=[a];while(q.length){const t=q.shift(),dd=seen.get(t);if(t===b)return dd;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=map.tile(t.c+dc,t.r+dr);if(n&&n.road&&!seen.has(n)){seen.set(n,dd+1);q.push(n);}}}return Infinity;}
  const costOf=(def,mult)=>{const d=D.UNITS[def];return Math.round(d.cost*mult*(1-(d.kind==='soldier'?S.mods.soldierCost:0)));};
  const deployCost=def=>S.hero[def]?.keep||S.hero[def]?.free?0:costOf(def,D.RANK_COST[0]);
@@ -163,7 +163,7 @@ function createSim(opts){
   if(e.st.defdown&&!magic)dmg*=1.25;if(e.shielded)dmg*=1-e.shielded;
   if(sd.highDmg&&src.onHigh)dmg*=1+sd.highDmg;
   let combo=null;
-  if(sd.behind){const t=map.tile(src.c,src.r),at=t.pd[e.path];if(at!=null&&e.dist>at+.05){dmg*=1+sd.behind;combo=T('암습');}}
+  if(sd.behind){const t=map.tile(src.c,src.r),ds=t.pds[e.path],at=ds&&ds.reduce((a,b)=>Math.abs(b-e.dist)<Math.abs(a-e.dist)?b:a);if(at!=null&&e.dist>at+.05){dmg*=1+sd.behind;combo=T('암습');}}
   if(o.skill&&!magic&&(e.st.freeze||e.st.slow)){dmg*=1.3;combo=T('파쇄');}
   if(e.st.sleep){dmg*=2;delete e.st.sleep;combo=T('기습');}
   const crit=S.rand()<(sd.crit||0);if(crit)dmg*=1.5;
@@ -312,7 +312,7 @@ function createSim(opts){
   for(const a of S.enemies){if(a.dead||a.st.silence)continue;if(a.shield)for(const e of S.enemies)if(e!==a&&!e.boss&&dist(a,e)<=1.7)e.shielded=Math.max(e.shielded,a.shield);
    if(a.regen&&!a.boss)for(const e of S.enemies)if(!e.dead&&!e.boss&&dist(a,e)<=1.7&&e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*a.regen*dt);}
   // Who is holding whom: a melee character on the road slows up to `block` monsters walking through its tile.
-  const alive=new Map(S.enemies.map(e=>[e.id,e])),inZone=(u,e)=>{const at=map.tile(u.c,u.r).pd[e.path];return at!=null&&e.dist>=at-ZONE_BACK&&e.dist<=at+ZONE_FRONT;};
+  const alive=new Map(S.enemies.map(e=>[e.id,e])),inZone=(u,e)=>{const ds=map.tile(u.c,u.r).pds[e.path];return !!ds&&ds.some(at=>e.dist>=at-ZONE_BACK&&e.dist<=at+ZONE_FRONT);};
   for(const u of S.units){if(!u.block){u.engaged.length=0;continue;}u.engaged=u.engaged.filter(id=>{const e=alive.get(id);if(e&&!e.dead&&!e.flying&&!e.ghost&&inZone(u,e))return true;if(e)e.engagedBy=null;return false;});}
   for(const e of S.enemies){if(e.dead||e.flying||e.ghost||e.engagedBy)continue;for(const u of S.units){if(!u.block||u.st.freeze||u.st.stun)continue;const used=u.engaged.reduce((n,id)=>n+(alive.get(id)?.slots||1),0);if(used+e.slots<=u.block&&inZone(u,e)){u.engaged.push(e.id);e.engagedBy=u.id;S.stats.held[u.def]=(S.stats.held[u.def]||0)+1;break;}}}
   // Monsters: statuses, movement, attacks
