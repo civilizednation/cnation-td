@@ -331,6 +331,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   `highAt` was moved to match the painting ((2,2)→(2,1), (6,2)→(6,3)); install it with the whole image as the frame (rect [0,0,1,1]).
 - dune pedestal (owner: one stood right beside the gate): `highAt` (1,2) → (5,2) beside the upper oasis; guide and plans re-made. plan-guide.py now draws
   the road leaving the field in the direction the path enters (side gates: dune, mushroom), not always upward.
+- `docs/SECRET-LAYOUTS.md` (owner: keep road/pedestal positions written down): every unreleased secret map's road segments, gate, crystal,
+  water/slow cells and pedestals as cells and image % of the guide frame, plus an English position block for prompts. Regenerate with
+  `python3 tools/layout-text.py --pending > docs/SECRET-LAYOUTS.md` after moving anything (after make-guides).
 - Self-crossing roads (clock): monsters follow `e.dist` along the waypoints, so crossings never confuse their route. Each road tile keeps
   `pd[p]` (first pass, used by screen/bot placement) and `pds[p]` = every distance at which path p passes it; melee holding (`inZone`),
   암습 (`behind`, nearest pass) and `roadGap` use `pds`, so a melee hero on clock's crossing (4,3) holds monsters on both passes (before
