@@ -338,7 +338,9 @@ const CHAPTERS=CHAPTER_DEFS.map(buildChapter);
 // monsters, battle tuning and boss); from lap 2 the bosses come two (then three) at once and everything keeps growing.
 // Each wave reuses the story battle builder (makeBattle) so the numbers come from the tuned chapters; ENDLESS.hp / stageHp scale them.
 const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.env[k]:undefined;return v!=null&&v!==''?+v:d;};
-const ENDLESS={maps:['city','ruins','core'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
+// maps: always open (1.9.5, owner: endless is open from the start, the player picks the battlefield); secret: endless-only battlefields that
+// open when the story's final chapter is cleared (none yet — add map ids here as they are painted)
+const ENDLESS={maps:['city','ruins','core'],secret:[],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
  // gold (1.9.2, owner: late runs ended with 10,000+ unspent; cheap early ranks, steep late ones): rank-ups × rankMul[rank reached − 2]
  // (★2 .7, ★3 .8, ★4 ×2, ★5 ×3) and each hero already at ★5 makes the next ★5 r5Step (+45%) dearer; hero rank cards stop at ★cardCap (4).
