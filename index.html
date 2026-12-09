@@ -109,7 +109,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1a1e;color:var(--in
 .card .hb i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .15s}
 .card .hb:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - .5px),rgba(0,0,0,.5) calc(25% - .5px) calc(25% + .5px),transparent calc(25% + .5px) calc(50% - .5px),rgba(0,0,0,.5) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px) calc(75% - .5px),rgba(0,0,0,.5) calc(75% - .5px) calc(75% + .5px),transparent calc(75% + .5px))}
 .card.lowhp{animation:lowHp .8s ease-in-out infinite}@keyframes lowHp{50%{border-color:#ff8a1e;box-shadow:0 0 0 2px rgba(255,138,30,.5),0 0 10px #ff8a1e}}
-#dock .row.heroes{flex:64 1 0}#dock .row.soldiers{flex:46 1 0}
+#dock .row.heroes{flex:61 1 0}#dock .row.soldiers{flex:49 1 0}
 .card.ult{border-color:#ffb35c;animation:ultPulse .9s ease-in-out infinite}.card.ult .ct{color:#2b1a05;background:#ffb35c}
 @keyframes ultPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,170,80,.35)}50%{box-shadow:0 0 0 5px rgba(255,170,80,.8),0 0 14px rgba(255,200,90,.8)}}
 .card.chain{border-color:#ffd257;animation:chainPulse .35s ease-in-out infinite}
@@ -433,11 +433,11 @@ img.licon{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.42em;
  <div id="modal" hidden></div>
 </div>
 <script src="vendor/three-r170.js"></script>
-<script src="js/lang-en.js?v=1.9.10"></script>
-<script src="js/data.js?v=1.9.10"></script>
-<script src="js/sim.js?v=1.9.10"></script>
-<script src="js/models.js?v=1.9.10"></script>
-<script src="js/game.js?v=1.9.10"></script>
+<script src="js/lang-en.js?v=1.9.11"></script>
+<script src="js/data.js?v=1.9.11"></script>
+<script src="js/sim.js?v=1.9.11"></script>
+<script src="js/models.js?v=1.9.11"></script>
+<script src="js/game.js?v=1.9.11"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

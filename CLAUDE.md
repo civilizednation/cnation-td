@@ -362,8 +362,8 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   (1 − `ALLY_BAR_K` .3 × (1 − maxHp ÷ `ALLY_BAR_REF` 300)), capped at full: bran ★5 100%, kyle ★5 92%, kyle ★1 81%, ria ★1 77%.
 - 1.9.10 (owner, from mock-ups): hero cards carry HP — `.hb` square bar across the whole card (7 px, gold lines top/bottom, marks at 25%),
   `.card.lowhp` blinks orange at ≤30% in battle; the old 필살기 charge bar `.ub` is gone (the 「N초」 text and ready glow stay). updateHud's key
-  includes each unit's HP in 2% steps so the dock refreshes. Dock rows `.row.heroes` / `.row.soldiers` share the same 126 px as 64:46
-  (was 55:55) so the battlefield keeps its size; the name strip has no background (text shadow), the bottom label is 13 px. The field
+  includes each unit's HP in 2% steps so the dock refreshes. Dock rows `.row.heroes` / `.row.soldiers` share the same 126 px as 61:49
+  (1.9.11, owner: soldiers had become too small at 64:46; was 55:55) so the battlefield keeps its size; the name strip has no background (text shadow), the bottom label is 13 px. The field
   bar is now only a danger mark: 4 px square, thin black frame, 25% marks, thin orange blink at ≤30%, shown in battle only at ≤50% HP
   (always while preparing or selected); length rule of 1.9.9 kept.
 - 1.8.0 = the official release (owner, after replaying FINAL on 1.7.58: battles 1–9 hard but fair, the last battle beatable about 1–2 times in 10 → keep). The FINAL BALANCE PASS is finished; the owner shares the link with friends.
