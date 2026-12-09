@@ -322,6 +322,11 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   Per-map monster HP `ENDLESS_INFO[id].hp` (env ENDLESS_MAPHP) ×1.1 for all three: expert 17.6–18.4 waves vs city 17.9 (20 runs).
   `docs/BATTLEFIELDS.md` = every map's use, roads, gates, crystal, pedestals, terrain, painting, endless info and tile map — regenerate with
   `node tools/map-sheet.js > docs/BATTLEFIELDS.md` after any MAPS / MAP_ART / ENDLESS change (owner: keep all battlefield details in one place).
+- Secret battlefield rollout (owner, after 1.9.7): only starsea · abyss · desk are released. The other eight get their paintings now and are
+  released one at a time later. Staging a painting = fit-art `--apply` (art/<id>.webp + MAP_ART) WITHOUT adding the id to `ENDLESS.secret`,
+  so the map stays hidden. When the first staged painting goes in, make `preloadArt` skip MAP_ART maps that are in no chapter,
+  ENDLESS.maps or ENDLESS.secret, so players do not download hidden paintings. Releasing one = add it to `ENDLESS.secret` with
+  `ENDLESS_INFO[id].added` = that version, then fit its `hp` with the bot against city, run map-sheet, and do the usual release.
 - Flat layout plans (after 1.9.7, owner: GPT kept misreading skyisle's road from the 3D guide): `python3 tools/plan-guide.py <id>…` writes
   `art/guides/<id>-plan.png` (colour-coded, same frame/cells as the guide — attach this to the image tool) and `<id>-plan-key.png` (with
   path arrows ①②… and row/column numbers, for reading). docs/ENDLESS-MAPS.md has the section and, for skyisle, a strict prompt that pins
