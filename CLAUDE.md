@@ -309,7 +309,11 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
 - Secret battlefields (1.9.6, docs/ENDLESS-MAPS.md = layouts, painting prompts, how to add one): first three `starsea` (우주), `abyss` (해저),
   `desk` (거인의 책상) are in `MAPS` + `SCENES.space/sea/desk` with guides in art/guides; each goes into `ENDLESS.secret` only when its painting
   is in. Owner: the road from gate to crystal must be long (≥35 tiles, whole 9×14 field) — short roads make mid/late waves dull. The other
-  eight ideas (설원, 지옥, 하늘섬, 시계탑, 사막, 버섯숲, 용의 무덤, 유령선) come later. `renderGuide` takes a map id for endless-only maps.
+  eight (owner: paint them all now) are laid out too: `frost` 설원, `inferno` 지옥 (spiral, crystal in the middle), `skyisle` 하늘섬, `clock` 시계탑
+  (road crosses itself), `mushroom` 버섯숲 (gate on the left edge), `dragon` 용의 무덤, `ghostship` 유령선 (crystal mid-deck, sea columns), `dune` 사막,
+  with `SCENES.snow/hell/sky/clock/shroom/bone/ghost/dune`, guides and prompts. Draft expert-bot waves (10 runs; base maps 18.7, lap 1 ~45%):
+  frost 21.8 · inferno 15.2 · skyisle 23.0 · clock 24.4 · mushroom 24.4 · dragon 19.0 · ghostship 23.6 · dune 21.2 — tune each with a
+  per-map monster HP factor at release (never by moving the road: the paintings follow the layout). `renderGuide` takes a map id for endless-only maps.
   New-battlefield feel (owner, 1.9.6): `ENDLESS_INFO` {blurb, added} per battlefield; unseen open secret maps wear NEW (title button, card),
   a one-time 「새 전장 도착!」 window (`endlessNews`), secret maps sorted newest first; 정복 메달 per battlefield = best wave ≥ 10/20/30
   (`ENDLESS_MEDALS`, MEDAL key {map:wave}, set in `endlessAdd`). Keys: endless-seen-v1, endless-news-v1, endless-medal-v1.

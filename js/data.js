@@ -203,7 +203,15 @@ const SCENES={
  // 무한 모드 시크릿 전장 (1.9.6~): procedural fallback colours only — each is meant to be shown with its painting
  space:{land:0x3b3f6b,alt:0x34385f,high:0x8d93c9,road:0xb9b3d8,tree:[0x5a4f9a,0x9f8ff0],water:0x0b0d22,sky:0x2a2d52,rock:0x6d70a0,cliff:0x45487a,accent:0xd9c8ff,prop:'crystal',slow:0x6f5fb0},
  sea:{land:0x4f8f93,alt:0x46858a,high:0xa8d0c8,road:0xd9cfae,tree:[0x2f7a6a,0xe08a8a],water:0x0f3b5c,sky:0x7fc0c8,rock:0x7fa8a6,cliff:0x3d6f78,accent:0x9ff0e0,prop:'ruin',slow:0x3f7a5a},
- desk:{land:0xa77b52,alt:0x9c7149,high:0xe8dcc0,road:0xf0e6cf,tree:[0x6f8a4f,0xc0a060],water:0x1d2440,sky:0xd8c0a0,rock:0xb89670,cliff:0x7a5636,accent:0xffd77a,prop:'house',slow:0xd99a3a}
+ desk:{land:0xa77b52,alt:0x9c7149,high:0xe8dcc0,road:0xf0e6cf,tree:[0x6f8a4f,0xc0a060],water:0x1d2440,sky:0xd8c0a0,rock:0xb89670,cliff:0x7a5636,accent:0xffd77a,prop:'house',slow:0xd99a3a},
+ snow:{land:0xd8e4ee,alt:0xc9d8e6,high:0xf4f8fc,road:0x9fb2c4,tree:[0x3f6a6a,0x6f9a96],water:0x5f9fc8,sky:0xe6eef6,rock:0xb8c6d4,cliff:0x8fa2b6,accent:0xbfe6ff,prop:'rockspire',slow:0xeaf2fa},
+ hell:{land:0x3a2224,alt:0x452a2a,high:0x7a5a52,road:0x8a6a5c,tree:[0x5a2020,0x9a3a20],water:0xff6a1a,sky:0x2a1414,rock:0x5a3a36,cliff:0x2a1a1a,accent:0xffa040,prop:'spire',slow:0x6a2a1a},
+ sky:{land:0x8fc48a,alt:0x82b87e,high:0xe8e2cc,road:0xd8c69a,tree:[0x4f9a6a,0x8fd08a],water:0xcfe6ff,sky:0xbfe0ff,rock:0xc0c8cc,cliff:0x9aa6ac,accent:0xffffff,prop:'ruin',slow:0xeef6ff},
+ clock:{land:0x6a5a4a,alt:0x5f5040,high:0xc8b48a,road:0xb89a6a,tree:[0x8a6a3a,0xc89a4a],water:0x2a2420,sky:0x4a3e34,rock:0x8a7a62,cliff:0x4a3e30,accent:0xffd27a,prop:'house',slow:0x7a6a50},
+ shroom:{land:0x2f4a4a,alt:0x2a4444,high:0x8ab0a0,road:0x9a8ab0,tree:[0x8a4ab0,0x4ad0c0],water:0x1a5a6a,sky:0x1e3036,rock:0x5a7070,cliff:0x2a3a3a,accent:0x9affea,prop:'bigtree',slow:0x6a4a8a},
+ bone:{land:0x6a6250,alt:0x5f5848,high:0xd8ccb0,road:0xa89a80,tree:[0x4a4a3a,0x6a6a4a],water:0x2a3a3a,sky:0x5a5448,rock:0x8a8270,cliff:0x4a4438,accent:0x8affc0,prop:'ruin',slow:0x5a5a4a},
+ ghost:{land:0x4a4a5a,alt:0x444454,high:0x8a8aa0,road:0x7a6a5a,tree:[0x3a4a4a,0x5a8a8a],water:0x1a2a3a,sky:0x2a3040,rock:0x5a5a6a,cliff:0x2a2a3a,accent:0x7affd0,prop:'house',slow:0x4a6a6a},
+ dune:{land:0xe0c088,alt:0xd8b87e,high:0xf0dcb0,road:0xc8a070,tree:[0x4a8a4a,0x7ab04a],water:0x2a9aa8,sky:0xf0dcb8,rock:0xc8a878,cliff:0xa8805a,accent:0xffe09a,prop:'tent',slow:0xd8b070}
 };
 const MAPS={
  prologue:{scene:'ruin',seed:11,w:9,h:9,paths:[[[1,-1],[1,1],[7,1],[7,4],[1,4],[1,7],[5,7],[5,9]]],
@@ -232,7 +240,24 @@ const MAPS={
  abyss:{name:T('가라앉은 신전'),scene:'sea',seed:149,paths:[[[2,-1],[2,1],[7,1],[7,4],[1,4],[1,7],[7,7],[7,10],[1,10],[1,13],[4,13],[4,14]]],
   rivers:[{col:4,from:0,to:11}],slow:[{path:0,from:21,to:23,type:'swamp'}],high:8,highAt:[[2,2],[6,3],[2,6],[6,8],[2,11],[6,11]],forest:7,cliff:3,prop:5,rock:4},
  desk:{name:T('거인의 책상'),scene:'desk',seed:163,paths:[[[8,-1],[8,1],[1,1],[1,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]],[[-1,2],[1,2],[1,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]]],
-  slow:[{path:0,from:30,to:32,type:'sand'}],lakes:[[4,2.5,1]],high:8,highAt:[[6,2],[2,3],[4,5],[0,8],[7,8],[5,12]],forest:4,cliff:3,prop:7,rock:3}
+  slow:[{path:0,from:30,to:32,type:'sand'}],lakes:[[4,2.5,1]],high:8,highAt:[[6,2],[2,3],[4,5],[0,8],[7,8],[5,12]],forest:4,cliff:3,prop:7,rock:3},
+ // 2차 시크릿 전장 8곳 (docs/ENDLESS-MAPS.md) — 그림이 들어오는 대로 ENDLESS.secret 에 넣는다
+ frost:{name:T('얼어붙은 설원'),scene:'snow',seed:173,paths:[[[1,-1],[1,12],[4,12],[4,1],[7,1],[7,14]]],
+  slow:[{path:0,from:20,to:23,type:'sand'}],lakes:[[2.5,0.6,1],[5.5,12.6,1]],high:8,highAt:[[2,3],[3,8],[5,4],[6,9],[0,10],[8,6]],forest:6,cliff:3,prop:4,rock:4},
+ inferno:{name:T('지옥의 나선'),scene:'hell',seed:181,paths:[[[4,-1],[4,1],[1,1],[1,12],[7,12],[7,4],[4,4],[4,9]]],
+  slow:[{path:0,from:17,to:20,type:'swamp'}],lakes:[[6.5,1.5,1.3]],high:8,highAt:[[3,2],[0,5],[5,6],[2,9],[6,10],[8,7]],forest:4,cliff:4,prop:4,rock:4},
+ skyisle:{name:T('떠도는 하늘섬'),scene:'sky',seed:191,paths:[[[1,-1],[1,11],[3,11],[3,1],[5,1],[5,11],[7,11],[7,14]]],
+  rivers:[{row:4,from:0,to:8},{row:8,from:0,to:8}],slow:[{path:0,from:18,to:20,type:'swamp'}],high:8,highAt:[[2,2],[6,2],[0,6],[4,6],[6,10],[2,12]],forest:5,cliff:2,prop:4,rock:3},
+ clock:{name:T('멈춘 시계탑'),scene:'clock',seed:197,paths:[[[4,-1],[4,9],[7,9],[7,3],[1,3],[1,12],[7,12],[7,14]]],
+  slow:[{path:0,from:26,to:28,type:'swamp'}],lakes:[[1.5,1,1],[6.5,1,1]],high:8,highAt:[[3,1],[5,6],[2,7],[8,6],[4,11],[0,11]],forest:3,cliff:3,prop:7,rock:3},
+ mushroom:{name:T('반딧불 버섯숲'),scene:'shroom',seed:211,paths:[[[-1,6],[1,6],[1,1],[7,1],[7,4],[3,4],[3,8],[7,8],[7,11],[1,11],[1,14]]],
+  slow:[{path:0,from:21,to:23,type:'swamp'}],lakes:[[5,6,.9]],high:8,highAt:[[4,2],[0,3],[2,7],[8,9],[5,10],[2,13]],forest:9,cliff:2,prop:4,rock:3},
+ dragon:{name:T('용의 무덤'),scene:'bone',seed:223,paths:[[[1,-1],[1,2],[4,2],[4,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]],[[7,-1],[7,2],[4,2],[4,4],[7,4],[7,7],[1,7],[1,10],[7,10],[7,13],[4,13],[4,14]]],
+  slow:[{path:0,from:19,to:21,type:'sand'}],lakes:[[1.5,4.5,.9]],high:8,highAt:[[3,3],[8,5],[4,8],[0,9],[2,11],[5,12]],forest:3,cliff:5,prop:4,rock:5},
+ ghostship:{name:T('유령선'),scene:'ghost',seed:229,paths:[[[2,-1],[2,12],[6,12],[6,1],[4,1],[4,10]]],
+  rivers:[{col:0,from:0,to:13},{col:8,from:0,to:13}],slow:[{path:0,from:14,to:16,type:'swamp'}],high:8,highAt:[[1,3],[5,3],[3,6],[7,8],[1,10],[5,9]],forest:2,cliff:3,prop:5,rock:2},
+ dune:{name:T('신기루 사막'),scene:'dune',seed:233,paths:[[[-1,1],[7,1],[7,5],[1,5],[1,9],[7,9],[7,12],[1,12],[1,14]]],
+  slow:[{path:0,from:23,to:25,type:'sand'}],lakes:[[4,3,1.1],[4,7,1.1]],high:8,highAt:[[1,2],[8,3],[2,7],[6,8],[4,11],[8,11]],forest:4,cliff:3,prop:5,rock:5}
 };
 
 // ── Bosses (battle 10 of each chapter) ──────────────────────────────────────────────────────────────
@@ -354,7 +379,11 @@ const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.e
 // info: one line per battlefield for the choice screen; added = the version a secret battlefield arrived in (newest first on the screen)
 const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도')},ruins:{blurb:T('폭포와 물길이 흐르는 정글 유적의 긴 굽잇길')},core:{blurb:T('수정 동굴 깊은 곳, 아르카 코어로 내려가는 길')},
  starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.6'},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.6'},
- desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.6'}};
+ desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.6'},
+ frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다')},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라')},
+ skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리')},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로')},
+ mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길')},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다')},
+ ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다')},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의')}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
 const ENDLESS={maps:['city','ruins','core'],secret:[],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),

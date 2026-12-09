@@ -7,6 +7,22 @@ if(lang!=='ko'&&lang!=='en')lang=/^ko\b/i.test(navigator.language||'ko')?'ko':'e
 root.TD_LANG=lang;root.TD_LANG_KEY=KEY;
 if(lang!=='en')return;
 var EN={
+"얼어붙은 설원":"Frozen Wastes",
+"지옥의 나선":"Spiral of Hell",
+"떠도는 하늘섬":"Drifting Sky Isles",
+"멈춘 시계탑":"The Stopped Clocktower",
+"반딧불 버섯숲":"Glowshroom Forest",
+"용의 무덤":"Dragon's Grave",
+"유령선":"The Ghost Ship",
+"신기루 사막":"Mirage Desert",
+"세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다":"Foes wind down three long snow trails · snowdrifts hold them back",
+"용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라":"At the end of a spiral round the lava lake, guard the crystal in the middle",
+"구름 위 세 섬을 잇는 여섯 개의 밧줄 다리":"Six rope bridges join three islands above the clouds",
+"시곗바늘 길이 스스로를 가로지르는 교차로":"A clock-hand road that crosses itself",
+"옆구리로 들어와 숲 전체를 휘감는 포자의 길":"A spore trail that enters from the side and coils through the whole forest",
+"두 무덤길이 용의 갈비뼈 아래에서 만난다":"Two grave roads meet beneath the dragon's ribs",
+"갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다":"Round the deck to the crystal amidships — no footing on the sea",
+"오아시스 사이 긴 모래길 · 흐르는 모래 주의":"A long sand road between oases · beware the quicksand",
 "두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도":"An autumn capital where two roads meet before the gate",
 "폭포와 물길이 흐르는 정글 유적의 긴 굽잇길":"A long winding road through jungle ruins, waterfalls and streams",
 "수정 동굴 깊은 곳, 아르카 코어로 내려가는 길":"Deep in the crystal caves, the road down to the Arca Core",

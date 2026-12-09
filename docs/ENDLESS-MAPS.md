@@ -234,3 +234,399 @@ reference image: [어긋난 곳 설명]. Do not add or remove any raised platfor
 3. `python3 tools/fit-art.py <id> <그림> --apply` → `MAP_ART` 등록.
 4. `ENDLESS_INFO[id] = {blurb: T('소개 한 줄'), added: '<출시 버전>'}` + 영어 번역, `ENDLESS.secret` 에 id 추가.
 5. `MAP=<id> node tools/endless.js 16` 으로 기존 전장과 난이도 비교 → 출시. NEW 표시와 도착 창은 저절로 뜬다.
+
+---
+
+# 2차 시크릿 전장 8곳 (밑그림 · 프롬프트 초안)
+
+오너 요청: 그림을 미리 다 그려 둔다. 배치는 1차 3곳과 같은 기준(9×14 전체, 입구→수정 35칸 이상, 발판 6개)이고, 전장마다 길 구조가
+다르다(세로 3줄 · 나선 · 하늘 틈 다리 · 자기 교차 · 옆구리 입구 · 양 구석 합류 · 갑판 U턴 · 왼쪽 입구 가로 지그재그).
+밑그림: `art/guides/<id>.png`. 그리는 방법은 위의 「그림 그리는 순서」와 같다. 그림이 들어오는 대로 하나씩(또는 몇 곳씩 묶어) 출시한다.
+
+| # | 전장 | id | 길 구조 | 길이 |
+|---|---|---|---|---|
+| 4 | 얼어붙은 설원 (설원) | `frost` | 세로 3줄 지그재그 | 43칸 |
+| 5 | 지옥의 나선 (지옥) | `inferno` | 바깥을 돌아 한가운데로 감기는 나선 | 38칸 |
+| 6 | 떠도는 하늘섬 (하늘섬) | `skyisle` | 세로 4줄 + 하늘 틈 다리 6개 | 41칸 |
+| 7 | 멈춘 시계탑 (시계탑) | `clock` | 한가운데를 내려가 크게 돌아 자기 교차 | 42칸 |
+| 8 | 반딧불 버섯숲 (버섯숲) | `mushroom` | 왼쪽 옆구리 입구 → 숲 전체 휘감기 | 40칸 |
+| 9 | 용의 무덤 (용의 무덤) | `dragon` | 위 양 구석 문 2개 → 합류 후 지그재그 | 36칸 |
+| 10 | 유령선 (유령선) | `ghostship` | 왼쪽 갑판 ↓ · 오른쪽 갑판 ↑ · 가운데 수정 (양옆 바다) | 39칸 |
+| 11 | 신기루 사막 (사막) | `dune` | 왼쪽 위 입구, 가로 4줄 지그재그 + 오아시스 2곳 | 39칸 |
+
+초안 난이도(고수 봇 10판, 웨이브 평균 · 첫 바퀴 완주; 기존 전장 18.7 · 약 45%): 설원 21.8 · 6/10, 지옥 15.2 · 1/10, 하늘섬 23.0 · 8/10,
+시계탑 24.4 · 10/10, 버섯숲 24.4 · 10/10, 용의 무덤 19.0 · 2/10, 유령선 23.6 · 9/10, 사막 21.2 · 6/10.
+→ 출시할 때 전장별 몬스터 체력 배율로 맞춘다(길 배치는 그림이 따라가므로 바꾸지 않는다).
+
+---
+
+## 4. 얼어붙은 설원 (Frozen Wastes) — `frost`
+
+**설정** — 오로라가 일렁이는 북쪽 끝 설원. 눈에 반쯤 묻힌 옛 감시탑과 얼어붙은 연못 사이로, 적은 세 줄기의 긴 눈길을 따라 내려온다. 가운데 길에는 눈더미가 쌓여 적이 느려진다.
+
+**배치 (밑그림 기준)**
+- 문 1개: 위쪽 왼편(왼쪽에서 둘째 칸). 길은 왼쪽 세로길로 맨 아래까지 → 가운데 세로길로 맨 위까지 → 오른쪽 세로길로 다시 맨 아래까지 내려오는 세로 3줄 지그재그(43칸).
+- 얼어붙은 연못(물 칸): 문 오른쪽 위(왼쪽·가운데 길 사이 맨 위), 수정 왼쪽 아래(가운데·오른쪽 길 사이 맨 아래).
+- 눈더미(모래 칸): 가운데 세로길 한가운데 4칸.
+- 수정: 오른쪽 아래 끝.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "Frozen Wastes": a vast snowfield at the northern end of the world under a faint green-violet aurora.
+Soft white and pale-blue snow, wind-carved drifts, snow-laden pine trees, blue ice crystals, the half-buried ruins of old stone
+watchtowers and a broken wooden sled in the outer border. Crisp, quiet and bright.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as a trampled snow trail with a darker packed-snow surface and low stone kerbs half buried in snow, clearly readable against the white ground.
+- The road is three long vertical lanes: down the left side, up the middle, down the right side.
+- The monster gate (top left, where the road enters) is the mouth of an ice cave framed by jagged blue ice, glowing red inside, with torn red banners.
+- The two small dark water areas (top, right of the gate; bottom, left of the crystal) are FROZEN PONDS: glossy blue ice with cracks and snow on the edges.
+- The yellow-dotted stretch on the middle lane is a SNOWDRIFT on the road: the same trail buried under deep soft snow. It stays part of the road, never a wall.
+- The glowing crystal on its stepped round dais (bottom right end of the road) stays in place: a large cyan Arca crystal on a round stepped stone dais rimmed with frost.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square platform of carved grey stone with a thin cap of snow and icicles on the front edge.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are jagged ice and rock spires, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Cold light from the upper left (low winter sun), shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (pine trees, ruins, ice crystals, aurora glow) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 5. 지옥의 나선 (Spiral of Hell) — `inferno`
+
+**설정** — 세계 밑바닥의 지옥문 너머. 용암 호수와 검은 현무암 절벽 사이로 길이 나선을 그리며 안쪽으로 감겨 들고, 그 한가운데에 아르카 수정이 갇혀 있다. 바닥 길에는 끓는 유황이 흘러 적이 느려진다.
+
+**배치 (밑그림 기준)**
+- 문 1개: 위쪽 가운데. 길은 왼쪽으로 꺾어 전장 바깥을 시계 반대 방향으로 한 바퀴(왼쪽 → 아래 → 오른쪽) 돈 뒤 안쪽으로 들어와 **전장 한가운데의 수정**에서 끝나는 나선(38칸).
+- 용암 웅덩이(물 칸): 오른쪽 위 구석, 나선 바깥.
+- 유황 늪(늪 칸): 맨 아래 가로길 4칸.
+- 수정: 전장 한가운데(위에서 열째 줄) — 다른 전장과 달리 아래 끝이 아니다.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "Spiral of Hell": the floor of an underworld cavern beyond the gates of hell. Dark basalt and obsidian ground with thin
+glowing ember cracks, rivers and falls of bright lava in the outer border, jagged black rock spires, chains, rusted iron cages,
+horned skulls carved into the rock and drifting sparks. Hot red-orange light against deep shadow — dramatic but not muddy.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as a path of cracked warm-grey basalt flagstones with dark iron-rimmed borders. Keep it clearly lighter than the ground around it so it reads instantly (not black).
+- The road is a spiral: from the gate at the top centre it turns left, runs down the whole left side, along the bottom, up the right side, back left, then down into the CENTRE of the field where it ends.
+- The monster gate (top centre) is a towering horned demonic archway of black stone, red fire burning inside.
+- The dark water area in the top right corner (outside the spiral) is a pool of glowing molten LAVA with a crust of dark rock at its edge.
+- The swampy stretch on the bottom road is BOILING BRIMSTONE on the road: the same flagstones covered with bubbling yellow-orange sulphur mud. It stays part of the road, never a wall.
+- The glowing crystal on its stepped round dais IN THE MIDDLE OF THE FIELD (the end of the spiral) stays in place: a large cyan Arca crystal on a round stepped obsidian dais, its cool blue light pushing back the red glow around it.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square obsidian plinth with a glowing orange rune rim.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are jagged black basalt spires, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Glowing light from the upper left (a distant lava fall), shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (lava falls, chains, skull carvings) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 6. 떠도는 하늘섬 (Drifting Sky Isles) — `skyisle`
+
+**설정** — 구름바다 위에 떠 있는 세 개의 풀빛 섬. 섬과 섬 사이는 끝없는 하늘로 뚫려 있고, 길은 여섯 개의 밧줄 다리로 그 틈을 건너다닌다. 둘째 세로길에는 짙은 구름이 내려앉아 적이 느려진다.
+
+**배치 (밑그림 기준)**
+- 문 1개: 위쪽 왼편. 길은 세로 4줄 지그재그(왼쪽부터 아래 → 위 → 아래 → 아래), 41칸.
+- 하늘 틈(물 칸): 위에서 다섯째 줄과 아홉째 줄을 가로로 꽉 채우는 두 줄 — 전장을 세 섬으로 나눈다. 길이 틈을 건너는 곳 6군데가 밧줄 다리.
+- 구름(늪 칸): 둘째 세로길 가운데 섬 구간 3칸.
+- 수정: 오른쪽 아래 끝.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「구름 위 세 섬을 잇는 여섯 개의 밧줄 다리」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "Drifting Sky Isles": three floating grassy islands high above a sea of white clouds on a bright sunny day.
+Lush green grass with small flowers, little waterfalls spilling off the island edges into the clouds, wooden windmills, prayer flags,
+small white stone shrines and floating rocks in the outer border. Clear blue sky between the islands. Light, airy and cheerful.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as a sandy dirt path lined with small white stones, clearly readable against the grass.
+- The road is four vertical lanes joined at their ends: down, up, down, then down to the crystal.
+- The two full-width horizontal bands of dark water cells (fifth and ninth rows) are GAPS BETWEEN THE ISLANDS: open sky with clouds far below and the rocky undersides of the islands visible at their edges. They stay exactly those cells.
+- Where the road crosses a gap (six places) paint a ROPE-AND-PLANK BRIDGE at the same width as the road, with no rails blocking the path.
+- The swampy stretch on the second lane (on the middle island) is LOW CLOUD on the road: the same path veiled by soft white mist. It stays part of the road.
+- The monster gate (top left) is a weathered stone archway with red wind-torn banners.
+- The glowing crystal on its stepped round dais (bottom right end of the road) stays in place: a large cyan Arca crystal on a round stepped white stone dais.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square platform of white stone with a gold-trimmed edge and a tiny weather vane on one corner.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are mossy floating boulders, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Bright sunlight from the upper left, shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (windmills, waterfalls off the edges, shrines, clouds) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 7. 멈춘 시계탑 (The Stopped Clocktower) — `clock`
+
+**설정** — 시간이 멈춘 거대한 시계탑의 기계실. 바닥은 낡은 나무판과 황동판, 사방에 멈춘 톱니바퀴. 길은 시곗바늘처럼 한가운데를 곧게 내려간 뒤 크게 돌아 **자기 자신을 가로지른다** — 교차로를 두 번 지나는 적을 노려라.
+
+**배치 (밑그림 기준)**
+- 문 1개: 위쪽 가운데. 길은 한가운데를 곧장 아래로 → 오른쪽 → 오른쪽 세로길로 위로 → 넷째 줄을 가로로 왼쪽 끝까지(문 바로 아래에서 처음 길과 **교차**) → 왼쪽 세로길로 아래 → 맨 아래 가로길 → 수정(42칸).
+- 톱니 구덩이(물 칸): 왼쪽 위 · 오른쪽 위 구석.
+- 기름 웅덩이(늪 칸): 교차로 바로 아래 왼쪽 세로길 3칸.
+- 수정: 오른쪽 아래 끝.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「시곗바늘 길이 스스로를 가로지르는 교차로」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "The Stopped Clocktower": the machine floor inside a colossal clocktower where time has stopped.
+Old dark oak floorboards and riveted brass plates, enormous still gears and cogs, a huge pendulum, coiled springs, pipes and a round
+clock-face window glowing with warm dusk light in the outer border. Floating dust motes. Warm amber and bronze tones.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as a walkway of polished lighter planks framed by brass rails set flush with the floor (no raised rails), clearly readable.
+- The road runs straight down the middle like a clock hand, loops right and up, then crosses the whole field on the fourth row, CROSSING ITSELF just below the gate. Paint the crossing as a round brass hub plate in the walkway — still an open crossroads, nothing blocks it.
+- The monster gate (top centre) is an arched iron door set in a wall of gears, a red glowing clock face above it.
+- The dark water areas in the top left and top right corners are GEAR PITS: open holes in the floor showing huge turning gears far below.
+- The swampy stretch on the left lane just below the crossing is SPILLED MACHINE OIL and loose cogs on the road. It stays part of the road.
+- The glowing crystal on its stepped round dais (bottom right end of the road) stays in place: a large cyan Arca crystal on a round stepped brass dais.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square platform made of a flat brass clockwork drum or gear hub, engraved with tick marks.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are stacks of giant cogs and iron pistons, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Warm dusk light from the upper left (the clock window), shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (giant gears, pendulum, clock window) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 8. 반딧불 버섯숲 (Glowshroom Forest) — `mushroom`
+
+**설정** — 밤이 끝나지 않는 숲. 집채만 한 버섯이 푸르고 보랏빛으로 빛나고 반딧불이 떠다닌다. 적은 숲 **왼쪽 옆구리**에서 들어와 위로 올라간 뒤 숲 전체를 휘감으며 내려온다. 가운데 짧은 길에는 포자가 흩날려 적이 느려진다.
+
+**배치 (밑그림 기준)**
+- 문 1개: **왼쪽 가장자리, 위에서 일곱째 줄**(다른 전장처럼 위가 아니다). 길은 위로 올라가 맨 위 가로길 → 오른쪽 아래 → 가운데로 들어와 지그재그 → 맨 아래 가로길 → 왼쪽 아래 수정(40칸).
+- 빛나는 연못(물 칸): 가운데 오른쪽, 길로 둘러싸인 빈터.
+- 포자 늪(늪 칸): 가운데 짧은 세로길 3칸.
+- 수정: 왼쪽 아래 끝.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「옆구리로 들어와 숲 전체를 휘감는 포자의 길」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "Glowshroom Forest": an enchanted forest in endless night. Giant bioluminescent mushrooms glowing cyan, teal and violet,
+mossy logs, ferns, hanging vines, floating fireflies and tiny glowing spores. Deep teal ground with soft glowing moss.
+Magical and calm, lit mostly by the mushrooms themselves.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as a soft moss-and-earth path paved with round pale stepping stones, slightly lighter than the forest floor so it reads instantly.
+- The monster gate is on the LEFT EDGE, seventh row from the top: a hollow giant tree trunk with roots like an arch, two red glowing eyes inside.
+- The dark water area in the middle right (the clearing enclosed by the road) is a GLOWING POND with luminous blue water and lily pads.
+- The swampy stretch on the short middle vertical road is a SPORE BOG on the road: the same path under a haze of floating purple spores. It stays part of the road.
+- The glowing crystal on its stepped round dais (bottom left end of the road) stays in place: a large cyan Arca crystal on a round stepped mossy stone dais.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square platform: a flat-topped cut tree stump or a wide flat mushroom cap with glowing rings.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are clusters of tall glowing mushrooms and mossy boulders, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Soft moonlight from the upper left plus the glow of the mushrooms, shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (giant glowing mushrooms, vines, fireflies) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 9. 용의 무덤 (Dragon's Grave) — `dragon`
+
+**설정** — 태고의 용이 잠든 거대한 무덤 골짜기. 하얗게 바랜 갈비뼈가 아치처럼 솟아 있고, 녹색 영혼불이 깜박인다. 적은 위쪽 양 구석의 무덤길에서 나와 첫 갈비뼈 아래에서 만난 뒤, 용의 등뼈를 따라 길게 내려온다. 뼛가루가 쌓인 곳에서 느려진다.
+
+**배치 (밑그림 기준)**
+- 문 2개: 위쪽 왼편과 오른편(양 구석). 두 길은 셋째 줄 가운데에서 만나 하나로 → 지그재그로 아래까지(36칸).
+- 타르 웅덩이(물 칸): 왼쪽 위, 다섯째·여섯째 줄 — 용의 해골이 있는 자리.
+- 뼛가루(모래 칸): 여덟째 가로길 왼쪽 3칸.
+- 수정: 아래 가운데 끝.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「두 무덤길이 용의 갈비뼈 아래에서 만난다」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "Dragon's Grave": a vast valley where an ancient dragon lies dead. Ash-grey earth, bleached giant dragon bones —
+a huge skull, curved ribs and a spine — rusted swords and shields stuck in the ground, faint green soul-fire lanterns and wisps,
+withered trees and drifting ash. Solemn, mysterious, desaturated with green highlights.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as an old path of worn pale flagstones, clearly readable against the grey ground.
+- Two monster gates, top left and top right corners: each a crypt entrance cut into dark rock with red glowing runes. The two roads meet in the middle of the third row.
+- Paint the dragon's skull in the upper left area around the small dark water cells, which are a pool of black TAR inside the skull's open jaw. Its ribs may arch in the outer border but never over the road or a platform.
+- The yellow-dotted stretch on the left end of the eighth row is BONE DUST on the road. It stays part of the road.
+- The glowing crystal on its stepped round dais (bottom centre end of the road) stays in place: a large cyan Arca crystal on a round stepped stone dais.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square platform of carved grey stone, like an old grave slab, with a small green soul-fire lantern at one corner.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are giant dragon vertebrae and rib fragments, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Pale light from the upper left through drifting ash, shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (dragon skull, ribs, spine, soul-fire) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 10. 유령선 (The Ghost Ship) — `ghostship`
+
+**설정** — 초록 안개 낀 밤바다를 떠도는 거대한 유령 해적선의 갑판. 적은 뱃머리에서 왼쪽 갑판을 따라 고물까지 내려간 뒤 오른쪽 갑판으로 올라와, 한가운데 주갑판의 수정으로 향한다. 양옆은 바다라 아무도 설 수 없다. 고물 쪽 썩은 판자에서 느려진다.
+
+**배치 (밑그림 기준)**
+- 문 1개: 위쪽 왼편(셋째 칸). 길은 왼쪽 갑판을 따라 맨 아래 → 고물을 가로질러 → 오른쪽 갑판으로 맨 위 → 왼쪽으로 조금 → 가운데로 내려가 **배 한가운데(위에서 열한째 줄)의 수정**(39칸).
+- 바다(물 칸): 맨 왼쪽 · 맨 오른쪽 세로 줄 전체 — 배의 양 옆.
+- 썩은 판자(늪 칸): 맨 아래(고물) 가로길 3칸.
+- 수정: 가운데, 아래에서 넷째 줄.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "The Ghost Ship": the main deck of an enormous haunted pirate galleon drifting on a dark night sea, seen from above.
+Dark weathered deck planks, masts, coiled ropes, cannons, barrels, tattered sails and rigging shadows; ghostly green lanterns,
+thin green fog curling over the deck and the water. The sea glows faintly green. Eerie but readable.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as a walkway of lighter, newer planks running along the deck with iron nail rows on its edges, clearly readable against the dark deck.
+- The leftmost and rightmost columns of dark water cells are the SEA on both sides of the ship: dark green-glowing water with fog, waves breaking against the hull. Paint the ship's hull rails along the inner edge of those columns.
+- The monster gate (top, third column) is the ship's bow hatch / a broken gangplank rising from the sea, glowing red with ghost-lights.
+- The swampy stretch on the bottom road (the stern) is ROTTEN SAGGING PLANKS on the road. It stays part of the road.
+- The glowing crystal on its stepped round dais IN THE MIDDLE OF THE DECK (the end of the road, fourth row from the bottom) stays in place: a large cyan Arca crystal on a round stepped dais built on the main hatch.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square platform: a large flat-lidded cargo crate or a square hatch cover with iron corners.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are mast bases with coiled ropes and stacked barrels, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Cold moonlight from the upper left plus green lantern glow, shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (masts, sails, cannons, ropes) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+---
+
+## 11. 신기루 사막 (Mirage Desert) — `dune`
+
+**설정** — 뜨거운 바람이 부는 황금빛 사막. 모래 언덕 사이 두 개의 오아시스와 반쯤 묻힌 사암 유적, 캐러밴 천막. 적은 **왼쪽 위 가장자리**에서 들어와 긴 캐러밴 길을 지그재그로 내려온다. 흐르는 모래(유사)에서 발이 묶인다.
+
+**배치 (밑그림 기준)**
+- 문 1개: 왼쪽 가장자리, 위에서 둘째 줄. 길은 가로 4줄 지그재그(오른쪽 → 왼쪽 → 오른쪽 → 왼쪽) → 왼쪽 아래 수정(39칸).
+- 오아시스(물 칸): 첫째·둘째 가로길 사이 가운데, 둘째·셋째 가로길 사이 가운데 — 두 곳.
+- 유사(모래 칸): 셋째 가로길 왼쪽 3칸.
+- 수정: 왼쪽 아래 끝.
+- 발판 6개.
+
+**전장 소개 문구(게임 카드)** — 「오아시스 사이 긴 모래길 · 흐르는 모래 주의」
+
+**프롬프트**
+```
+Repaint the attached reference image as a polished game background for a mobile tower-defense game.
+The reference is a 3D render of the battlefield seen from a fixed, tilted top-down camera. Treat it as an exact layout guide.
+Use the reference ONLY for layout. Ignore its colours and decorations: paint a completely new place in the theme below.
+
+THEME — "Mirage Desert": a golden desert under a hot afternoon sun. Rolling dunes with wind ripples, two turquoise oases ringed by
+palm trees and reeds, half-buried sandstone ruins and statues, a striped caravan tent, cacti, pottery and a heat shimmer on the horizon.
+Warm and sunny — different from the story's desert oasis: more dunes, ruins and caravan life.
+
+LAYOUT — must match the reference exactly:
+- Same framing, same camera angle, same 9:16 portrait size. Do not crop, zoom, rotate or extend the scene.
+- The road follows exactly the same cells and turns, same width, no new branches. Paint it as an old caravan road of worn sandstone pavers partly covered by drifting sand, with darker edges, clearly readable.
+- The monster gate is on the LEFT EDGE, second row from the top: a crumbling sandstone arch with red cloth banners and a dark glowing doorway.
+- The two dark water areas in the middle (between the first and second roads, and between the second and third roads) are OASIS POOLS of clear turquoise water with palm trees on their banks (trees off the road and off the platforms).
+- The yellow-dotted stretch on the left part of the third road is QUICKSAND on the road: the same road sinking into a swirl of soft sand. It stays part of the road.
+- The glowing crystal on its stepped round dais (bottom left end of the road) stays in place: a large cyan Arca crystal on a round stepped sandstone dais.
+- Every raised square platform stays on exactly the same cell: same number (6), none added, removed or moved. Paint each as a raised square sandstone block, like the base of a ruined pillar, with carved patterns on its front face.
+  Light flat top, visible darker front face, a soft shadow to the lower right. Archers and mages stand there, so they must read instantly.
+- Tall rock blocks in the reference are weathered sandstone rock pillars, with no flat standing top, clearly different from the platforms.
+- Trees, rocks and props may change freely, but never on the road or on a raised platform.
+- Keep a faint square tile grid visible on open ground so players can see the cells.
+
+STYLE:
+- Stylized low-poly diorama, soft hand-painted textures, gentle ambient occlusion, clean shapes, like a premium mobile strategy game.
+- Strong sunlight from the upper left, shadows fall to the lower right.
+- The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
+  effects stand out. Put the richest detail (dunes, palms, ruins, caravan tent) in the outer border outside the road area.
+- No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
