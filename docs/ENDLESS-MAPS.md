@@ -17,6 +17,16 @@
 나머지 후보 중 **설원·사막·지옥**은 스토리 2장(눈 덮인 산길)·5장(사막 오아시스)·7장(화산 첨탑)과 테마가 겹쳐 뒤로 미뤘다.
 남은 8곳(설원, 지옥, 하늘섬, 시계탑, 사막, 버섯숲, 용의 무덤, 유령선)은 2차 이후에 만든다.
 
+## 길을 잘못 그릴 때 — 평면 배치도 (plan)
+
+3D 밑그림은 나무·바위·그림자 때문에 이미지 도구가 길을 잘못 읽을 수 있다(하늘섬: 아래쪽 하늘 틈을 3칸 아래로 옮기고 다리·길을 더 그림).
+그럴 때는 `python3 tools/plan-guide.py <id>` 로 만든 평면 배치도를 쓴다(1080×1920, 3D 밑그림과 똑같은 틀·칸 위치).
+- `art/guides/<id>-plan.png` — 색만으로 구분한 깨끗한 배치도: 풀(초록) · 길(모래색 + 갈색 테두리) · 하늘 틈/물(하늘색) · 다리(갈색 판자) ·
+  감속 길(흰 안개) · 발판(흰 사각형 + 회색 앞면) · 바위(회색 원) · 문(빨강) · 수정(청록). **이 그림을 참고 이미지로 넣는다.**
+- `art/guides/<id>-plan-key.png` — 같은 그림에 길 순서 화살표(①②③…)와 칸 번호를 얹은 것. 사람이 읽는 용도(그리기용으로 넣으면 숫자·화살표가 그림에 남을 수 있다).
+- 새 대화에서 시작한다(같은 대화에서 고쳐 달라고 하면 앞의 잘못된 그림을 계속 따라간다).
+- 위쪽은 맞고 아래만 틀렸으면, 틀린 부분만 선택해 고치는 편집(부분 수정)이 더 잘 된다.
+
 ## 공통 규칙 (게임 데이터)
 
 - 세 곳 모두 9×14칸 전체를 쓰는 긴 길(입구→수정 35~43칸, 기존 무한 전장 31~39칸), 원거리 발판 6개, 무한 모드 규칙 그대로(적·보스·카드·점수 동일). 전장마다 이 기기 TOP 5.
@@ -400,6 +410,70 @@ STYLE:
 - The play area (the road and the cells next to it) stays calm and medium-contrast so small characters, red health bars and spell
   effects stand out. Put the richest detail (windmills, waterfalls off the edges, shrines, clouds) in the outer border outside the road area.
 - No characters, no monsters, no people, no animals, no text, no letters, no UI, no arrows, no numbers, no watermark.
+```
+
+**길을 계속 잘못 그릴 때 — 엄격한 프롬프트 (1.9.7, `art/guides/skyisle-plan.png` 를 첨부)**
+
+첫 시도에서 GPT가 아래쪽 하늘 틈을 약 3칸 아래(이미지 높이 70~78%)로 옮기고, 아래쪽 꺾임·다리 한 개·발판 한 개를 더 그렸다.
+위쪽 절반(문, 첫 하늘 틈, 위쪽 U자 길, 발판 둘)은 맞았다. 아래 프롬프트는 위치를 이미지 비율(%)로 못 박는다.
+
+```
+Paint a polished mobile tower-defense battlefield background, 9:16 portrait (1080x1920), by repainting the attached FLAT LAYOUT PLAN.
+The plan is a colour-coded map. Every coloured shape must stay EXACTLY where it is, at the same size. Only the style changes.
+
+COLOUR KEY of the plan:
+- green = grass island ground
+- sand colour with brown outline = the road (dirt path)
+- light blue bands = open sky gaps between the islands
+- brown planks = wooden rope bridges (part of the road)
+- white misty cells = low cloud lying on the road (still road)
+- white squares with grey front = raised stone platforms (exactly 6)
+- grey circles = mossy boulders (not platforms)
+- red block = the monster gate; cyan diamond on a white disc = the crystal
+
+THE ROAD — one single path, no branches, no loops, no dead ends, no extra bridges. Percent = position in the image (x from left, y from top):
+1. It enters at the top edge at x 15–25%, passes the gate (y 16–20%), and runs STRAIGHT DOWN in the column x 15–25% to y 72%.
+2. At y 67–72% it turns RIGHT and goes to the column x 35–45%.
+3. It goes STRAIGHT UP in the column x 35–45% from y 72% to y 21%.
+4. At y 21–26% it turns RIGHT to the column x 55–65% (a narrow upside-down U at the top).
+5. It goes STRAIGHT DOWN in the column x 55–65% from y 21% to y 72%.
+6. At y 67–72% it turns RIGHT to the column x 75–85%.
+7. It goes DOWN in the column x 75–85% to the crystal at y about 78%, and continues below the crystal to the bottom edge.
+So there are four long vertical lanes (down, up, down, down). Lanes 1–3 and 3–5 are joined only at their ends.
+Nothing of the road exists below y 72% except the last lane (x 75–85%). There is NO road at the bottom-left.
+
+SKY GAPS — exactly two full-width horizontal bands of open sky, edge to edge:
+- upper gap: y 35–40%
+- lower gap: y 53–58%   (NOT lower than 58%; the ground from y 58% to the bottom is one island)
+Each gap is crossed by exactly three bridges, in the columns x 15–25%, 35–45% and 55–65%. Six bridges in total. No bridge at x 75–85%.
+
+LOW CLOUD on the road: the lane x 35–45% between the two gaps (y 40–53%).
+
+RAISED PLATFORMS — exactly 6, on these spots only (centre x, centre y): (30%, 27%), (70%, 27%), (10%, 45%), (50%, 45%), (70%, 63%), (30%, 74%).
+None anywhere else.
+
+GATE at the top of lane 1 (x 15–25%, y 15–20%). CRYSTAL at x 80%, y 78%.
+
+THEME — "Drifting Sky Isles": three floating grassy islands high above a sea of white clouds on a bright sunny day. Lush grass with small
+flowers, little waterfalls spilling off the island edges into the sky gaps, rocky undersides of the islands visible at the gap edges.
+Road = sandy dirt path lined with small white stones. Bridges = rope-and-plank, same width as the road. Gate = weathered stone archway
+with red wind-torn banners, glowing red inside. Crystal = large cyan Arca crystal on a round stepped white stone dais. Platforms = white
+stone, gold-trimmed edge, tiny weather vane on one corner, light flat top, darker front face. Windmills, prayer flags, shrines and floating
+rocks only in the outer border, never on the road, a platform, or a gap.
+
+STYLE: stylized low-poly diorama, soft hand-painted textures, bright sunlight from the upper left, shadows to the lower right, calm
+medium-contrast play area, faint square tile grid on open ground. Same straight top-down tilted view as the plan; no perspective change,
+no crop, no zoom. No characters, no text, no letters, no numbers, no arrows, no UI, no watermark.
+```
+
+**지금 그림의 아래쪽만 고칠 때 (부분 수정 — 이미지 높이 55% 아래를 선택하고)**
+```
+Fix only the selected lower part. Keep the art style. The lower sky gap must be at y 53–58% of the image (move it up).
+Below it, the road is: the left lane (x 15–25%) and the second lane (x 35–45%) both come down through the gap on bridges and join
+each other with a short horizontal piece at y 67–72%; the third lane (x 55–65%) comes down through the gap on a bridge and turns right at
+y 67–72% to the fourth lane (x 75–85%), which goes down to the crystal at y 78%. Remove every other road piece, loop, bridge and
+platform in this area. Platforms here only at (70%, 63%) and (30%, 74%). Everything below y 72% except the last lane and the crystal is
+grass island with its edge, waterfalls and clouds.
 ```
 
 ---
