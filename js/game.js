@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.13',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.14',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -927,20 +927,20 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
  ctx.font=`400 10px ${FONT}`;const starW=ctx.measureText('★★★★★').width;
  const allyBars=[];for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=starW*(1-ALLY_BAR_K*(1-Math.min(1,u.maxHp/ALLY_BAR_REF))),ob=objs.get('u'+u.id),bt=barTrail(ob,u.hp,realDt),low=u.hp<=u.maxHp*.3,
    show=true;allyBars.push({u,p,w,bt,low,show});}
- const nearAlly=(x,y,w)=>allyBars.some(a=>a.show&&Math.abs(a.p.y-y)<16&&Math.abs(a.p.x-x)<(a.w+w)/2+14);
  // Monster bars and status pips (1.7.35: the boss has its overhead bar too, always shown, besides the big bar in the strip — bossHud)
- let bossShown=null;
+ // 1.9.14 (owner's order of importance: hero HP, monster element, monster HP): nothing is dimmed; monster bars first, then every
+ // element badge (so no bar covers one), and the ally bars last of all (drawAllyBars).
+ let bossShown=null;const badges=[];
  for(const e of S.enemies){const sc=e.scale||1,p=proj(e.x,e.y,(e.flying?1.95:1.25)*Math.max(1,sc*.92)),w=pxU*.72*hpBarScale(e);
   // HP bar: the lost part stays as a bright "trail" for a moment and then drains, so every hit visibly bites into the bar.
   // A 필살기 holds the bar until its impact lands (meteor falls first). The bar flashes white on a hit.
   const ob=objs.get('e'+e.id),{shown,trail,flash}=barTrail(ob,e.hp,realDt);
   // Element badge left of the bar (TACTICS style). With a character selected: monsters it is strong against glow, weak ones dim.
-  const dimE=!e.boss&&nearAlly(p.x,p.y,w);if(dimE)ctx.globalAlpha=.3;
-  if(e.element){const r=e.boss?8:6.5,bx=p.x-w/2-r-2,by=p.y+3;let m=1;if(selUnit){const su=S.units.find(v=>v.id===selUnit);if(su){const ms=unitElements(su).map(x=>matchup(x,e.element));m=ms.length?Math.max(...ms):1;}}
+  badges.push(()=>{if(e.element){const r=e.boss?8:6.5,bx=p.x-w/2-r-2,by=p.y+3;let m=1;if(selUnit){const su=S.units.find(v=>v.id===selUnit);if(su){const ms=unitElements(su).map(x=>matchup(x,e.element));m=ms.length?Math.max(...ms):1;}}
    ctx.save();if(selUnit&&m<1)ctx.globalAlpha=.4;if(selUnit&&m>1){ctx.shadowColor=EL_COLOR[e.element]||'#fff';ctx.shadowBlur=10+4*Math.sin(time*6);}
    ctx.fillStyle='rgba(12,22,26,.85)';ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=EL_COLOR[e.element]||'#fff';ctx.stroke();ctx.shadowBlur=0;
    ctx.font=`${Math.round(r*1.35)}px sans-serif`;ctx.textBaseline='middle';ctx.fillText(D.ELEMENT_ICON[e.element]||'',bx,by+.5);ctx.textBaseline='alphabetic';
-   if(selUnit&&m>1){ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#ffd257';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;ctx.strokeText('▲',bx,by-r-4);ctx.fillText('▲',bx,by-r-4);}ctx.restore();}
+   if(selUnit&&m>1){ctx.font=`400 10px ${FONT}`;ctx.fillStyle='#ffd257';ctx.strokeStyle='rgba(12,22,26,.9)';ctx.lineWidth=3;ctx.strokeText('▲',bx,by-r-4);ctx.fillText('▲',bx,by-r-4);}ctx.restore();}});
   if(e.boss&&!bossShown)bossShown={e,shown,trail,flash};
   // 1.7.46: the final boss walks heavily (a small shake every step) and rages at 50% and 25% HP
   if(e.boss&&!demo.on&&S.battleAt(S.battle)?.final){const ob2=objs.get('e'+e.id);if(ob2){ob2.step=(ob2.step||0)+dt;if(ob2.step>.95&&!e.engagedBy){ob2.step=0;shakeT=Math.max(shakeT,.14);}
@@ -953,6 +953,7 @@ function drawOverlay(dt,time,realDt=dt){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.cl
   let i=0;for(const k in e.st){ctx.fillStyle=ST_COLOR[k]||'#fff';ctx.beginPath();ctx.arc(p.x-w/2+4+i*8,p.y-6,3,0,7);ctx.fill();i++;}
   if(e.engagedBy){ctx.fillStyle='#fff';ctx.font=`400 10px ${FONT}`;ctx.fillText('⛓',p.x+w/2+5,p.y+5);}
   if(e.shielded)shieldBadge(p.x+w/2+(e.engagedBy?16:7),p.y+3);ctx.globalAlpha=1;}
+ for(const b of badges)b();
  // Character bars, rank, ultimate glow
  bossHud(bossShown);
  for(const u of S.units){const gy=groundY(u.x,u.y),p=proj(u.x,u.y,gy+1.45),w=pxU*.7,calm=S.phase!=='battle'||u.id===selUnit;

@@ -349,8 +349,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   `art/guides/<id>-plan.png` (colour-coded, same frame/cells as the guide — attach this to the image tool) and `<id>-plan-key.png` (with
   path arrows ①②… and row/column numbers, for reading). docs/ENDLESS-MAPS.md has the section and, for skyisle, a strict prompt that pins
   every lane, gap, bridge and pedestal by image % (and an inpainting prompt for the lower half).
-- 1.9.8 (owner): ally HP bars in a crowd — `drawOverlay` works out ally bars first (`allyBars`), fades monster bars/badges right around a
-  shown one (`nearAlly`, alpha .3, not bosses) and draws them LAST in `drawAllyBars` (over effects and numbers): 7 px, black frame + thin white
+- 1.9.8 (owner): ally HP bars in a crowd — `drawOverlay` works out ally bars first (`allyBars`) and draws them LAST in `drawAllyBars` (over effects and numbers): 7 px, black frame + thin white
   edge, shown in battle from 50% HP down (blinking frame still at ≤30%). Endless 명당 every `ENDLESS.vantageEvery` 10 waves (was 20): `pickVantage`
   sets `S.relocate` (kept in the snapshot); the prep clock stops until 「전투 시작」 (`startBattle` clears it). While relocating `S.move(id,c,r)`
   (`canMove`, placement rules = `placeErr`, split out of canDeploy) moves any character for free keeping rank/imprint/필살기 charge, swapping when
@@ -362,6 +361,9 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   HP, always blue `ALLY_BAR_COLOR` #4fc3ff (monsters red), danger (≤30%) = white blinking frame; ★ stays above the bar (owner: rank must read
   at a glance). Unit panel buttons are two lines (`b2(name,number)`: small name over a 14 px number; 34 px one-line while choosing the ★3
   imprint) and the skill list has its own 「기술: …」 line.
+- 1.9.14 (owner's order of importance on the field: 1 hero HP, 2 monster element — which 필살기 to use, 3 monster HP — is it worth one;
+  owner rejected rules that depend on "overlapping", too vague): the 1.9.8 dimming (`nearAlly`) is gone. Draw order = monster HP bars, then
+  every monster element badge (`badges`, so no bar covers one), then ally bars and ★ last (`drawAllyBars`).
 - 1.9.12 (owner: moving the 명당 mid-run broke focus): endless 명당 is drawn once and kept for the whole run, like a story chapter. The
   1.9.8 relocation (`vantageEvery`, `S.relocate`, `S.move`/`canMove`/`endRelocate`, `relocIntro`, `#relocBar`, `startMove`, the bot's
   `relocate`) was removed; `placeErr` (split out of canDeploy) stays.
