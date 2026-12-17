@@ -342,6 +342,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   (secret list, `added`, version bump everywhere, both revisions files, fonts, BATTLEFIELDS.md, SECRET-LAYOUTS.md, i18n check), then a
   CLAUDE.md line, commit, merge. `window.TD.startEndless(null,id)` starts a run on any map for browser checks (?dev).
 - 1.9.15 (owner): frost · inferno · skyisle released (ENDLESS.secret, added '1.9.15'); clock, mushroom, dragon, ghostship, dune stay staged. Expert bot 3 runs each: 17.7 / 18.3 / 19.0 waves. release-secret.py needs `pip install fonttools brotli` (subset-fonts) in a new container.
+- 1.9.16 (owner died twice at frost wave 8): `ENDLESS_INFO[id].ease` = {wave: mult} scales monster HP and boss HP of that wave in lap 1 (endlessBattle). frost {8:.8} (env ENDLESS_EZ): wave 8 = 타락한 수호목 — the snowdrifts keep the boss in range longer, so summons and spores pile up. Middle bot (40 runs) deaths at wave 8: 4 → 1, waves 11.8 → 13.4; expert 17.6 → 18.0.
 - Self-crossing roads (clock): monsters follow `e.dist` along the waypoints, so crossings never confuse their route. Each road tile keeps
   `pd[p]` (first pass, used by screen/bot placement) and `pds[p]` = every distance at which path p passes it; melee holding (`inZone`),
   암습 (`behind`, nearest pass) and `roadGap` use `pds`, so a melee hero on clock's crossing (4,3) holds monsters on both passes (before

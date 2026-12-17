@@ -380,7 +380,7 @@ const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.e
 const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도')},ruins:{blurb:T('폭포와 물길이 흐르는 정글 유적의 긴 굽잇길')},core:{blurb:T('수정 동굴 깊은 곳, 아르카 코어로 내려가는 길')},
  starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.7',hp:1.1},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.7',hp:1.1},
  desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.7',hp:1.1},
- frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다'),added:'1.9.15',hp:1.16},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라'),added:'1.9.15',hp:0.97},
+ frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다'),added:'1.9.15',hp:1.16,ease:{8:envNum('ENDLESS_EZ',.8)}},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라'),added:'1.9.15',hp:0.97},
  skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리'),added:'1.9.15',hp:1.2},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로'),hp:1.34},
  mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),hp:1.29},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),hp:0.96},
  ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),hp:1.3},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),hp:1.07}};
@@ -406,6 +406,8 @@ function endlessBattle(ch,i){const n=i+1,lap=Math.floor(i/20),k=Math.floor((i%20
  b.name=boss?bosses.map(x=>BOSSES[x].name).join(' · '):T`웨이브 ${n}`;b.wave=n;b.lap=lap;b.stage=k;b.chapter=ci;b.goldMul=GOLD_MUL[def.id]||1;b.bosses=boss?bosses:[];
  // boss HP base per boss: the story formula of its own chapter; several at once share the load
  b.bossHp={};for(const x of b.bosses)b.bossHp[x]=(900+240*x)*(CHAPTER_DEFS[x].diff[2]??1)*(b.bosses.length>1?.8:1)*ENDLESS.bossHp;
+ // per-battlefield easing of single waves (owner: a wave that is much harder on one map than elsewhere), monsters and boss alike
+ const ez=lap===0&&((ENDLESS_INFO[ch.map]||{}).ease||{})[n];if(ez){b.tune[0]=+(b.tune[0]*ez).toFixed(3);for(const x in b.bossHp)b.bossHp[x]*=ez;}
  if(lap>0){b.final=false;b.slow=1;}
  // shorter waves than the story (owner: ~20 min for lap 1): groups come out closer together
  for(const w of b.waves){w[3]=+(w[3]*ENDLESS.squeeze).toFixed(1);if(w[4]!=='boss')w[2]=+(w[2]*ENDLESS.gapMul).toFixed(2);}
