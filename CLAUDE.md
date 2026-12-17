@@ -341,6 +341,7 @@ Unless the owner says otherwise, every finished change is committed, pushed to t
   `preloadArt` skips paintings of maps in no chapter / ENDLESS.maps / ENDLESS.secret. RELEASE = `python3 tools/release-secret.py <id>…`
   (secret list, `added`, version bump everywhere, both revisions files, fonts, BATTLEFIELDS.md, SECRET-LAYOUTS.md, i18n check), then a
   CLAUDE.md line, commit, merge. `window.TD.startEndless(null,id)` starts a run on any map for browser checks (?dev).
+- 1.9.15 (owner): frost · inferno · skyisle released (ENDLESS.secret, added '1.9.15'); clock, mushroom, dragon, ghostship, dune stay staged. Expert bot 3 runs each: 17.7 / 18.3 / 19.0 waves. release-secret.py needs `pip install fonttools brotli` (subset-fonts) in a new container.
 - Self-crossing roads (clock): monsters follow `e.dist` along the waypoints, so crossings never confuse their route. Each road tile keeps
   `pd[p]` (first pass, used by screen/bot placement) and `pds[p]` = every distance at which path p passes it; melee holding (`inZone`),
   암습 (`behind`, nearest pass) and `roadGap` use `pds`, so a melee hero on clock's crossing (4,3) holds monsters on both passes (before
