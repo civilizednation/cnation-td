@@ -380,10 +380,10 @@ const envNum=(k,d)=>{const v=typeof process!=='undefined'&&process.env?process.e
 const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지는 가을 왕도')},ruins:{blurb:T('폭포와 물길이 흐르는 정글 유적의 긴 굽잇길')},core:{blurb:T('수정 동굴 깊은 곳, 아르카 코어로 내려가는 길')},
  starsea:{blurb:T('양쪽 차원의 틈에서 쏟아지는 적 — 블랙홀 곁 별길을 지켜라'),added:'1.9.7',hp:1.1},abyss:{blurb:T('해구를 넘는 네 개의 산호 다리 — 다리목을 지켜라'),added:'1.9.7',hp:1.1},
  desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.7',hp:1.1},
- frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다'),added:'1.9.15',hp:1.16,ease:{8:envNum('ENDLESS_EZ',.8)}},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라'),added:'1.9.15',hp:0.97},
- skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리'),added:'1.9.15',hp:1.2},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로'),added:'1.9.17',hp:1.34,ease:{8:envNum('ENDLESS_EZ',.8)}},
- mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),added:'1.9.17',hp:1.34,ease:{8:envNum('ENDLESS_EZ',.8)}},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),added:'1.9.17',hp:0.96,ease:{20:envNum('ENDLESS_EZ',.8)}},
- ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),added:'1.9.17',hp:1.36,ease:{8:.7}},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),added:'1.9.17',hp:1.07,ease:{8:envNum('ENDLESS_EZ',.8)}}};
+ frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다'),added:'1.9.15',hp:1.16,ease:{8:.8}},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라'),added:'1.9.15',hp:0.97,ease:{16:.85,20:.8}},
+ skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리'),added:'1.9.15',hp:1.2},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로'),added:'1.9.17',hp:1.34,ease:{8:.8,16:.85}},
+ mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),added:'1.9.17',hp:1.34,ease:{8:.8,16:.85}},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),added:'1.9.17',hp:0.96,ease:{20:.8}},
+ ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),added:'1.9.17',hp:1.36,ease:{8:.7}},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),added:'1.9.17',hp:1.07,ease:{8:.8,20:.78}}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
 const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk','frost','inferno','skyisle','clock','mushroom','dragon','ghostship','dune'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
