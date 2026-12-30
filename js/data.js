@@ -382,7 +382,7 @@ const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지�
  desk:{blurb:T('거인이 잠든 사이, 책상 위의 작은 방어전 · 서랍 쥐구멍 주의'),added:'1.9.7',hp:1.1},
  frost:{blurb:T('세 줄기 눈길을 따라 길게 내려오는 적 · 눈더미에 발이 묶인다'),added:'1.9.15',hp:1.16,ease:{8:envNum('ENDLESS_EZ',.8)}},inferno:{blurb:T('용암 호수를 감도는 나선 끝, 한가운데의 수정을 지켜라'),added:'1.9.15',hp:0.97},
  skyisle:{blurb:T('구름 위 세 섬을 잇는 여섯 개의 밧줄 다리'),added:'1.9.15',hp:1.2},clock:{blurb:T('시곗바늘 길이 스스로를 가로지르는 교차로'),added:'1.9.17',hp:1.34,ease:{8:envNum('ENDLESS_EZ',.8)}},
- mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),added:'1.9.17',hp:1.34,ease:{8:envNum('ENDLESS_EZ',.8)}},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),added:'1.9.17',hp:0.96},
+ mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),added:'1.9.17',hp:1.34,ease:{8:envNum('ENDLESS_EZ',.8)}},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),added:'1.9.17',hp:0.96,ease:{20:envNum('ENDLESS_EZ',.8)}},
  ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),added:'1.9.17',hp:1.36,ease:{8:.7}},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),added:'1.9.17',hp:1.07,ease:{8:envNum('ENDLESS_EZ',.8)}}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
 const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk','frost','inferno','skyisle','clock','mushroom','dragon','ghostship','dune'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
