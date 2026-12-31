@@ -2,7 +2,7 @@
 // All rules live in sim.js; this file only sends commands to it and draws what it reports.
 (function(){
 const THREE=CNATION3D,D=TDData,T=D.T,M=TDModels,{createSim,TERRAIN_NAME}=TDSim;
-const GAME_VERSION='1.9.19',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
+const GAME_VERSION='1.9.20',SAVE_KEY='cnation-td-save-v2',LEGACY_KEY='cnation-td-legacy-v1',SLOT_KEY='cnation-td-slots-v1',CLEAR_KEY='cnation-td-clear-v1',SET_KEY='cnation-td-settings-v1',SLOTS=3;
 const $=s=>document.querySelector(s),app=$('#app'),viewport=$('#viewport'),glc=$('#gl'),fxc=$('#fx'),ctx=fxc.getContext('2d');
 const ELEV=54*Math.PI/180,SIN=Math.sin(ELEV),COS=Math.cos(ELEV);
 const EL_COLOR={fire:'#ff8a3d',water:'#6fd0ff',ice:'#a9ecff',wind:'#a6f2c6',thunder:'#ffe66b',light:'#fff3b0',dark:'#c7a3ff'};
@@ -457,7 +457,7 @@ function clearFlow(index){const ch=S.chapter,next=D.CHAPTERS[index+1],pages=next
  const recs=loadJSON(RECORD_KEY,{}),old=recs[ch.id],rec={stars:n,life:S.life,time:Math.round(st.time),kills:S.kills};
  const better=old?(n>old.stars||(n===old.stars&&(S.life>old.life||(S.life===old.life&&rec.time<old.time)))):false;if(!old||better){recs[ch.id]=rec;saveJSON(RECORD_KEY,recs);}
  const earned=guardianCheck();
- const before=legacyNow();
+ const before=legacyNow(),opened=prevStars?[]:unlockedBy(ch.id),openLine=opened.length?T`<p class="scope keep eunlock">✦ 무한 모드 새 전장이 열렸습니다: <b>${opened.map(endlessMapName).join(' · ')}</b><br><small>타이틀의 「♾ 무한 모드」에서 도전하세요</small></p>`:'';
  // Page 1 — 결산
  const dealt=Object.entries(st.dealt).sort((a,b)=>b[1]-a[1]),healed=Object.entries(st.healedBy||{}).sort((a,b)=>b[1]-a[1]),top=dealt[0]&&dealt[0][1]||1;
  const mvp=dealt[0]&&dealt[0][0],medic=healed[0]&&healed[0][1]>0?healed[0]:null;
@@ -489,7 +489,7 @@ function clearFlow(index){const ch=S.chapter,next=D.CHAPTERS[index+1],pages=next
  // Page 4 (3 on the last chapter) — 마무리
  const p4=gained=>{const m=modal(T`${pageDots(pages-1,pages)}<p class="sub">${ch.label} CLEAR</p><h2>${ch.name}</h2><p class="stars">${starsText(n,shine)}</p>
   ${gained?T`<p class="scope keep">♾ 얻은 유산: ${gained.icon} ${gained.name} — ${gained.desc}</p>`:''}
-  ${next?T`<button class="primary" data-a="next">다음 장으로<small>${next.label} · ${next.name}</small></button>`:T`<p class="line">아르카 연대기 · 방어전<br>모든 장을 지켜냈습니다. 함께해 주셔서 고맙습니다.</p><p class="scope keep eunlock">✦ 무한 모드의 시크릿 전장이 열렸습니다! 타이틀의 「♾ 무한 모드」에서 전장을 고르세요.</p>`}<button data-a="map">지도로</button>`);
+  ${next?T`<button class="primary" data-a="next">다음 장으로<small>${next.label} · ${next.name}</small></button>`:T`<p class="line">아르카 연대기 · 방어전<br>모든 장을 지켜냈습니다. 함께해 주셔서 고맙습니다.</p>`}${openLine}<button data-a="map">지도로</button>`);
   if(next)m.querySelector('[data-a=next]').onclick=()=>{closeModal();startChapter(index+1,null);};m.querySelector('[data-a=map]').onclick=()=>{sfx('ui_tap');toWorld();};
   if(earned.length)setTimeout(()=>playCards(earned.splice(0)),700);};
  p1();}
@@ -598,7 +598,7 @@ ${sec(T('📈 랭크업과 철수'),T`<table><tr><th>랭크</th><th>비용(배�
 ${sec(T('💫 상태이상'),T`<table><tr><th>상태</th><th>적에게</th></tr><tr><td>🔥 화상</td><td>4초간 초당 최대 체력 2% (보스 0.5%)</td></tr><tr><td>☠ 독</td><td>6초간 초당 최대 체력 1.2%, 3번까지 겹침</td></tr><tr><td>❄ 빙결</td><td>1.5초 멈춘 뒤 3초 둔화 (보스는 둔화만)</td></tr><tr><td>⚡ 기절</td><td>1.2초 멈춤 (보스 0.5초)</td></tr><tr><td>💤 수면</td><td>4초 멈춤, 맞으면 깨지만 그 공격은 피해 2배 (보스는 둔화)</td></tr><tr><td>🐌 둔화</td><td>3초간 이동 속도 −35%</td></tr><tr><td>🔇 침묵</td><td>6초간 특수 능력 봉인 — 재생·보호막·원거리 마법·보스 회복 (보스 2.5초)</td></tr><tr><td>🛡↓ 방어↓</td><td>6초간 받는 물리 피해 +25%</td></tr><tr><td>⛓ 속박</td><td>도발에 걸려 1.8초 멈춤</td></tr></table><ul><li>아군도 화상·독·빙결·기절·침묵에 걸립니다. 빙결·기절이면 행동하지 못하고, 침묵이면 스킬을 못 씁니다. 루나의 <b>정화</b>와 브란의 <b>철벽의 성채</b>로 지울 수 있습니다.</li><li>상태 아이콘은 체력 막대 위의 작은 점 색으로 표시됩니다.</li></ul>`)}
 ${sec(T('✨ 콤보'),T`<table><tr><th>콤보</th><th>조건</th><th>효과</th></tr><tr><td>파쇄</td><td>빙결·둔화된 적에게 물리 스킬</td><td>피해 +30%</td></tr><tr><td>확산</td><td>화상 중인 적에게 🪽바람 스킬</td><td>1.3칸 안의 다른 적에게 화상이 옮겨 붙음</td></tr><tr><td>기습</td><td>잠든 적을 공격</td><td>피해 2배</td></tr><tr><td>암습</td><td>네로가 자신을 지나친 적을 공격</td><td>피해 +25%</td></tr></table><ul><li>예) 리아 프로스트(빙결) → 카일 얼음 베기·세라 관통 사격으로 파쇄.</li><li>예) 카일 화염검·리아 파이어로 불을 붙이고 → 리아 회오리 폭풍·카일 폭풍 베기로 확산.</li><li>예) 네로 수면 단검 → 세라 매의 심판으로 기습. 아군은 잠든 적을 마지막에 노립니다.</li></ul>`)}
 ${sec(T('👾 몬스터 유형'),T`<table><tr><th>유형</th><th>특징 · 대응</th></tr>`+Object.keys(byModel).map(k=>`<tr><td>${MODEL_NAME[k]||k}</td><td>${(D.MODEL_TRAITS[k]||{}).note||''} · <i>${MODEL_TIP[k]||''}</i><br><small>${byModel[k].join(', ')}</small></td></tr>`).join('')+T`</table><ul><li><b>정예</b>(이름 앞 「정예」, 크기가 큼): 체력 ×4, 공격 ×1.4, 수정에 닿으면 생명 −2. 짙은 빨간 체력 막대로 표시됩니다.</li><li>슬라임이 갈라진 「꼬마」는 빠르지만 약합니다.</li><li>몬스터를 누르면 체력·속성·특징이 표시됩니다.</li></ul>`)}
-${sec(T('♾ 무한 모드'),T`<p>처음부터 열려 있습니다. 전장을 골라 출발하고, 전장마다 이 기기의 TOP 5가 남습니다. 시크릿 전장은 스토리 최종장을 클리어하면 열립니다. 카일·리아와 병사 자리 1칸, 생명 10, 물약 10으로 출발합니다. 스토리의 아르카의 유산은 적용되지 않습니다.</p>
+${sec(T('♾ 무한 모드'),T`<p>처음부터 열려 있습니다. 전장을 골라 출발하고, 전장마다 이 기기의 TOP 5가 남습니다. 처음엔 전장 3곳이 열려 있고, 스토리 1장부터 한 장을 깰 때마다 시크릿 전장이 하나씩, 최종장까지 깨면 14곳 모두 열립니다. 카일·리아와 병사 자리 1칸, 생명 10, 물약 10으로 출발합니다. 스토리의 아르카의 유산은 적용되지 않습니다.</p>
 <p><b>2웨이브 = 1스테이지</b> · 홀수 웨이브는 몬스터, 짝수 웨이브는 보스. 웨이브 2의 서장 보스부터 웨이브 20의 아르카 코어까지가 첫 바퀴이고, 그 뒤로는 보스가 2명, 3명씩 함께 나오며 끝없이 강해집니다.</p>
 <p><b>보상 카드</b> · 웨이브를 넘길 때마다 3장 중 1장(고르는 동안 시간 정지). 웨이브 1~4는 영웅 합류 카드가 많이 나오니 누구를 먼저 데려올지 고르세요(합류한 영웅은 첫 배치 무료). 보스 웨이브 뒤에는 고급 카드(유산 · 병사 자리 · 생명), 보스 3명마다 희귀 카드(강한 유산 · 각성 · 수정 보호막).</p>
 <p><b>골드</b> · 랭크업은 ★2·★3이 스토리보다 싸고 ★4는 2배, ★5는 3배입니다. 게다가 ★5 영웅이 하나 늘 때마다 다음 ★5는 45%씩 더 비싸지니, 누구를 먼저 ★5로 올릴지 고르세요. 단련 카드는 영웅을 ★4까지만 올려 줍니다.</p>
@@ -727,16 +727,21 @@ function startChapter(index,snapshot){demo.stop();eraOK=!devMode&&eraFor(index);
 
 // ── 무한 모드 (1.9.0, docs/ENDLESS.md; battlefield choice + TOP 5 per battlefield since 1.9.5) ──
 // Open from the start. Own save (ENDLESS_KEY, taken at each wave start), TOP 5 per battlefield on this device (ENDLESS_TOP_KEY v2 =
-// {map:[records]}; the 1.9.0 TOP 10 list is split into it once). Secret battlefields (D.ENDLESS.secret) open after the final chapter.
+// {map:[records]}; the 1.9.0 TOP 10 list is split into it once). Secret battlefields (D.ENDLESS.secret) open one per story chapter (D.ENDLESS.unlock).
 const ENDLESS_KEY='cnation-td-endless-v1',ENDLESS_TOP_KEY='cnation-td-endless-top-v2',ENDLESS_TOP_OLD='cnation-td-endless-top-v1',ENDLESS_NAME_KEY='cnation-td-endless-name-v1',ENDLESS_TOPN=5;
 const fmtN=n=>Math.round(n||0).toLocaleString('en-US');
-const secretOpen=()=>!!cleared().final||/[?&]dev\b/.test(location.search);
-const endlessMaps=()=>D.ENDLESS.maps.concat(secretOpen()?D.ENDLESS.secret.slice().sort((a,b)=>verNum((D.ENDLESS_INFO[b]||{}).added)-verNum((D.ENDLESS_INFO[a]||{}).added)):[]);
+// 1.9.20 (owner): secret battlefields open one per story chapter cleared (D.ENDLESS.unlock = {map: chapterId}), the last three with FINAL.
+const unlockOf=id=>D.ENDLESS.unlock[id]||'final',unlockIdx=id=>D.CHAPTERS.findIndex(c=>c.id===unlockOf(id));
+const mapOpen=id=>D.ENDLESS.maps.includes(id)||(D.ENDLESS.secret.includes(id)&&(!!cleared()[unlockOf(id)]||/[?&]dev\b/.test(location.search)));
+const secretOrder=()=>D.ENDLESS.secret.slice().sort((a,b)=>unlockIdx(a)-unlockIdx(b));
+const endlessMaps=()=>D.ENDLESS.maps.concat(secretOrder().filter(mapOpen));
+const unlockName=id=>{const i=unlockIdx(id),c=D.CHAPTERS[i];return c.id==='final'?T('최종장'):T`${i}장`;};
+const unlockedBy=chId=>D.ENDLESS.secret.filter(id=>unlockOf(id)===chId);
 // New battlefields (1.9.6): a secret battlefield the player has not opened yet wears NEW (title button, card); the first visit after new ones
 // arrive shows 「새 전장 도착」 once (NEWS key). Medals per battlefield = best wave reached (MEDAL key {map:wave}), kept apart from the TOP 5.
 const ENDLESS_SEEN_KEY='cnation-td-endless-seen-v1',ENDLESS_NEWS_KEY='cnation-td-endless-news-v1',ENDLESS_MEDAL_KEY='cnation-td-endless-medal-v1';
 const verNum=v=>(v||'0').split('.').reduce((a,n)=>a*1000+(+n||0),0);
-const endlessNew=id=>D.ENDLESS.secret.includes(id)&&secretOpen()&&!loadJSON(ENDLESS_SEEN_KEY,[]).includes(id);
+const endlessNew=id=>D.ENDLESS.secret.includes(id)&&mapOpen(id)&&!loadJSON(ENDLESS_SEEN_KEY,[]).includes(id);
 const endlessSeen=id=>{const a=loadJSON(ENDLESS_SEEN_KEY,[]);if(!a.includes(id)){a.push(id);saveJSON(ENDLESS_SEEN_KEY,a);}};
 function endlessMedalWaves(){let m=loadJSON(ENDLESS_MEDAL_KEY,null);if(!m){m={};for(const [k,top] of Object.entries(endlessTops()))m[k]=Math.max(0,...top.map(r=>r.wave||0));saveJSON(ENDLESS_MEDAL_KEY,m);}return m;}
 const medalCount=wave=>D.ENDLESS_MEDALS.filter(w=>wave>=w).length;
@@ -759,14 +764,16 @@ function endlessRecord(src){const st=src.stats||{},dealt=st.dealt||{},mvp=Object
 function endlessAdd(rec){const mw=endlessMedalWaves();if((rec.wave||0)>(mw[rec.map]||0)){mw[rec.map]=rec.wave;saveJSON(ENDLESS_MEDAL_KEY,mw);}const t=endlessTops(),top=(t[rec.map]=t[rec.map]||[]);top.push(rec);top.sort(byScore);const rank=top.indexOf(rec)+1;t[rec.map]=top.slice(0,ENDLESS_TOPN);saveJSON(ENDLESS_TOP_KEY,t);return rank<=ENDLESS_TOPN?rank:0;}
 const endlessEnd=es=>{endlessAdd(endlessRecord(es));try{localStorage.removeItem(ENDLESS_KEY);}catch(e){}};
 // Battlefield choice: one painted card per battlefield (best record, run in progress), locked secret cards until the final chapter.
-function endlessHome(){const es=endlessSave(),open=secretOpen();
+function endlessHome(){const es=endlessSave();
  // 「새 전장 도착」: once for each batch of secret battlefields the player has not been told about
- if(open){const told=loadJSON(ENDLESS_NEWS_KEY,[]),fresh=D.ENDLESS.secret.filter(id=>!told.includes(id)&&endlessNew(id));if(fresh.length){saveJSON(ENDLESS_NEWS_KEY,told.concat(fresh));endlessNews(fresh);return;}}
+ {const told=loadJSON(ENDLESS_NEWS_KEY,[]),fresh=D.ENDLESS.secret.filter(id=>!told.includes(id)&&endlessNew(id));if(fresh.length){saveJSON(ENDLESS_NEWS_KEY,told.concat(fresh));endlessNews(fresh);return;}}
  const card=id=>{const art=D.MAP_ART[id],best=endlessTop(id)[0],here=es&&es.endless.map===id,nu=endlessNew(id);
   return `<button class="emap${here?' here':''}${nu?' new':''}" data-map="${id}" style="${art?`background-image:linear-gradient(rgba(8,10,20,.15),rgba(8,10,20,.78)),url(${art.file});background-color:${art.bg}`:''}"><b>${endlessMapName(id)}</b>`
    +`<small>${here?T`▶ 진행 중 · 웨이브 ${es.battle+1}`:best?T`최고 ${fmtN(best.score)}점 · 웨이브 ${best.wave}`:nu?T('첫 기록에 도전하세요'):T('기록 없음')}</small>${medalRow(id)}${nu?'<em class="enew">NEW</em>':''}</button>`;};
- const secret=!open?(D.ENDLESS.secret.length?T`<div class="emap lock"><b>🔒 시크릿 전장 ${D.ENDLESS.secret.length}곳</b><small>스토리 최종장을 클리어하면 열립니다</small></div>`:T`<div class="emap lock"><b>🔒 시크릿 전장</b><small>스토리 최종장을 클리어하면 열립니다</small></div>`):!D.ENDLESS.secret.length?T`<div class="emap lock"><b>✦ 시크릿 전장</b><small>새 전장을 준비하고 있습니다</small></div>`:'';
- const m=modal(T`<p class="sub">ENDLESS</p><h2>♾ 무한 모드</h2><p class="scope">끝없는 아르카 · 카일과 리아로 출발해 웨이브마다 카드 한 장으로 부대를 키웁니다. 2웨이브마다 보스, 20웨이브에서 첫 바퀴의 마지막 보스.</p><p class="sub etop-h">전장 선택 · 전장마다 TOP 5</p>`
+ const locked=secretOrder().filter(id=>!mapOpen(id)),total=D.ENDLESS.maps.length+D.ENDLESS.secret.length,nOpen=total-locked.length;
+ const secret=locked.map(id=>T`<div class="emap lock"><b>🔒 시크릿 전장</b><small>스토리 ${unlockName(id)} 클리어 시 열림</small></div>`).join('');
+ const guide=locked.length?T`<p class="eunl"><b>전장 ${nOpen} / ${total}</b>처음엔 ${D.ENDLESS.maps.length}곳 · 스토리 1장부터 한 장을 깰 때마다 시크릿 전장이 하나씩 열리고, 최종장까지 깨면 ${total}곳 모두 열립니다.</p>`:T`<p class="eunl all"><b>전장 ${total} / ${total}</b>모든 전장이 열렸습니다.</p>`;
+ const m=modal(T`<p class="sub">ENDLESS</p><h2>♾ 무한 모드</h2><p class="scope">끝없는 아르카 · 카일과 리아로 출발해 웨이브마다 카드 한 장으로 부대를 키웁니다. 2웨이브마다 보스, 20웨이브에서 첫 바퀴의 마지막 보스.</p><p class="sub etop-h">전장 선택 · 전장마다 TOP 5</p>`+guide
   +`<div class="emaps">${endlessMaps().map(card).join('')}${secret}</div>`+T`<button data-a="back">돌아가기</button>`,'endless');
  m.querySelector('[data-a=back]').onclick=()=>{sfx('ui_tap');showTitle();};
  m.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{sfx('ui_tap');endlessMapView(b.dataset.map);});}

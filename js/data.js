@@ -385,7 +385,9 @@ const ENDLESS_INFO={city:{blurb:T('두 갈래 길이 성문 앞에서 합쳐지�
  mushroom:{blurb:T('옆구리로 들어와 숲 전체를 휘감는 포자의 길'),added:'1.9.17',hp:1.34,ease:{8:.8,16:.85}},dragon:{blurb:T('두 무덤길이 용의 갈비뼈 아래에서 만난다'),added:'1.9.17',hp:0.96,ease:{20:.8}},
  ghostship:{blurb:T('갑판을 한 바퀴 돌아 선실의 수정으로 — 바다엔 설 곳이 없다'),added:'1.9.17',hp:1.36,ease:{8:.7}},dune:{blurb:T('오아시스 사이 긴 모래길 · 흐르는 모래 주의'),added:'1.9.17',hp:1.07,ease:{8:.8,20:.78}}};
 const ENDLESS_MEDALS=[10,20,30];   // 전장 정복 메달: best wave reached on that battlefield (bronze / silver = first lap / gold)
-const ENDLESS={maps:['city','ruins','core'],secret:['starsea','abyss','desk','frost','inferno','skyisle','clock','mushroom','dragon','ghostship','dune'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
+// unlock (1.9.20, owner): a secret battlefield opens when this story chapter is first cleared — one per chapter 1–8, the last three with FINAL
+const ENDLESS_UNLOCK={frost:'c1',skyisle:'c2',mushroom:'c3',dune:'c4',clock:'c5',ghostship:'c6',abyss:'c7',desk:'c8',starsea:'final',inferno:'final',dragon:'final'};
+const ENDLESS={maps:['city','ruins','core'],unlock:ENDLESS_UNLOCK,secret:['starsea','abyss','desk','frost','inferno','skyisle','clock','mushroom','dragon','ghostship','dune'],heroes:['kyle','ria'],soldiers:SOLDIER_ORDER,life:10,potions:10,gold:envNum('ENDLESS_GOLD',250),slots:1,prep:10,bossLife:3,maxSlots:4,
  hp:envNum('ENDLESS_HP',1),stageHp:typeof process!=='undefined'&&process.env&&process.env.ENDLESS_STAGE?JSON.parse(process.env.ENDLESS_STAGE):[1,1,1.05,1.15,1.25,1.1,.95,.85,.85,.85],lapGrow:envNum('ENDLESS_LAP',1.12),bossBudget:envNum('ENDLESS_BB',.45),oddBudget:envNum('ENDLESS_OB',.8),oddBattle:.6,squeeze:envNum('ENDLESS_SQ',.6),bossHp:envNum('ENDLESS_BHP',.5),gapMul:envNum('ENDLESS_GAP',.8),
  // gold (1.9.2, owner: late runs ended with 10,000+ unspent; cheap early ranks, steep late ones): rank-ups × rankMul[rank reached − 2]
  // (★2 .7, ★3 .8, ★4 ×2, ★5 ×3) and each hero already at ★5 makes the next ★5 r5Step (+45%) dearer; hero rank cards stop at ★cardCap (4).
